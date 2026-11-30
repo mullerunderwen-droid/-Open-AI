@@ -1,0 +1,28 @@
+[
+  {
+    "id": "ija_ki27_nate",
+    "name": "中島 九七式戦闘機 キ27 (Nakajima Ki-27 'Nate')",
+    "faction": "IJA",
+    "aircraftType": "Fighter",
+    "maxSpeedKmh": 470.0,
+    "turnTimeSec": 10.0,
+    "gunCount": 2,
+    "gunCaliberMm": 7.7,
+    "bombCount": 4,
+    "bombShellId": "bomb_ija_25kg",
+    "ticketCost": 50
+  },
+  {
+    "id": "ussr_i16_type10",
+    "name": "Поликарпов И-16 тип 10 (Polikarpov I-16 Type 10 'Ishak')",
+    "faction": "USSR",
+    "aircraftType": "Fighter",
+    "maxSpeedKmh": 464.0,
+    "turnTimeSec": 11.5,
+    "gunCount": 4,
+    "gunCaliberMm": 7.62,
+    "bombCount": 2,
+    "bombShellId": "bomb_ussr_50kg",
+    "ticketCost": 50
+  }
+]

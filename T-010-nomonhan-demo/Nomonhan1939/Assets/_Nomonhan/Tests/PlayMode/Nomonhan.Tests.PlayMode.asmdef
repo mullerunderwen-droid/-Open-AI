@@ -1,0 +1,28 @@
+{
+    "name": "Nomonhan.Tests.PlayMode",
+    "rootNamespace": "Nomonhan.Tests.PlayMode",
+    "references": [
+        "Nomonhan.Core",
+        "Nomonhan.Data",
+        "Nomonhan.TerrainArt",
+        "Nomonhan.Gameplay",
+        "Nomonhan.UI",
+        "Nomonhan.Bootstrap",
+        "UnityEngine.UI",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,181 @@
+[
+  {
+    "id": "ija_rifle_squad_23rd",
+    "name": "第23师团突击步兵班 (IJA 23rd Division Rifle Squad)",
+    "faction": "IJA",
+    "squadSize": 10,
+    "weaponIds": [
+      "ija_type38_rifle",
+      "ija_type96_lmg",
+      "ija_type97_sniper",
+      "ija_type97_at_rifle",
+      "ija_type89_discharger"
+    ],
+    "ticketCost": 15
+  },
+  {
+    "id": "ija_sniper_at_team",
+    "name": "关东军特设狙击反坦克猎杀班 (IJA Sniper & AT Hunter Team)",
+    "faction": "IJA",
+    "squadSize": 6,
+    "weaponIds": [
+      "ija_type38_rifle",
+      "ija_type96_lmg",
+      "ija_type97_sniper",
+      "ija_type97_at_rifle"
+    ],
+    "ticketCost": 18
+  },
+  {
+    "id": "ija_assault_grenadier_squad",
+    "name": "安冈支队掷弹突击班 (Yasuoka Assault Grenadier Squad)",
+    "faction": "IJA",
+    "squadSize": 8,
+    "weaponIds": [
+      "ija_type38_rifle",
+      "ija_type96_lmg",
+      "ija_type89_discharger",
+      "ija_type97_at_rifle"
+    ],
+    "ticketCost": 20
+  },
+  {
+    "id": "ija_hmg_section",
+    "name": "九二式重机枪火力支援分队 (IJA Type 92 HMG Section)",
+    "faction": "IJA",
+    "squadSize": 6,
+    "weaponIds": [
+      "ija_type92_hmg",
+      "ija_type38_rifle",
+      "ija_type97_sniper"
+    ],
+    "ticketCost": 20
+  },
+  {
+    "id": "ussr_rifle_squad_1st",
+    "name": "第1集团军群步兵班 (Red Army 1st Army Group Rifle Squad)",
+    "faction": "USSR",
+    "squadSize": 10,
+    "weaponIds": [
+      "ussr_mosin_m9130",
+      "ussr_dp27_lmg",
+      "ussr_mosin_sniper",
+      "ussr_ptr_at_rifle"
+    ],
+    "ticketCost": 15
+  },
+  {
+    "id": "ussr_sniper_at_team",
+    "name": "第57特别军反坦克狙击猎杀班 (Red Army Sniper & AT Team)",
+    "faction": "USSR",
+    "squadSize": 6,
+    "weaponIds": [
+      "ussr_mosin_m9130",
+      "ussr_dp27_lmg",
+      "ussr_mosin_sniper",
+      "ussr_ptr_at_rifle"
+    ],
+    "ticketCost": 18
+  },
+  {
+    "id": "ussr_shock_lmg_squad",
+    "name": "摩托化步兵火力突击班 (Red Army Motorized LMG Squad)",
+    "faction": "USSR",
+    "squadSize": 8,
+    "weaponIds": [
+      "ussr_mosin_m9130",
+      "ussr_dp27_lmg",
+      "ussr_ptr_at_rifle",
+      "ussr_mosin_sniper"
+    ],
+    "ticketCost": 20
+  },
+  {
+    "id": "ussr_maxim_section",
+    "name": "马克沁重机枪火力支援分队 (Red Army Maxim M1910 Section)",
+    "faction": "USSR",
+    "squadSize": 5,
+    "weaponIds": [
+      "ussr_maxim_m1910",
+      "ussr_mosin_m9130",
+      "ussr_mosin_sniper"
+    ],
+    "ticketCost": 20
+  },
+  {
+    "id": "ussr_smg_assault_squad",
+    "name": "苏军冲锋枪突击班 (PPD-38 SMG Assault Squad)",
+    "faction": "USSR",
+    "squadSize": 8,
+    "weaponIds": [
+      "ussr_ppd38_smg",
+      "ussr_dp27_lmg",
+      "ussr_ptr_at_rifle",
+      "ussr_rm38_50mm_mortar"
+    ],
+    "ticketCost": 22
+  },
+  {
+    "id": "ija_smg_assault_squad",
+    "name": "日军百式冲锋枪突击班 (Type 100 SMG Assault Squad)",
+    "faction": "IJA",
+    "squadSize": 8,
+    "weaponIds": [
+      "ija_type100_smg",
+      "ija_type96_lmg",
+      "ija_type97_at_rifle",
+      "ija_type97_81mm_mortar"
+    ],
+    "ticketCost": 22
+  },
+  {
+    "id": "ussr_motorized_rifle_squad",
+    "name": "苏军摩托化步兵班 (ZiS-5 卡车前线部署)",
+    "faction": "USSR",
+    "squadSize": 8,
+    "weaponIds": [
+      "ussr_ppd38_smg",
+      "ussr_dp27_lmg",
+      "ussr_ptr_at_rifle",
+      "ussr_mosin_m9130"
+    ],
+    "ticketCost": 26
+  },
+  {
+    "id": "ija_motorized_rifle_squad",
+    "name": "日军摩托化步兵班 (九四式卡车前线部署)",
+    "faction": "IJA",
+    "squadSize": 8,
+    "weaponIds": [
+      "ija_type100_smg",
+      "ija_type96_lmg",
+      "ija_type97_at_rifle",
+      "ija_type38_rifle"
+    ],
+    "ticketCost": 26
+  },
+  {
+    "id": "ussr_engineer_battalion",
+    "name": "苏军工兵营 (可架设反坦克/防空/机枪阵地)",
+    "faction": "USSR",
+    "squadSize": 6,
+    "weaponIds": [
+      "ussr_ppd38_smg",
+      "ussr_mosin_m9130",
+      "ussr_rm38_50mm_mortar"
+    ],
+    "ticketCost": 28
+  },
+  {
+    "id": "ija_engineer_battalion",
+    "name": "日军工兵营 (可架设反坦克/防空/机枪阵地)",
+    "faction": "IJA",
+    "squadSize": 6,
+    "weaponIds": [
+      "ija_type100_smg",
+      "ija_type38_rifle",
+      "ija_type97_81mm_mortar"
+    ],
+    "ticketCost": 28
+  }
+]

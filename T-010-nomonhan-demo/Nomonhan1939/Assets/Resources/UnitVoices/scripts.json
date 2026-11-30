@@ -1,0 +1,18 @@
+{
+  "tank_kill": "敌车被击毁！",
+  "infantry_reload": "正在装填，掩护我！",
+  "infantry_ready": "步兵班就位！",
+  "artillery_reload": "炮组装填！",
+  "infantry_deploy": "机枪架设，掩护前方！",
+  "tank_ready": "车组就位，准备推进！",
+  "infantry_hit": "打中敌人了！",
+  "artillery_kill": "目标已被摧毁！",
+  "artillery_hurt": "炮位遭到攻击！",
+  "infantry_hurt": "我被击中了！寻找掩护！",
+  "artillery_hit": "炮弹命中！",
+  "tank_reload": "炮弹装填中！",
+  "tank_hit": "命中目标！",
+  "artillery_ready": "炮组就位，等待射击！",
+  "infantry_kill": "目标已消灭！",
+  "tank_hurt": "车体中弹！检查损伤！"
+}

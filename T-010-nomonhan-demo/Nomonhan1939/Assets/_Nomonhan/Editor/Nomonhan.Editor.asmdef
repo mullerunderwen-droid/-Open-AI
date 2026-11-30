@@ -1,0 +1,23 @@
+{
+  "name": "Nomonhan.Editor",
+  "rootNamespace": "Nomonhan.Editor",
+  "references": [
+    "Nomonhan.Core",
+    "Nomonhan.Data",
+    "Nomonhan.TerrainArt",
+    "Nomonhan.Gameplay",
+    "Nomonhan.UI",
+    "Nomonhan.Bootstrap"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

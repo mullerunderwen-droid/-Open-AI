@@ -1,0 +1,20 @@
+{
+  "name": "Nomonhan.Bootstrap",
+  "rootNamespace": "Nomonhan.Bootstrap",
+  "references": [
+    "Nomonhan.Core",
+    "Nomonhan.Data",
+    "Nomonhan.TerrainArt",
+    "Nomonhan.Gameplay",
+    "Nomonhan.UI"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

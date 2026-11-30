@@ -1,0 +1,32 @@
+[
+  {
+    "id": "sector_khalkhin_ford",
+    "name": "哈拉哈河渡口 (Khalkhin Gol Crossing)",
+    "centerX": 380.0,
+    "centerY": 12.0,
+    "centerZ": 600.0,
+    "radius": 65.0,
+    "captureTimeSec": 30,
+    "ticketValue": 100
+  },
+  {
+    "id": "sector_bain_tsagan",
+    "name": "巴音察冈山高地 (Bain Tsagan Heights)",
+    "centerX": 580.0,
+    "centerY": 48.0,
+    "centerZ": 760.0,
+    "radius": 75.0,
+    "captureTimeSec": 45,
+    "ticketValue": 150
+  },
+  {
+    "id": "sector_nomonhan_dunes",
+    "name": "诺门罕沙丘阵地 (Nomonhan Dunes)",
+    "centerX": 840.0,
+    "centerY": 34.0,
+    "centerZ": 540.0,
+    "radius": 75.0,
+    "captureTimeSec": 40,
+    "ticketValue": 120
+  }
+]
