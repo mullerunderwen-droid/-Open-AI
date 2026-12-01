@@ -2,7 +2,9 @@
 
 ## 诺门坎 1939（T-010）Windows Demo
 
-**[下载 Windows 64 位游戏压缩包（约 70 MB）](https://github.com/mullerunderwen-droid/-Open-AI/raw/refs/heads/main/downloads/Nomonhan1939-Windows-x64.zip)**
+**[下载 Windows 64 位游戏压缩包（约 70 MB）](https://github.com/mullerunderwen-droid/-Open-AI/releases/download/v0.1.0-demo/Nomonhan1939-Windows-x64.zip)**
+
+[查看 GitHub Release、版本说明及校验文件](https://github.com/mullerunderwen-droid/-Open-AI/releases/tag/v0.1.0-demo)。
 
 1. 下载上面的 ZIP 文件。
 2. 右键选择“全部解压”，不要直接在压缩包里运行。
