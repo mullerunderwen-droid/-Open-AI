@@ -96,13 +96,13 @@ GameObject:
   - component: {fileID: 4408297846337672232}
   - component: {fileID: 1628916885484928098}
   - component: {fileID: 3553826362169285353}
-  - component: {fileID: 683831189647193993}
-  - component: {fileID: 4298645709188355648}
-  - component: {fileID: 3266429975471253085}
-  - component: {fileID: 2801148213537648696}
-  - component: {fileID: 1151736940211159305}
-  - component: {fileID: 4617582728450026316}
-  - component: {fileID: 2000018575937738548}
+  - component: {fileID: 9112569060520986652}
+  - component: {fileID: 3861089823585525835}
+  - component: {fileID: 1747440617223261575}
+  - component: {fileID: 4098681891446615193}
+  - component: {fileID: 8279571036613609619}
+  - component: {fileID: 1310045130625054050}
+  - component: {fileID: 4579768100536200864}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -254,7 +254,7 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.72, y: 1.48}
   m_EdgeRadius: 0
---- !u!114 &683831189647193993
+--- !u!114 &9112569060520986652
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -263,11 +263,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2164559251077085333}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: a3aa117c0f5aacd4eab2c1267e9b2437, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   targetRenderer: {fileID: 0}
---- !u!114 &4298645709188355648
+--- !u!114 &3861089823585525835
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -276,13 +276,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 2164559251077085333}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 4f46a51449b78244a9750086dbcbc0fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   defaultRimColor: {r: 0.35, g: 0.77, b: 1, a: 0.42}
   rimOffset: {x: 0, y: 0.045}
   rimMaterial: {fileID: 2100000, guid: 9a4b8589757f87041901f13e4d3ae641, type: 2}
---- !u!114 &3266429975471253085
+--- !u!114 &1747440617223261575
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -291,13 +291,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 2164559251077085333}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 857f44f5e8be9b348b6e6b3a28a2c122, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   starterWeapon: {fileID: 11400000, guid: 9aa28a602ac6304459ce426823cf6188, type: 2}
   starterPotion: {fileID: 11400000, guid: 35d556dd25e5d4143857fce9d9f158f3, type: 2}
   slots: []
---- !u!114 &2801148213537648696
+--- !u!114 &4098681891446615193
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -306,7 +306,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2164559251077085333}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 50a2fac5a5be07d43971c9a17b0c7836, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   level: 1
@@ -315,7 +315,7 @@ MonoBehaviour:
   mightPoints: 0
   vitalityPoints: 0
   agilityPoints: 0
---- !u!114 &1151736940211159305
+--- !u!114 &8279571036613609619
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -324,12 +324,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 2164559251077085333}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 85e6c2d8093ed8245ab23861805db976, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   currentHp: 120
   checkpointPosition: {x: 4, y: 2, z: 0}
---- !u!114 &4617582728450026316
+--- !u!114 &1310045130625054050
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -338,7 +338,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2164559251077085333}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 58c01a8021b4ff44b9fb3b3073005d4c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   idleFrames:
@@ -385,7 +385,7 @@ MonoBehaviour:
   oneWayMask:
     serializedVersion: 2
     m_Bits: 0
---- !u!114 &2000018575937738548
+--- !u!114 &4579768100536200864
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -394,7 +394,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2164559251077085333}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 3b83d88aaaf7a4e47891664b4db0d523, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   attack1Frames:

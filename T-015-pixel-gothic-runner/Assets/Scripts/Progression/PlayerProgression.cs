@@ -22,6 +22,20 @@ namespace GothicRunner.Progression
         public int MightPoints => mightPoints;
         public int VitalityPoints => vitalityPoints;
         public int AgilityPoints => agilityPoints;
+        public bool HasScholarBlessing => _scholarBlessing;
+
+        public void ApplySavedState(int lv, int exp, int sp, int might, int vit, int agi, bool blessing)
+        {
+            level = Mathf.Max(1, lv);
+            currentExp = Mathf.Max(0, exp);
+            skillPoints = Mathf.Max(0, sp);
+            mightPoints = Mathf.Max(0, might);
+            vitalityPoints = Mathf.Max(0, vit);
+            agilityPoints = Mathf.Max(0, agi);
+            _scholarBlessing = blessing;
+            RecalculateStats();
+            GameEvents.RaiseExpGained(currentExp, ExpToNextLevel, level);
+        }
 
         public RuntimeStats Stats { get; private set; }
 

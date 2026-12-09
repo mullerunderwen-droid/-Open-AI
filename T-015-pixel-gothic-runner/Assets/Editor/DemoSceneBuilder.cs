@@ -159,10 +159,12 @@ namespace GothicRunner.EditorTools
             gate.boss = bossAi;
             gate.leftLockWall = lwCol;
 
-            // 6. Managers & Audio
+            // 6. Managers & Audio & SaveLoad
             var sysGo = new GameObject("GameSystems");
             sysGo.AddComponent<HitstopAndShakeManager>();
             sysGo.AddComponent<QuestManager>();
+            var saveMgr = sysGo.AddComponent<SaveLoadManager>();
+            saveMgr.SetItemCatalog(new List<EquipmentItemSO>(items.Values));
             var audioMgr = sysGo.AddComponent<AudioManager>();
             WireAudioClips(audioMgr);
 
@@ -470,6 +472,7 @@ namespace GothicRunner.EditorTools
             var col = go.AddComponent<BoxCollider2D>();
             col.isTrigger = true; col.size = new Vector2(1.4f, 1.8f); col.offset = new Vector2(0f, 0.9f);
             var npc = go.AddComponent<NpcInteractable>();
+            npc.persistentId = name;
             npc.npcName = npcName; npc.isBelltowerScholar = isScholar; npc.rewardWeapon = reward;
         }
 
@@ -484,6 +487,7 @@ namespace GothicRunner.EditorTools
             var col = go.AddComponent<BoxCollider2D>();
             col.isTrigger = true; col.size = new Vector2(1.2f, 1.2f); col.offset = new Vector2(0f, 0.6f);
             var chest = go.AddComponent<LootChestInteractable>();
+            chest.persistentId = name;
             chest.rewardItem = reward; chest.isHiddenBelfryChest = isBelfry;
         }
 
@@ -547,6 +551,7 @@ namespace GothicRunner.EditorTools
 
             canvasGo.AddComponent<InventoryWindowUI>();
             canvasGo.AddComponent<MobileTouchControlsUI>();
+            canvasGo.AddComponent<StartAndSaveMenuUI>();
         }
 
         private static Dictionary<string, Tile> CreateTileAssets()

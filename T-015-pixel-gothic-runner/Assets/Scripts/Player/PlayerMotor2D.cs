@@ -87,7 +87,6 @@ namespace GothicRunner.Player
         private void Awake()
         {
             Application.targetFrameRate = 60;
-            if (Application.isMobilePlatform) QualitySettings.vSyncCount = 0;
 
             _rb = GetComponent<Rigidbody2D>();
             _col = GetComponent<BoxCollider2D>();

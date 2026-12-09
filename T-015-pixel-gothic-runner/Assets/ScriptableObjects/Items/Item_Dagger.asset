@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: e399a06476ab8dc4dbea4438f5ec290e, type: 3}
   m_Name: Item_Dagger
-  m_EditorClassIdentifier: Assembly-CSharp:GothicRunner.Progression:EquipmentItemSO
+  m_EditorClassIdentifier: 
   itemId: Item_Dagger
   itemName: "\u6697\u5F71\u77ED\u5315"
   slot: 0

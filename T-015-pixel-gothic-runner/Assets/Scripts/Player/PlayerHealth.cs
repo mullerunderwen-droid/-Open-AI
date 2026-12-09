@@ -20,6 +20,17 @@ namespace GothicRunner.Player
 
         public int CurrentHp => currentHp;
         public int MaxHp => _progression != null ? _progression.Stats.maxHp : 120;
+        public Vector3 CheckpointPosition => checkpointPosition;
+
+        public void ApplySavedState(int hp, Vector3 pos, Vector3 checkpoint)
+        {
+            checkpointPosition = checkpoint;
+            transform.position = pos;
+            if (_rb != null) _rb.linearVelocity = Vector2.zero;
+            _lastMaxHp = MaxHp;
+            currentHp = Mathf.Clamp(hp, 1, _lastMaxHp);
+            GameEvents.RaisePlayerHealthChanged(currentHp, _lastMaxHp);
+        }
 
         private void Awake()
         {

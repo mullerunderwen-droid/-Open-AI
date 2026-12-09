@@ -12,7 +12,7 @@ namespace GothicRunner.UI
             if (_cached == null)
             {
                 _cached = Resources.Load<Font>("Fonts/NotoSansSC-Regular");
-                if (_cached == null)
+                if (_cached == null && !Application.isMobilePlatform)
                     _cached = Font.CreateDynamicFontFromOSFont(
                         new[] { "Microsoft YaHei", "SimHei", "Segoe UI", "Arial" }, size);
                 if (_cached == null)

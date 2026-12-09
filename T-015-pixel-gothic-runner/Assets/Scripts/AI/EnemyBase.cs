@@ -256,7 +256,10 @@ namespace GothicRunner.AI
             tGo.transform.SetParent(_telegraphGo.transform, false);
             var txt = tGo.AddComponent<Text>();
             var f = Resources.Load<Font>("Fonts/NotoSansSC-Regular");
-            if (f == null) f = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "Arial" }, 28);
+            if (f == null && !Application.isMobilePlatform)
+                f = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "Arial" }, 28);
+            if (f == null)
+                f = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             txt.font = f;
             txt.fontSize = 28;
             txt.fontStyle = FontStyle.Bold;

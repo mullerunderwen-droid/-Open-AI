@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: e399a06476ab8dc4dbea4438f5ec290e, type: 3}
   m_Name: Item_HealthPotion
-  m_EditorClassIdentifier: Assembly-CSharp:GothicRunner.Progression:EquipmentItemSO
+  m_EditorClassIdentifier: 
   itemId: Item_HealthPotion
   itemName: "\u7329\u7EA2\u79D8\u836F"
   slot: 3

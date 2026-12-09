@@ -58,6 +58,26 @@ namespace GothicRunner.Progression
             return _equipped.TryGetValue(slot, out var item) ? item : null;
         }
 
+        public void ApplySavedState(EquipmentItemSO weapon, EquipmentItemSO armor, EquipmentItemSO accessory, List<InventorySlot> newSlots)
+        {
+            _equipped.Clear();
+            if (weapon != null) _equipped[EquipSlot.Weapon] = weapon;
+            if (armor != null) _equipped[EquipSlot.Armor] = armor;
+            if (accessory != null) _equipped[EquipSlot.Accessory] = accessory;
+
+            slots.Clear();
+            if (newSlots != null)
+            {
+                foreach (var s in newSlots)
+                {
+                    if (s != null && s.item != null && s.count > 0)
+                        slots.Add(new InventorySlot { item = s.item, count = s.count });
+                }
+            }
+            GameEvents.RaiseEquipmentChanged();
+            GameEvents.RaiseInventoryChanged();
+        }
+
         public IEnumerable<EquipmentItemSO> GetEquippedItems() => _equipped.Values;
 
         public int GetPotionCount()

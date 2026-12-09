@@ -12,9 +12,9 @@ GameObject:
   - component: {fileID: 3302564529839522167}
   - component: {fileID: 4838468693463552145}
   - component: {fileID: 4028923617515342684}
-  - component: {fileID: 7908901846328387221}
-  - component: {fileID: 8033841364025073252}
-  - component: {fileID: 3544349600825861779}
+  - component: {fileID: 9114258258925464772}
+  - component: {fileID: 3837491623467056300}
+  - component: {fileID: 2983145490102042848}
   m_Layer: 9
   m_Name: Enemy_Ranged
   m_TagString: Untagged
@@ -165,7 +165,7 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 0.75, y: 1.5}
   m_EdgeRadius: 0
---- !u!114 &7908901846328387221
+--- !u!114 &9114258258925464772
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -174,11 +174,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2935793271639766867}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: a3aa117c0f5aacd4eab2c1267e9b2437, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   targetRenderer: {fileID: 0}
---- !u!114 &8033841364025073252
+--- !u!114 &3837491623467056300
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -187,13 +187,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 2935793271639766867}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 4f46a51449b78244a9750086dbcbc0fd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   defaultRimColor: {r: 0.72, g: 0.42, b: 1, a: 0.42}
   rimOffset: {x: 0, y: 0.045}
   rimMaterial: {fileID: 2100000, guid: 9a4b8589757f87041901f13e4d3ae641, type: 2}
---- !u!114 &3544349600825861779
+--- !u!114 &2983145490102042848
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -202,7 +202,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 2935793271639766867}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 0}
+  m_Script: {fileID: 11500000, guid: 5e364caa52509c64ca2c21c02a9cee78, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   enemyTitle: Undead

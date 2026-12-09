@@ -56,6 +56,17 @@ namespace GothicRunner.AI
             GameEvents.RaiseBgmRequested(BgmTrack.Exploration);
         }
 
+        public void MarkDefeatedFromSave()
+        {
+            IsDead = true;
+            _encounterStarted = true;
+            ShowTelegraph(false);
+            HideWorldHealthBar();
+            foreach (var col in GetComponentsInChildren<Collider2D>())
+                col.enabled = false;
+            gameObject.SetActive(false);
+        }
+
         protected override float GetKnockbackScale() => 0.15f;
 
         public void BeginEncounter()

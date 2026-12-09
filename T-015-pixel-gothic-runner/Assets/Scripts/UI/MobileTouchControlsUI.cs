@@ -142,29 +142,30 @@ namespace GothicRunner.UI
         private static void CreateHoldButton(Transform parent, string label, Vector2 anchor, Vector2 pos, Vector2 size, Action onDown, Action onUp, Color? color = null, int fontSize = 24)
         {
             var go = CreateBaseButton(parent, label, anchor, pos, size, color ?? new Color(0.14f, 0.14f, 0.22f, 0.72f), fontSize);
-            var trigger = go.AddComponent<EventTrigger>();
-
-            var downEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
-            downEntry.callback.AddListener(_ => onDown?.Invoke());
-            trigger.triggers.Add(downEntry);
-
-            var upEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
-            upEntry.callback.AddListener(_ => onUp?.Invoke());
-            trigger.triggers.Add(upEntry);
-
-            var exitEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerExit };
-            exitEntry.callback.AddListener(_ => onUp?.Invoke());
-            trigger.triggers.Add(exitEntry);
+            go.AddComponent<TouchActionButton>().Configure(onDown, onUp);
         }
 
         private static void CreateTapButton(Transform parent, string label, Vector2 anchor, Vector2 pos, Vector2 size, Action onDown, Color? color = null, int fontSize = 24)
         {
             var go = CreateBaseButton(parent, label, anchor, pos, size, color ?? new Color(0.14f, 0.14f, 0.22f, 0.72f), fontSize);
-            var trigger = go.AddComponent<EventTrigger>();
-            var downEntry = new EventTrigger.Entry { eventID = EventTriggerType.PointerDown };
-            downEntry.callback.AddListener(_ => onDown?.Invoke());
-            trigger.triggers.Add(downEntry);
+            go.AddComponent<TouchActionButton>().Configure(onDown, null);
         }
+    }
+
+    public class TouchActionButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    {
+        private Action _onDown;
+        private Action _onUp;
+
+        public void Configure(Action onDown, Action onUp)
+        {
+            _onDown = onDown;
+            _onUp = onUp;
+        }
+
+        public void OnPointerDown(PointerEventData eventData) => _onDown?.Invoke();
+        public void OnPointerUp(PointerEventData eventData) => _onUp?.Invoke();
+        public void OnPointerExit(PointerEventData eventData) => _onUp?.Invoke();
     }
 
     public class VirtualJoystickPad : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler

@@ -38,6 +38,14 @@ namespace GothicRunner.World
             Broadcast();
         }
 
+        public void ApplySavedState(bool mainDone, bool scholarDone, bool chestDone)
+        {
+            _mainCompleted = mainDone;
+            _scholarRescued = scholarDone;
+            _hiddenChestOpened = chestDone;
+            Broadcast();
+        }
+
         private void HandleBossDefeated()
         {
             _mainCompleted = true;

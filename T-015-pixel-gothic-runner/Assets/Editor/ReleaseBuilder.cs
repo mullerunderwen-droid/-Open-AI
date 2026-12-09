@@ -16,7 +16,7 @@ namespace GothicRunner.EditorTools
 
             PlayerSettings.companyName = "OpusSandbox";
             PlayerSettings.productName = "PixelGothicRunner";
-            PlayerSettings.bundleVersion = "1.0.1";
+            PlayerSettings.bundleVersion = "1.0.2";
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 1600;
             PlayerSettings.defaultScreenHeight = 900;
@@ -57,22 +57,37 @@ namespace GothicRunner.EditorTools
 
             PlayerSettings.companyName = "OpusSandbox";
             PlayerSettings.productName = "PixelGothicRunner";
-            PlayerSettings.bundleVersion = "1.0.1";
+            PlayerSettings.bundleVersion = "1.0.2";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.opussandbox.pixelgothicrunner");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.Android, Il2CppCodeGeneration.OptimizeSize);
             PlayerSettings.SetIl2CppCompilerConfiguration(NamedBuildTarget.Android, Il2CppCompilerConfiguration.Release);
-            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Medium);
+            PlayerSettings.stripEngineCode = false;
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Minimal);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
-            PlayerSettings.Android.bundleVersionCode = 101;
+            PlayerSettings.Android.bundleVersionCode = 102;
             PlayerSettings.Android.useCustomKeystore = false;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
             PlayerSettings.Android.startInFullscreen = true;
             PlayerSettings.runInBackground = false;
+
+            var psAssets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+            if (psAssets != null && psAssets.Length > 0)
+            {
+                var psObj = new SerializedObject(psAssets[0]);
+                var entryProp = psObj.FindProperty("androidApplicationEntry");
+                if (entryProp != null) entryProp.intValue = 1; // Classic UnityPlayerActivity
+                var swappyProp = psObj.FindProperty("androidUseSwappy");
+                if (swappyProp != null) swappyProp.boolValue = false;
+                var stripProp = psObj.FindProperty("stripEngineCode");
+                if (stripProp != null) stripProp.boolValue = false;
+                psObj.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssets();
+            }
 
             string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds/Android"));
             Directory.CreateDirectory(dir);

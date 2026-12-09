@@ -6,9 +6,20 @@ namespace GothicRunner.World
 {
     public class LootChestInteractable : MonoBehaviour
     {
+        public string persistentId;
         public EquipmentItemSO rewardItem;
         public bool isHiddenBelfryChest;
         private bool _opened;
+
+        public bool IsUsed => _opened;
+
+        public void MarkUsedFromSave()
+        {
+            _opened = true;
+            var sr = GetComponent<SpriteRenderer>();
+            if (sr != null)
+                sr.color = new Color(0.55f, 0.55f, 0.55f, 1f);
+        }
 
         private void OnTriggerEnter2D(Collider2D other)
         {

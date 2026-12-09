@@ -24,6 +24,17 @@ namespace GothicRunner.EditorTools
             }
 
             ResourceReloader.ReloadAllNullIn(rendererData, "Packages/com.unity.render-pipelines.universal");
+            var ppData = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+            if (ppData != null)
+            {
+                var so = new SerializedObject(rendererData);
+                var prop = so.FindProperty("m_PostProcessData");
+                if (prop != null)
+                {
+                    prop.objectReferenceValue = ppData;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+            }
             EditorUtility.SetDirty(rendererData);
 
             var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelinePath);

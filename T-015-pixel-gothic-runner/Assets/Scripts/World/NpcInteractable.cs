@@ -6,10 +6,18 @@ namespace GothicRunner.World
 {
     public class NpcInteractable : MonoBehaviour
     {
+        public string persistentId;
         public string npcName = "被困学者";
         public bool isBelltowerScholar;
         public EquipmentItemSO rewardWeapon;
         private bool _interacted;
+
+        public bool IsUsed => _interacted;
+
+        public void MarkUsedFromSave()
+        {
+            _interacted = true;
+        }
 
         private void OnTriggerEnter2D(Collider2D other)
         {

@@ -57,8 +57,10 @@ namespace GothicRunner.Core
             if (_popupFont == null)
             {
                 _popupFont = Resources.Load<Font>("Fonts/NotoSansSC-Regular");
-                if (_popupFont == null)
+                if (_popupFont == null && !Application.isMobilePlatform)
                     _popupFont = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "SimHei", "Segoe UI", "Arial" }, 22);
+                if (_popupFont == null)
+                    _popupFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             }
 
             var go = new GameObject("DmgPopup");

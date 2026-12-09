@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.IO;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using GothicRunner.Player;
 using GothicRunner.Combat;
 using GothicRunner.Progression;
@@ -12,7 +13,7 @@ using GothicRunner.UI;
 namespace GothicRunner.Core
 {
     /// <summary>
-    /// Strict 8-point live gameplay self-audit (--smoke-test only).
+    /// Strict 11-point live gameplay & save/load self-audit (--smoke-test only).
     /// </summary>
     public class RuntimeSmokeVerifier : MonoBehaviour
     {
@@ -29,9 +30,12 @@ namespace GothicRunner.Core
             public bool observedEnemyDamage;
             public bool parryNegationCheck;
             public bool abyssRecovery;
+            public bool uiClickSafetyCheck;
+            public bool saveAndLoadCheck;
+            public bool startMenuPresentCheck;
             public int playerLevel;
             public float playerStartY;
-            public string desktopScreenshot;
+            public string saveMenuScreenshot;
             public string mobileScreenshot;
             public string error;
         }
@@ -58,8 +62,7 @@ namespace GothicRunner.Core
                 sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
             };
 
-            // 1. Wait 1.0s of real gravity with zero input -> verify zero fall-through!
-            yield return new WaitForSeconds(1.0f);
+            yield return new WaitForSeconds(0.9f);
 
             var player = GameObject.FindGameObjectWithTag("Player");
             if (player == null) { WriteAndQuit(res, "Player not found"); yield break; }
@@ -70,34 +73,25 @@ namespace GothicRunner.Core
             var health = player.GetComponent<PlayerHealth>();
             var audio = FindFirstObjectByType<AudioManager>();
             var touchUi = FindFirstObjectByType<MobileTouchControlsUI>();
+            var invUi = FindFirstObjectByType<InventoryWindowUI>();
+            var saveMenuUi = FindFirstObjectByType<StartAndSaveMenuUI>();
+            var saveMgr = FindFirstObjectByType<SaveLoadManager>();
+
             if (motor == null || rb == null || prog == null || health == null || audio == null)
             {
                 WriteAndQuit(res, "Missing core components");
                 yield break;
             }
 
+            // 1 & 2. Ground & enemy stability
             res.playerStartY = player.transform.position.y;
             res.groundedCheck = motor.IsGrounded && res.playerStartY >= 1.85f && res.playerStartY <= 2.30f;
 
             res.allEnemiesGrounded = true;
             foreach (var e in FindObjectsByType<EnemyBase>(FindObjectsSortMode.None))
             {
-                if (e.transform.position.y < 1.8f)
-                {
-                    res.allEnemiesGrounded = false;
-                    break;
-                }
+                if (e.transform.position.y < 1.8f) { res.allEnemiesGrounded = false; break; }
             }
-
-            // 2. Capture clean desktop screenshot (touch UI hidden)
-            if (touchUi != null) touchUi.SetVisible(false);
-            string projRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
-            string shotDir = Path.Combine(projRoot, "Screenshots");
-            Directory.CreateDirectory(shotDir);
-            res.desktopScreenshot = Path.Combine(shotDir, "TrialRun_Desktop.png");
-            yield return new WaitForEndOfFrame();
-            ScreenCapture.CaptureScreenshot(res.desktopScreenshot);
-            yield return new WaitForSeconds(0.15f);
 
             // 3. One-way platform stand & drop-through
             player.transform.position = new Vector3(38f, 5.35f, 0f);
@@ -143,12 +137,7 @@ namespace GothicRunner.Core
             int hpBeforeParry = health.CurrentHp;
             VirtualInput.ParryPressed = true;
             yield return new WaitForSeconds(0.03f);
-            bool tookDmg = health.TakeDamage(new DamageInfo
-            {
-                amount = 20f,
-                isParryable = true,
-                attacker = ghoul != null ? ghoul.gameObject : null
-            });
+            bool tookDmg = health.TakeDamage(new DamageInfo { amount = 20f, isParryable = true, attacker = ghoul != null ? ghoul.gameObject : null });
             res.parryNegationCheck = !tookDmg && health.CurrentHp == hpBeforeParry;
 
             // 7. Abyss Fall Safety Net
@@ -156,20 +145,62 @@ namespace GothicRunner.Core
             yield return new WaitForSeconds(0.20f);
             res.abyssRecovery = player.transform.position.y >= 1.8f;
 
-            // 8. Mobile Touch UI Screenshot
+            // 8. UI Click Safety (TouchActionButton + Inventory + SaveMenu)
+            try
+            {
+                if (touchUi != null) touchUi.SetVisible(true);
+                var ped = EventSystem.current != null ? new PointerEventData(EventSystem.current) : null;
+                foreach (var btn in FindObjectsByType<TouchActionButton>(FindObjectsSortMode.None))
+                {
+                    if (ped != null) { btn.OnPointerDown(ped); btn.OnPointerUp(ped); }
+                }
+                if (invUi != null) { invUi.Toggle(true); invUi.Toggle(false); }
+                res.uiClickSafetyCheck = true;
+            }
+            catch { res.uiClickSafetyCheck = false; }
+
+            // 9. Save & Load round-trip check
             player.transform.position = new Vector3(30f, 2.05f, 0f);
             rb.linearVelocity = Vector2.zero;
-            prog.AddExp(120);
+            prog.AddExp(120); // Level 2
             res.playerLevel = prog.Level;
+
+            if (saveMgr != null)
+            {
+                saveMgr.SaveToSlot(2);
+                player.transform.position = new Vector3(12f, 2.05f, 0f);
+                prog.AddExp(220); // Level 3
+                saveMgr.ApplySlotImmediate(saveMgr.GetSlotData(2));
+                res.saveAndLoadCheck = prog.Level == 2 && Mathf.Abs(player.transform.position.x - 30f) < 0.5f;
+                saveMgr.DeleteSlot(2);
+            }
+
+            // 10. StartMenu + NotoSansSC font check
+            res.startMenuPresentCheck = saveMenuUi != null && saveMgr != null && Resources.Load<Font>("Fonts/NotoSansSC-Regular") != null;
+
+            string projRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
+            string shotDir = Path.Combine(projRoot, "Screenshots");
+            Directory.CreateDirectory(shotDir);
+
+            // Capture Gameplay screenshot with Mobile Touch UI
             if (touchUi != null) touchUi.SetVisible(true);
             res.mobileScreenshot = Path.Combine(shotDir, "TrialRun_Gameplay.png");
             yield return new WaitForEndOfFrame();
             ScreenCapture.CaptureScreenshot(res.mobileScreenshot);
-            yield return new WaitForSeconds(0.35f);
+            yield return new WaitForSeconds(0.25f);
+
+            // Capture Save/Start Menu screenshot
+            if (saveMenuUi != null) saveMenuUi.SetOpen(true);
+            res.saveMenuScreenshot = Path.Combine(shotDir, "TrialRun_SaveMenu.png");
+            yield return new WaitForEndOfFrame();
+            ScreenCapture.CaptureScreenshot(res.saveMenuScreenshot);
+            yield return new WaitForSecondsRealtime(0.25f);
+            Time.timeScale = 1f;
 
             res.passed = res.groundedCheck && res.allEnemiesGrounded && res.oneWayStandAndDrop &&
                          res.doubleJumpCheck && res.observedDash && res.observedEnemyDamage &&
-                         res.parryNegationCheck && res.abyssRecovery && res.playerLevel >= 2;
+                         res.parryNegationCheck && res.abyssRecovery && res.uiClickSafetyCheck &&
+                         res.saveAndLoadCheck && res.startMenuPresentCheck && res.playerLevel >= 2;
 
             WriteAndQuit(res, res.passed ? "" : "One or more smoke checks failed");
         }

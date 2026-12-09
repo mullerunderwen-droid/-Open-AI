@@ -18,6 +18,15 @@ namespace GothicRunner.Core
         private Vector2 _bossLockCenter;
         private float _facingSign = 1f;
 
+        private void Awake()
+        {
+            if (Application.isMobilePlatform)
+            {
+                var uac = GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                if (uac != null) uac.renderPostProcessing = false;
+            }
+        }
+
         public void SetTarget(Transform t) => target = t;
 
         public void LockToBossArena(Vector2 center)
