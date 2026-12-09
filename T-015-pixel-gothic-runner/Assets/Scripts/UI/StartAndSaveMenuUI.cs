@@ -66,26 +66,23 @@ namespace GothicRunner.UI
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.P) || (Input.GetKeyDown(KeyCode.Escape) && (_invUi == null || !_invUi.gameObject.activeInHierarchy || !IsInventoryOpen())))
+            if (Input.GetKeyDown(KeyCode.P) || (Input.GetKeyDown(KeyCode.Escape) && (_invUi == null || !_invUi.IsOpen)))
             {
                 if (_gameplayStarted || _isOpen)
                     SetOpen(!_isOpen);
             }
         }
 
-        private bool IsInventoryOpen()
-        {
-            var invWin = transform.Find("InventoryWindow");
-            return invWin != null && invWin.gameObject.activeSelf;
-        }
-
         public void SetOpen(bool open)
         {
+            if (open && _invUi != null && _invUi.IsOpen)
+                _invUi.Toggle(false);
+
             _isOpen = open;
             if (_menuRoot != null) _menuRoot.SetActive(open);
             Time.timeScale = open ? 0f : 1f;
-            if (_motor != null) _motor.InputBlocked = open;
-            if (_combat != null) _combat.InputBlocked = open;
+            _motor?.SetModalLock("SaveMenu", open);
+            _combat?.SetModalLock("SaveMenu", open);
             if (open) RefreshSlots();
         }
 
@@ -133,17 +130,13 @@ namespace GothicRunner.UI
 
         private void BuildMenu()
         {
-            // Persistent Top-Right Menu / Save HUD Button (left of QuestTracker)
-            CreateBtn(transform, "MenuHudBtn", "⚙ 菜单/存档", new Vector2(1f, 1f), new Vector2(-392f, -18f), new Vector2(148f, 44f),
-                new Color(0.14f, 0.12f, 0.22f, 0.90f), 16, () => SetOpen(!_isOpen));
-
-            // Modal Backdrop & Panel
+            // Modal Backdrop & Gothic Panel (Menu button lives in GameHudUI TopUtilityBar)
             var backdrop = new GameObject("StartAndSaveMenu");
             backdrop.transform.SetParent(transform, false);
             var bdRt = backdrop.AddComponent<RectTransform>();
             bdRt.anchorMin = Vector2.zero; bdRt.anchorMax = Vector2.one;
             bdRt.offsetMin = Vector2.zero; bdRt.offsetMax = Vector2.zero;
-            backdrop.AddComponent<Image>().color = new Color(0.02f, 0.02f, 0.04f, 0.78f);
+            backdrop.AddComponent<Image>().color = new Color(0.02f, 0.02f, 0.05f, 0.80f);
             _menuRoot = backdrop;
 
             var panel = new GameObject("Panel");
@@ -151,22 +144,24 @@ namespace GothicRunner.UI
             var pRt = panel.AddComponent<RectTransform>();
             pRt.anchorMin = new Vector2(0.5f, 0.5f); pRt.anchorMax = new Vector2(0.5f, 0.5f);
             pRt.sizeDelta = new Vector2(860f, 540f);
-            panel.AddComponent<Image>().color = new Color(0.07f, 0.06f, 0.11f, 0.96f);
+            var pImg = panel.AddComponent<Image>();
+            pImg.sprite = GothicUiTheme.GetPanelSprite();
+            pImg.type = Image.Type.Sliced;
+            pImg.color = new Color(0.07f, 0.06f, 0.11f, 0.97f);
 
             var title = UiFontProvider.CreateText(panel.transform, "Title", "《哥特像素跑酷 · PIXEL GOTHIC RUNNER》", 26, new Color(1f, 0.85f, 0.42f), TextAnchor.MiddleCenter);
+            title.fontStyle = FontStyle.Bold;
             var tRt = title.GetComponent<RectTransform>();
             tRt.anchorMin = new Vector2(0f, 1f); tRt.anchorMax = new Vector2(1f, 1f);
             tRt.pivot = new Vector2(0.5f, 1f); tRt.anchoredPosition = new Vector2(0f, -18f);
             tRt.sizeDelta = new Vector2(0f, 40f);
 
-            // Top Primary Actions
             CreateBtn(panel.transform, "StartNewBtn", "▶ 从头开始（新游戏）", new Vector2(0.5f, 1f), new Vector2(-130f, -76f), new Vector2(240f, 48f),
                 new Color(0.56f, 0.16f, 0.20f, 1f), 18, OnClickStartFromBeginning);
 
             _continueLatestBtn = CreateBtn(panel.transform, "ContinueBtn", "⚡ 继续最近存档", new Vector2(0.5f, 1f), new Vector2(130f, -76f), new Vector2(240f, 48f),
                 new Color(0.18f, 0.42f, 0.62f, 1f), 18, OnClickContinueLatest).gameObject;
 
-            // 3 Save/Load Slot Cards
             for (int i = 0; i < 3; i++)
             {
                 int slotIdx = i;
@@ -177,7 +172,10 @@ namespace GothicRunner.UI
                 cRt.anchorMin = new Vector2(0.5f, 1f); cRt.anchorMax = new Vector2(0.5f, 1f);
                 cRt.pivot = new Vector2(0.5f, 1f); cRt.anchoredPosition = new Vector2(0f, y);
                 cRt.sizeDelta = new Vector2(760f, 80f);
-                card.AddComponent<Image>().color = new Color(0.12f, 0.11f, 0.18f, 0.95f);
+                var cImg = card.AddComponent<Image>();
+                cImg.sprite = GothicUiTheme.GetPanelSprite();
+                cImg.type = Image.Type.Sliced;
+                cImg.color = new Color(0.12f, 0.11f, 0.18f, 0.96f);
 
                 _slotSummaries[i] = UiFontProvider.CreateText(card.transform, "Summary", $"存档位 {i + 1}：空存档", 17, Color.white, TextAnchor.MiddleLeft);
                 var sRt = _slotSummaries[i].GetComponent<RectTransform>();
@@ -185,14 +183,13 @@ namespace GothicRunner.UI
                 sRt.pivot = new Vector2(0f, 0.5f); sRt.anchoredPosition = new Vector2(20f, 0f);
                 sRt.sizeDelta = new Vector2(450f, 0f);
 
-                _saveButtons[i] = CreateBtn(card.transform, "SaveBtn", "💾 保存", new Vector2(1f, 0.5f), new Vector2(-180f, 0f), new Vector2(115f, 48f),
+                _saveButtons[i] = CreateBtn(card.transform, "SaveBtn", "保存", new Vector2(1f, 0.5f), new Vector2(-180f, 0f), new Vector2(115f, 48f),
                     new Color(0.22f, 0.46f, 0.28f, 1f), 16, () => { _saveMgr?.SaveToSlot(slotIdx); RefreshSlots(); }, new Vector2(0.5f, 0.5f));
 
-                _loadButtons[i] = CreateBtn(card.transform, "LoadBtn", "📂 读取", new Vector2(1f, 0.5f), new Vector2(-60f, 0f), new Vector2(115f, 48f),
+                _loadButtons[i] = CreateBtn(card.transform, "LoadBtn", "读取", new Vector2(1f, 0.5f), new Vector2(-60f, 0f), new Vector2(115f, 48f),
                     new Color(0.22f, 0.36f, 0.58f, 1f), 16, () => _saveMgr?.LoadFromSlot(slotIdx), new Vector2(0.5f, 0.5f));
             }
 
-            // Footer Actions
             _resumeBtn = CreateBtn(panel.transform, "ResumeBtn", "▶ 返回游戏", new Vector2(0.5f, 0f), new Vector2(-120f, 48f), new Vector2(210f, 46f),
                 new Color(0.20f, 0.45f, 0.32f, 1f), 18, () => SetOpen(false), new Vector2(0.5f, 0.5f)).gameObject;
 
@@ -211,7 +208,10 @@ namespace GothicRunner.UI
             rt.pivot = pivot ?? anchor;
             rt.anchoredPosition = pos;
             rt.sizeDelta = size;
-            go.AddComponent<Image>().color = bg;
+            var img = go.AddComponent<Image>();
+            img.sprite = GothicUiTheme.GetPanelSprite();
+            img.type = Image.Type.Sliced;
+            img.color = bg;
             var btn = go.AddComponent<Button>();
             btn.onClick.AddListener(() => onClick?.Invoke());
             var txt = UiFontProvider.CreateText(go.transform, "Text", label, fontSize, Color.white, TextAnchor.MiddleCenter);

@@ -16,7 +16,7 @@ namespace GothicRunner.EditorTools
 
             PlayerSettings.companyName = "OpusSandbox";
             PlayerSettings.productName = "PixelGothicRunner";
-            PlayerSettings.bundleVersion = "1.0.2";
+            PlayerSettings.bundleVersion = "1.0.3";
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 1600;
             PlayerSettings.defaultScreenHeight = 900;
@@ -57,7 +57,7 @@ namespace GothicRunner.EditorTools
 
             PlayerSettings.companyName = "OpusSandbox";
             PlayerSettings.productName = "PixelGothicRunner";
-            PlayerSettings.bundleVersion = "1.0.2";
+            PlayerSettings.bundleVersion = "1.0.3";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.opussandbox.pixelgothicrunner");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.Android, Il2CppCodeGeneration.OptimizeSize);
@@ -67,7 +67,7 @@ namespace GothicRunner.EditorTools
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36;
-            PlayerSettings.Android.bundleVersionCode = 102;
+            PlayerSettings.Android.bundleVersionCode = 103;
             PlayerSettings.Android.useCustomKeystore = false;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });

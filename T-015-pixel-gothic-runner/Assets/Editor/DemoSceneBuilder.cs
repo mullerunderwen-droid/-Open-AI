@@ -34,7 +34,7 @@ namespace GothicRunner.EditorTools
             Material litMat = FindOrCreateLitMaterial();
             Material rimMat = FindOrCreateRimMaterial();
 
-            // 1. Camera + PostProcess Volume + Global Light 2D
+            // 1. Camera + AudioListener + PostProcess Volume + Global Light 2D
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";
             var cam = camGo.AddComponent<Camera>();
@@ -42,6 +42,7 @@ namespace GothicRunner.EditorTools
             cam.orthographicSize = 7.0f;
             cam.backgroundColor = new Color(0.05f, 0.05f, 0.09f, 1f);
             cam.transform.position = new Vector3(10f, 4.5f, -10f);
+            camGo.AddComponent<AudioListener>();
             var uac = camGo.AddComponent<UniversalAdditionalCameraData>();
             uac.renderPostProcessing = true;
             var camCtrl = camGo.AddComponent<CameraController2D>();
@@ -104,7 +105,7 @@ namespace GothicRunner.EditorTools
             Object.Instantiate(meleePrefab, new Vector3(68f, 2.2f, 0f), Quaternion.identity);
             Object.Instantiate(meleePrefab, new Vector3(95f, 2.2f, 0f), Quaternion.identity);
 
-            Object.Instantiate(rangedPrefab, new Vector3(42f, 6.2f, 0f), Quaternion.identity);
+            Object.Instantiate(rangedPrefab, new Vector3(48f, 7.2f, 0f), Quaternion.identity);
             Object.Instantiate(rangedPrefab, new Vector3(74f, 6.2f, 0f), Quaternion.identity);
             Object.Instantiate(rangedPrefab, new Vector3(102f, 6.2f, 0f), Quaternion.identity);
 
@@ -189,9 +190,10 @@ namespace GothicRunner.EditorTools
             FillGroundSurface(ground, collidersRoot, zeroFriction, t, 24, 34, 0, 1);
             FillGroundSurface(ground, collidersRoot, zeroFriction, t, 37, 77, 0, 1);
 
-            // Courtyard One-Way Platforms
+            // Courtyard One-Way Platforms (with starter stepping ledge before Chest_Courtyard)
+            FillOneWay(plat, collidersRoot, t["Platform_Wood"], 30, 33, 2);
             FillOneWay(plat, collidersRoot, t["Platform_Stone"], 35, 41, 4);
-            FillOneWay(plat, collidersRoot, t["Platform_Wood"], 45, 50, 7);
+            FillOneWay(plat, collidersRoot, t["Platform_Wood"], 45, 50, 6);
             FillOneWay(plat, collidersRoot, t["Platform_Stone"], 71, 76, 5);
 
             // Optional Branch: Belltower Wall-Jump Chimney (X=54 & X=60 walls, Y=4..13) + Roof (X=60..83, Y=12..13)
@@ -271,7 +273,7 @@ namespace GothicRunner.EditorTools
             if (litMat != null) sr.sharedMaterial = litMat;
 
             var rb = go.AddComponent<Rigidbody2D>();
-            rb.gravityScale = 3.6f;
+            rb.gravityScale = 3.35f;
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;

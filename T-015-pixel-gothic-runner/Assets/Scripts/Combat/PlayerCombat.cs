@@ -31,19 +31,63 @@ namespace GothicRunner.Combat
         private SpriteRimAndFlash _rim;
         private Rigidbody2D _rb;
 
+        public const float HeavyHoldThreshold = 0.26f;
+
         private bool _isAttacking;
+        private bool _isCurrentSwingHeavy;
+        private float _attackWatchdog;
         private int _comboStep;
         private float _comboResetTimer;
         private bool _comboBuffered;
         private bool _isPlunging;
 
+        private bool _trackingHold;
+        private float _holdTimer;
+        private bool _heavyTriggeredThisHold;
+
         private float _parryActiveTimer;
         private float _parryCooldownTimer;
         private readonly HashSet<Collider2D> _hitThisSwing = new HashSet<Collider2D>();
+        private readonly HashSet<string> _modalLocks = new HashSet<string>();
+        private bool _legacyInputBlocked;
 
+        public bool IsAttacking => _isAttacking;
+        public bool IsHeavyAttacking => _isAttacking && _isCurrentSwingHeavy;
         public bool IsParrying => _parryActiveTimer > 0f;
         public float ParryCooldownRemaining => Mathf.Max(0f, _parryCooldownTimer);
-        public bool InputBlocked { get; set; }
+        public float ParryCooldownRatio => Mathf.Clamp01(_parryCooldownTimer / 0.55f);
+        public bool InputBlocked
+        {
+            get => _modalLocks.Count > 0 || _legacyInputBlocked;
+            set => _legacyInputBlocked = value;
+        }
+
+        public void SetModalLock(string source, bool locked)
+        {
+            if (string.IsNullOrEmpty(source)) return;
+            if (locked) _modalLocks.Add(source);
+            else _modalLocks.Remove(source);
+            if (locked) CancelAttackState();
+        }
+
+        public void ClearModalLocks()
+        {
+            _modalLocks.Clear();
+            _legacyInputBlocked = false;
+        }
+
+        public void CancelAttackState()
+        {
+            _isAttacking = false;
+            _isCurrentSwingHeavy = false;
+            _isPlunging = false;
+            _comboBuffered = false;
+            _attackWatchdog = 0f;
+            _trackingHold = false;
+            _heavyTriggeredThisHold = false;
+            VirtualInput.AttackChargeProgress = 0f;
+            if (_motor != null) _motor.SetCombatAnimationActive(false);
+        }
 
         private void Awake()
         {
@@ -70,6 +114,17 @@ namespace GothicRunner.Combat
             if (_parryActiveTimer > 0f) _parryActiveTimer -= dt;
             if (_parryCooldownTimer > 0f) _parryCooldownTimer -= dt;
 
+            // Watchdog: guarantees _isAttacking can NEVER deadlock if an animation is interrupted
+            if (_isAttacking)
+            {
+                _attackWatchdog += dt;
+                float maxDur = _isPlunging ? 1.6f : 0.58f;
+                if (_attackWatchdog > maxDur || (!_isPlunging && _anim != null && !_anim.IsPlaying))
+                {
+                    CancelAttackState();
+                }
+            }
+
             if (_isPlunging)
             {
                 _rb.linearVelocity = new Vector2(_rb.linearVelocity.x * 0.5f, -22f);
@@ -78,6 +133,8 @@ namespace GothicRunner.Combat
                 {
                     _isPlunging = false;
                     _isAttacking = false;
+                    _isCurrentSwingHeavy = false;
+                    _attackWatchdog = 0f;
                     _motor.SetCombatAnimationActive(false);
                     PerformOverlapHit(1.85f, true, new Vector2(_motor.FacingDir * 7f, 4.5f));
                     GameEvents.RaiseScreenShakeRequested(0.32f);
@@ -87,7 +144,10 @@ namespace GothicRunner.Combat
             }
 
             if (InputBlocked || _motor.IsDashing)
+            {
+                VirtualInput.AttackChargeProgress = 0f;
                 return;
+            }
 
             bool allowMouse = IsMouseAttackAllowed();
 
@@ -104,18 +164,65 @@ namespace GothicRunner.Combat
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.J) || (allowMouse && Input.GetMouseButtonDown(0)) || VirtualInput.ConsumeLightAttackPressed())
+            if (VirtualInput.ConsumeLightAttackPressed())
             {
                 if (!_motor.IsGrounded && (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) || VirtualInput.DownHeld) && !_isAttacking)
-                {
                     StartHeavyOrPlunge();
-                    return;
-                }
-
-                if (_isAttacking)
+                else if (_isAttacking)
                     _comboBuffered = true;
                 else
                     StartLightAttack();
+                return;
+            }
+
+            // Unified Short-Press Light / Long-Press Heavy (Mobile Attack Medallion + Keyboard J / Left Mouse)
+            bool holdDown = Input.GetKeyDown(KeyCode.J) || (allowMouse && Input.GetMouseButtonDown(0)) || VirtualInput.ConsumeAttackPointerDown();
+            bool holdActive = Input.GetKey(KeyCode.J) || (allowMouse && Input.GetMouseButton(0)) || VirtualInput.AttackPointerHeld;
+            bool holdUp = Input.GetKeyUp(KeyCode.J) || (allowMouse && Input.GetMouseButtonUp(0)) || VirtualInput.ConsumeAttackPointerUp();
+
+            if (holdDown)
+            {
+                if (!_motor.IsGrounded && (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) || VirtualInput.DownHeld) && !_isAttacking)
+                {
+                    _trackingHold = false;
+                    _heavyTriggeredThisHold = true;
+                    VirtualInput.AttackChargeProgress = 0f;
+                    StartHeavyOrPlunge();
+                    return;
+                }
+                _trackingHold = true;
+                _holdTimer = 0f;
+                _heavyTriggeredThisHold = false;
+                VirtualInput.AttackChargeProgress = 0f;
+            }
+
+            if (_trackingHold && holdActive && !holdUp)
+            {
+                _holdTimer += dt;
+                VirtualInput.AttackChargeProgress = Mathf.Clamp01(_holdTimer / HeavyHoldThreshold);
+                if (_holdTimer > 0.12f)
+                    _rim?.TriggerTemporaryRim(new Color(1f, 0.72f, 0.18f, 0.7f), 0.08f);
+
+                if (_holdTimer >= HeavyHoldThreshold && !_heavyTriggeredThisHold)
+                {
+                    _heavyTriggeredThisHold = true;
+                    _trackingHold = false;
+                    VirtualInput.AttackChargeProgress = 0f;
+                    _comboBuffered = false;
+                    StartHeavyOrPlunge();
+                }
+            }
+            else if (_trackingHold && (holdUp || !holdActive))
+            {
+                _trackingHold = false;
+                VirtualInput.AttackChargeProgress = 0f;
+                if (!_heavyTriggeredThisHold)
+                {
+                    if (_isAttacking)
+                        _comboBuffered = true;
+                    else
+                        StartLightAttack();
+                }
             }
         }
 
@@ -156,6 +263,8 @@ namespace GothicRunner.Combat
         private void StartLightAttack()
         {
             _isAttacking = true;
+            _isCurrentSwingHeavy = false;
+            _attackWatchdog = 0f;
             _comboBuffered = false;
             _hitThisSwing.Clear();
             _motor.SetCombatAnimationActive(true);
@@ -182,6 +291,8 @@ namespace GothicRunner.Combat
                 () =>
                 {
                     _isAttacking = false;
+                    _isCurrentSwingHeavy = false;
+                    _attackWatchdog = 0f;
                     _motor.SetCombatAnimationActive(false);
                     if (_comboBuffered)
                         StartLightAttack();
@@ -192,6 +303,8 @@ namespace GothicRunner.Combat
         {
             _hitThisSwing.Clear();
             _isAttacking = true;
+            _isCurrentSwingHeavy = true;
+            _attackWatchdog = 0f;
             _motor.SetCombatAnimationActive(true);
 
             if (!_motor.IsGrounded)
@@ -215,6 +328,8 @@ namespace GothicRunner.Combat
                 () =>
                 {
                     _isAttacking = false;
+                    _isCurrentSwingHeavy = false;
+                    _attackWatchdog = 0f;
                     _motor.SetCombatAnimationActive(false);
                 }, true);
         }

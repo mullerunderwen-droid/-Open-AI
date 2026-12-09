@@ -42,7 +42,7 @@ namespace GothicRunner.World
                 sr.color = new Color(0.55f, 0.55f, 0.55f, 1f);
 
             GameEvents.RaiseSfxRequested(SfxId.ChestOpen);
-            GameEvents.RaiseBannerMessage(rewardItem != null ? $"开启宝箱：获得【{rewardItem.itemName}】" : "开启宝箱！");
+            GameEvents.RaiseBannerMessage(rewardItem != null ? $"开启宝箱：【{rewardItem.itemName}】({rewardItem.GetCompactStatsText()})" : "开启宝箱！");
         }
     }
 }

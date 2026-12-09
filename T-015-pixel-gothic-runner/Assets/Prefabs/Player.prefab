@@ -196,7 +196,7 @@ Rigidbody2D:
   m_Mass: 1
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_GravityScale: 3.6
+  m_GravityScale: 3.35
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -369,12 +369,12 @@ MonoBehaviour:
   baseMoveSpeed: 7.5
   acceleration: 68
   deceleration: 78
-  jumpVelocity: 13.6
-  doubleJumpVelocity: 12.2
-  coyoteTime: 0.12
-  jumpBufferTime: 0.14
+  jumpVelocity: 16.2
+  doubleJumpVelocity: 14.6
+  coyoteTime: 0.14
+  jumpBufferTime: 0.16
   wallSlideMaxSpeed: -3.2
-  wallJumpForce: {x: 9.5, y: 13.2}
+  wallJumpForce: {x: 10, y: 15.2}
   dashSpeed: 19.5
   dashDuration: 0.16
   dashCooldown: 0.55

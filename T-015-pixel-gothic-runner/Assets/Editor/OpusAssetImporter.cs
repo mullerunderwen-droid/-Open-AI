@@ -230,5 +230,36 @@ namespace GothicRunner.EditorTools
                 map.TryGetValue($"{prefix}_{i}", out arr[i]);
             return arr;
         }
+
+        public static void ConfigureAudioImports()
+        {
+            string[] folders = { "Assets/Audio/BGM", "Assets/Audio/SFX" };
+            foreach (var folder in folders)
+            {
+                if (!Directory.Exists(folder)) continue;
+                foreach (var file in Directory.GetFiles(folder, "*.wav", SearchOption.TopDirectoryOnly))
+                {
+                    string assetPath = file.Replace('\\', '/');
+                    var imp = AssetImporter.GetAtPath(assetPath) as AudioImporter;
+                    if (imp == null) continue;
+
+                    imp.forceToMono = false;
+                    imp.loadInBackground = false;
+                    var settings = imp.defaultSampleSettings;
+                    settings.loadType = AudioClipLoadType.DecompressOnLoad;
+                    settings.compressionFormat = AudioCompressionFormat.PCM;
+                    settings.preloadAudioData = true;
+                    imp.defaultSampleSettings = settings;
+
+                    var so = new SerializedObject(imp);
+                    var prop3D = so.FindProperty("3D") ?? so.FindProperty("m_3D");
+                    if (prop3D != null)
+                        prop3D.boolValue = false;
+                    so.ApplyModifiedPropertiesWithoutUndo();
+
+                    imp.SaveAndReimport();
+                }
+            }
+        }
     }
 }

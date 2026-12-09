@@ -26,13 +26,15 @@ namespace GothicRunner.Player
         [SerializeField] private float acceleration = 68f;
         [SerializeField] private float deceleration = 78f;
 
+        public const float DefaultGravityScale = 3.35f;
+
         [Header("Jump & Parkour")]
-        [SerializeField] private float jumpVelocity = 13.6f;
-        [SerializeField] private float doubleJumpVelocity = 12.2f;
-        [SerializeField] private float coyoteTime = 0.12f;
-        [SerializeField] private float jumpBufferTime = 0.14f;
+        [SerializeField] private float jumpVelocity = 16.2f;
+        [SerializeField] private float doubleJumpVelocity = 14.6f;
+        [SerializeField] private float coyoteTime = 0.14f;
+        [SerializeField] private float jumpBufferTime = 0.16f;
         [SerializeField] private float wallSlideMaxSpeed = -3.2f;
-        [SerializeField] private Vector2 wallJumpForce = new Vector2(9.5f, 13.2f);
+        [SerializeField] private Vector2 wallJumpForce = new Vector2(10.0f, 15.2f);
 
         [Header("Dash")]
         [SerializeField] private float dashSpeed = 19.5f;
@@ -76,19 +78,40 @@ namespace GothicRunner.Player
         private float _hitAnimTimer;
         private bool _combatAnimActive;
         private float _dropThroughCooldown;
+        private readonly HashSet<string> _modalLocks = new HashSet<string>();
+        private bool _legacyInputBlocked;
 
         public bool IsGrounded => _isGrounded;
         public bool IsDashing => _isDashing;
         public bool IsInvulnerable => _iframeTimer > 0f;
         public float DashCooldownRemaining => Mathf.Max(0f, _dashCooldownTimer);
+        public float DashCooldownRatio => dashCooldown > 0.01f ? Mathf.Clamp01(_dashCooldownTimer / dashCooldown) : 0f;
         public int FacingDir => transform.localScale.x >= 0f ? 1 : -1;
-        public bool InputBlocked { get; set; }
+        public bool InputBlocked
+        {
+            get => _modalLocks.Count > 0 || _legacyInputBlocked;
+            set => _legacyInputBlocked = value;
+        }
+
+        public void SetModalLock(string source, bool locked)
+        {
+            if (string.IsNullOrEmpty(source)) return;
+            if (locked) _modalLocks.Add(source);
+            else _modalLocks.Remove(source);
+        }
+
+        public void ClearModalLocks()
+        {
+            _modalLocks.Clear();
+            _legacyInputBlocked = false;
+        }
 
         private void Awake()
         {
             Application.targetFrameRate = 60;
 
             _rb = GetComponent<Rigidbody2D>();
+            _rb.gravityScale = DefaultGravityScale;
             _col = GetComponent<BoxCollider2D>();
             _anim = GetComponent<SpriteSheetAnimator>();
             _sr = GetComponent<SpriteRenderer>();
@@ -126,6 +149,7 @@ namespace GothicRunner.Player
         {
             _hitAnimTimer = Mathf.Max(_hitAnimTimer, duration);
             _actionLockTimer = Mathf.Max(_actionLockTimer, duration * 0.7f);
+            GetComponent<GothicRunner.Combat.PlayerCombat>()?.CancelAttackState();
             if (hitFrames != null && hitFrames.Length > 0)
                 _anim.Play(hitFrames, 10f, false, null, null, true);
         }
@@ -181,8 +205,10 @@ namespace GothicRunner.Player
             if (_jumpBufferTimer > 0f)
                 _jumpBufferTimer -= dt;
 
-            if ((Input.GetKeyUp(KeyCode.Space) || VirtualInput.ConsumeJumpReleased()) && _rb.linearVelocity.y > 0f && !_isDashing)
-                _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, _rb.linearVelocity.y * 0.5f);
+            // Drain mobile jump release without cutting height so quick taps on phone always reach full height
+            VirtualInput.ConsumeJumpReleased();
+            if (Input.GetKeyUp(KeyCode.Space) && _rb.linearVelocity.y > 0f && !_isDashing)
+                _rb.linearVelocity = new Vector2(_rb.linearVelocity.x, _rb.linearVelocity.y * 0.68f);
 
             if ((Input.GetKeyDown(KeyCode.LeftShift) || Input.GetKeyDown(KeyCode.K) || VirtualInput.ConsumeDashPressed()) && _dashCooldownTimer <= 0f && !_isDashing)
                 StartDash();
@@ -199,7 +225,7 @@ namespace GothicRunner.Player
                 if (_dashTimer <= 0f)
                 {
                     _isDashing = false;
-                    _rb.gravityScale = 3.6f;
+                    _rb.gravityScale = DefaultGravityScale;
                     _rb.linearVelocity = new Vector2(_dashDir * GetMoveSpeed() * 0.65f, 0f);
                 }
             }
@@ -327,6 +353,7 @@ namespace GothicRunner.Player
 
         private void StartDash()
         {
+            GetComponent<GothicRunner.Combat.PlayerCombat>()?.CancelAttackState();
             _isDashing = true;
             _dashTimer = dashDuration;
             _dashCooldownTimer = dashCooldown;

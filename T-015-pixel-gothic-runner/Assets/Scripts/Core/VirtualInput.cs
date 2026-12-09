@@ -16,6 +16,10 @@ namespace GothicRunner.Core
         public static bool DashPressed { get; set; }
         public static bool LightAttackPressed { get; set; }
         public static bool HeavyAttackPressed { get; set; }
+        public static bool AttackPointerDown { get; set; }
+        public static bool AttackPointerHeld { get; set; }
+        public static bool AttackPointerUp { get; set; }
+        public static float AttackChargeProgress { get; set; }
         public static bool ParryPressed { get; set; }
         public static bool PotionPressed { get; set; }
         public static bool InventoryPressed { get; set; }
@@ -31,6 +35,10 @@ namespace GothicRunner.Core
             DashPressed = false;
             LightAttackPressed = false;
             HeavyAttackPressed = false;
+            AttackPointerDown = false;
+            AttackPointerHeld = false;
+            AttackPointerUp = false;
+            AttackChargeProgress = 0f;
             ParryPressed = false;
             PotionPressed = false;
             InventoryPressed = false;
@@ -42,6 +50,8 @@ namespace GothicRunner.Core
         public static bool ConsumeDashPressed() { bool v = DashPressed; DashPressed = false; return v; }
         public static bool ConsumeLightAttackPressed() { bool v = LightAttackPressed; LightAttackPressed = false; return v; }
         public static bool ConsumeHeavyAttackPressed() { bool v = HeavyAttackPressed; HeavyAttackPressed = false; return v; }
+        public static bool ConsumeAttackPointerDown() { bool v = AttackPointerDown; AttackPointerDown = false; return v; }
+        public static bool ConsumeAttackPointerUp() { bool v = AttackPointerUp; AttackPointerUp = false; return v; }
         public static bool ConsumeParryPressed() { bool v = ParryPressed; ParryPressed = false; return v; }
         public static bool ConsumePotionPressed() { bool v = PotionPressed; PotionPressed = false; return v; }
         public static bool ConsumeInventoryPressed() { bool v = InventoryPressed; InventoryPressed = false; return v; }

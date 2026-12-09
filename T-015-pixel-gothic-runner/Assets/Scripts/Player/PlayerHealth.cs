@@ -24,6 +24,7 @@ namespace GothicRunner.Player
 
         public void ApplySavedState(int hp, Vector3 pos, Vector3 checkpoint)
         {
+            _combat?.CancelAttackState();
             checkpointPosition = checkpoint;
             transform.position = pos;
             if (_rb != null) _rb.linearVelocity = Vector2.zero;
@@ -84,6 +85,7 @@ namespace GothicRunner.Player
             int dmg = Mathf.RoundToInt(raw);
 
             currentHp = Mathf.Max(0, currentHp - dmg);
+            _combat?.CancelAttackState();
             _motor?.GrantInvulnerability(0.65f);
             _motor?.TriggerHitStagger(0.24f);
             _rim?.TriggerHitFlash(0.11f);
@@ -106,6 +108,7 @@ namespace GothicRunner.Player
 
         public void HandleAbyssFall(Vector3 safeGroundPos)
         {
+            _combat?.CancelAttackState();
             currentHp = Mathf.Max(0, currentHp - 15);
             GameEvents.RaisePlayerHealthChanged(currentHp, MaxHp);
             GameEvents.RaiseSfxRequested(SfxId.PlayerHurt);
@@ -122,6 +125,9 @@ namespace GothicRunner.Player
 
         public void RespawnAtCheckpoint()
         {
+            _combat?.CancelAttackState();
+            _motor?.ClearModalLocks();
+            _combat?.ClearModalLocks();
             currentHp = MaxHp;
             transform.position = checkpointPosition;
             if (_rb != null)

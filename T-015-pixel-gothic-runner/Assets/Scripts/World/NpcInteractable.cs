@@ -31,7 +31,8 @@ namespace GothicRunner.World
                     other.GetComponent<InventoryEquipmentManager>()?.AddItem(rewardWeapon, 1);
                 Object.FindFirstObjectByType<QuestManager>()?.MarkScholarRescued();
                 GameEvents.RaiseSfxRequested(SfxId.LevelUp);
-                GameEvents.RaiseBannerMessage($"解救了{npcName}！获得月影太刀与对 Boss 伤害 +15% 祝福");
+                string rewardInfo = rewardWeapon != null ? $"{rewardWeapon.itemName}({rewardWeapon.GetCompactStatsText()})" : "月影太刀";
+                GameEvents.RaiseBannerMessage($"解救了{npcName}！获得 {rewardInfo} 与对 Boss 伤害 +15%");
             }
             else
             {

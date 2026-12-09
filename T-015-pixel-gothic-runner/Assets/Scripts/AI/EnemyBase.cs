@@ -27,6 +27,8 @@ namespace GothicRunner.AI
         protected bool IsAggroed;
 
         private Image _hpFill;
+        private Image _hpTrail;
+        private float _trailRatio = 1f;
         private GameObject _hpBarRoot;
         private GameObject _telegraphGo;
         private bool _combatTracked;
@@ -75,6 +77,20 @@ namespace GothicRunner.AI
             {
                 var p = GameObject.FindGameObjectWithTag("Player");
                 if (p != null) PlayerTarget = p.transform;
+            }
+
+            if (_hpTrail != null && _hpFill != null)
+            {
+                if (_trailRatio > _hpFill.fillAmount)
+                {
+                    _trailRatio = Mathf.MoveTowards(_trailRatio, _hpFill.fillAmount, Time.deltaTime * 1.15f);
+                    _hpTrail.fillAmount = _trailRatio;
+                }
+                else
+                {
+                    _trailRatio = _hpFill.fillAmount;
+                    _hpTrail.fillAmount = _trailRatio;
+                }
             }
 
             if (IsStaggered)
@@ -176,7 +192,7 @@ namespace GothicRunner.AI
                 if (inv != null)
                 {
                     inv.AddItem(guaranteedDrop, 1);
-                    GameEvents.RaiseBannerMessage($"获得掉落：{guaranteedDrop.itemName}");
+                    GameEvents.RaiseBannerMessage($"获得掉落：{guaranteedDrop.itemName} ({guaranteedDrop.GetCompactStatsText()})");
                 }
             }
 
@@ -195,35 +211,49 @@ namespace GothicRunner.AI
         {
             _hpBarRoot = new GameObject("EnemyHpBar");
             _hpBarRoot.transform.SetParent(transform, false);
-            _hpBarRoot.transform.localPosition = new Vector3(0f, 2.05f, 0f);
+            _hpBarRoot.transform.localPosition = new Vector3(0f, 2.08f, 0f);
             var canvas = _hpBarRoot.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.sortingLayerName = "Foreground";
             canvas.sortingOrder = 20;
             var rt = _hpBarRoot.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(1.4f, 0.16f);
+            rt.sizeDelta = new Vector2(1.75f, 0.24f);
+
+            var borderGo = new GameObject("Border");
+            borderGo.transform.SetParent(_hpBarRoot.transform, false);
+            var border = borderGo.AddComponent<Image>();
+            border.color = new Color(0.75f, 0.60f, 0.28f, 0.92f);
+            var brt = borderGo.GetComponent<RectTransform>();
+            brt.anchorMin = Vector2.zero; brt.anchorMax = Vector2.one;
+            brt.offsetMin = Vector2.zero; brt.offsetMax = Vector2.zero;
 
             var bgGo = new GameObject("Bg");
             bgGo.transform.SetParent(_hpBarRoot.transform, false);
             var bg = bgGo.AddComponent<Image>();
-            bg.color = new Color(0.08f, 0.06f, 0.1f, 0.85f);
+            bg.color = new Color(0.09f, 0.04f, 0.06f, 0.95f);
             var bgRt = bgGo.GetComponent<RectTransform>();
-            bgRt.anchorMin = Vector2.zero;
-            bgRt.anchorMax = Vector2.one;
-            bgRt.offsetMin = Vector2.zero;
-            bgRt.offsetMax = Vector2.zero;
+            bgRt.anchorMin = Vector2.zero; bgRt.anchorMax = Vector2.one;
+            bgRt.offsetMin = new Vector2(0.03f, 0.03f); bgRt.offsetMax = new Vector2(-0.03f, -0.03f);
+
+            var trailGo = new GameObject("Trail");
+            trailGo.transform.SetParent(_hpBarRoot.transform, false);
+            _hpTrail = trailGo.AddComponent<Image>();
+            _hpTrail.color = new Color(1f, 0.86f, 0.55f, 0.95f);
+            _hpTrail.type = Image.Type.Filled;
+            _hpTrail.fillMethod = Image.FillMethod.Horizontal;
+            var tRt = trailGo.GetComponent<RectTransform>();
+            tRt.anchorMin = Vector2.zero; tRt.anchorMax = Vector2.one;
+            tRt.offsetMin = new Vector2(0.04f, 0.04f); tRt.offsetMax = new Vector2(-0.04f, -0.04f);
 
             var fillGo = new GameObject("Fill");
             fillGo.transform.SetParent(_hpBarRoot.transform, false);
             _hpFill = fillGo.AddComponent<Image>();
-            _hpFill.color = new Color(0.85f, 0.18f, 0.22f, 1f);
+            _hpFill.color = new Color(0.95f, 0.16f, 0.22f, 1f);
             _hpFill.type = Image.Type.Filled;
             _hpFill.fillMethod = Image.FillMethod.Horizontal;
             var fRt = fillGo.GetComponent<RectTransform>();
-            fRt.anchorMin = Vector2.zero;
-            fRt.anchorMax = Vector2.one;
-            fRt.offsetMin = new Vector2(0.03f, 0.03f);
-            fRt.offsetMax = new Vector2(-0.03f, -0.03f);
+            fRt.anchorMin = Vector2.zero; fRt.anchorMax = Vector2.one;
+            fRt.offsetMin = new Vector2(0.04f, 0.04f); fRt.offsetMax = new Vector2(-0.04f, -0.04f);
         }
 
         protected void HideWorldHealthBar()

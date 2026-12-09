@@ -3,16 +3,25 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using GothicRunner.Core;
+using GothicRunner.Player;
+using GothicRunner.Combat;
 
 namespace GothicRunner.UI
 {
     /// <summary>
-    /// Smooth draggable virtual joystick + ergonomic right-hand action arc for mobile (F2-toggleable on PC).
+    /// Preserves the left-hand draggable virtual joystick untouched, while presenting
+    /// 4 ergonomic circular Gothic medallions on the right (including Short-Tap Light / Long-Hold Heavy).
     /// </summary>
     public class MobileTouchControlsUI : MonoBehaviour
     {
         private GameObject _controlsRoot;
         private bool _visible;
+
+        private Image _attackChargeRing;
+        private Image _dashCooldownFill;
+        private Image _parryCooldownFill;
+        private PlayerMotor2D _motor;
+        private PlayerCombat _combat;
 
         public bool IsVisible => _visible;
 
@@ -24,10 +33,37 @@ namespace GothicRunner.UI
                 _controlsRoot.SetActive(_visible);
         }
 
+        private void Start()
+        {
+            var p = GameObject.FindGameObjectWithTag("Player");
+            if (p != null)
+            {
+                _motor = p.GetComponent<PlayerMotor2D>();
+                _combat = p.GetComponent<PlayerCombat>();
+            }
+        }
+
         private void Update()
         {
             if (Input.GetKeyDown(KeyCode.F2))
                 SetVisible(!_visible);
+
+            if (!_visible) return;
+
+            if (_attackChargeRing != null)
+            {
+                float p = VirtualInput.AttackChargeProgress;
+                _attackChargeRing.fillAmount = p;
+                _attackChargeRing.color = p > 0.72f
+                    ? new Color(1f, 0.90f, 0.30f, 1f)
+                    : new Color(1f, 0.68f, 0.18f, p > 0.02f ? 0.92f : 0f);
+            }
+
+            if (_dashCooldownFill != null && _motor != null)
+                _dashCooldownFill.fillAmount = _motor.DashCooldownRatio;
+
+            if (_parryCooldownFill != null && _combat != null)
+                _parryCooldownFill.fillAmount = _combat.ParryCooldownRatio;
         }
 
         public void SetVisible(bool visible)
@@ -39,6 +75,8 @@ namespace GothicRunner.UI
             {
                 VirtualInput.HorizontalAxis = 0f;
                 VirtualInput.DownHeld = false;
+                VirtualInput.AttackPointerHeld = false;
+                VirtualInput.AttackChargeProgress = 0f;
             }
         }
 
@@ -52,7 +90,7 @@ namespace GothicRunner.UI
             rootRt.offsetMin = Vector2.zero;
             rootRt.offsetMax = Vector2.zero;
 
-            // Left thumb: Smooth Draggable Virtual Joystick (safe-area padded)
+            // Left thumb: Smooth Draggable Virtual Joystick (UNTOUCHED per user preference)
             var joyGo = new GameObject("VirtualJoystickZone");
             joyGo.transform.SetParent(_controlsRoot.transform, false);
             var jRt = joyGo.AddComponent<RectTransform>();
@@ -80,75 +118,113 @@ namespace GothicRunner.UI
             var joy = joyGo.AddComponent<VirtualJoystickPad>();
             joy.Configure(jRt, kRt, 85f);
 
-            // Dedicated quick drop-through button above joystick
-            CreateTapButton(_controlsRoot.transform, "▼ 下落", new Vector2(0f, 0f), new Vector2(126f, 304f), new Vector2(116f, 64f),
+            // Dedicated quick drop-through pill above joystick
+            CreateGothicPill(_controlsRoot.transform, "▼ 下落", new Vector2(0f, 0f), new Vector2(126f, 304f), new Vector2(116f, 52f),
                 () => { VirtualInput.DownHeld = true; VirtualInput.DropPressed = true; },
-                new Color(0.18f, 0.20f, 0.30f, 0.72f), 20);
+                () => { VirtualInput.DownHeld = false; },
+                new Color(0.14f, 0.16f, 0.26f, 0.86f), 19);
 
-            // Right thumb: Ergonomic Action Arc (safe-area 64px from right)
-            CreateHoldButton(_controlsRoot.transform, "跳跃", new Vector2(1f, 0f), new Vector2(-194f, 52f), new Vector2(130f, 120f),
+            // Right thumb: 4 Ergonomic Circular Gothic Medallions
+            // 1. Primary Attack Medallion (Short-Press = Light Combo, Long-Press = Heavy Cleave)
+            var atkGo = CreateMedallion(_controlsRoot.transform, "攻击", "短按轻·长按重", new Vector2(-198f, 44f), 146f,
+                new Color(0.52f, 0.12f, 0.18f, 0.90f), 28, 12,
+                () => { VirtualInput.AttackPointerDown = true; VirtualInput.AttackPointerHeld = true; },
+                () => { if (VirtualInput.AttackPointerHeld) { VirtualInput.AttackPointerHeld = false; VirtualInput.AttackPointerUp = true; } });
+            _attackChargeRing = AddRadialRing(atkGo.transform, new Color(1f, 0.75f, 0.20f, 0f), false);
+
+            // 2. Jump Medallion (full-height responsive jump)
+            CreateMedallion(_controlsRoot.transform, "跳跃", "二段 · 蹬墙", new Vector2(-48f, 114f), 130f,
+                new Color(0.14f, 0.30f, 0.54f, 0.90f), 26, 12,
                 () => VirtualInput.JumpPressed = true,
-                () => VirtualInput.JumpReleased = true,
-                new Color(0.18f, 0.36f, 0.60f, 0.78f), 26);
+                () => VirtualInput.JumpReleased = true);
 
-            CreateTapButton(_controlsRoot.transform, "轻斩", new Vector2(1f, 0f), new Vector2(-342f, 52f), new Vector2(130f, 120f),
-                () => VirtualInput.LightAttackPressed = true,
-                new Color(0.62f, 0.16f, 0.20f, 0.82f), 26);
+            // 3. Dash Medallion
+            var dashGo = CreateMedallion(_controlsRoot.transform, "冲刺", "闪避", new Vector2(-86f, 258f), 102f,
+                new Color(0.12f, 0.42f, 0.56f, 0.88f), 21, 11,
+                () => VirtualInput.DashPressed = true, null);
+            _dashCooldownFill = AddRadialRing(dashGo.transform, new Color(0.04f, 0.04f, 0.08f, 0.72f), true);
 
-            CreateTapButton(_controlsRoot.transform, "重劈", new Vector2(1f, 0f), new Vector2(-342f, 188f), new Vector2(112f, 92f),
-                () => VirtualInput.HeavyAttackPressed = true,
-                new Color(0.68f, 0.28f, 0.12f, 0.80f), 24);
-
-            CreateTapButton(_controlsRoot.transform, "冲刺", new Vector2(1f, 0f), new Vector2(-194f, 188f), new Vector2(112f, 92f),
-                () => VirtualInput.DashPressed = true,
-                new Color(0.16f, 0.48f, 0.62f, 0.80f), 24);
-
-            CreateTapButton(_controlsRoot.transform, "弹反", new Vector2(1f, 0f), new Vector2(-470f, 52f), new Vector2(106f, 90f),
-                () => VirtualInput.ParryPressed = true,
-                new Color(0.64f, 0.52f, 0.14f, 0.80f), 23);
-
-            CreateTapButton(_controlsRoot.transform, "喝药", new Vector2(1f, 0f), new Vector2(-470f, 158f), new Vector2(106f, 82f),
-                () => VirtualInput.PotionPressed = true,
-                new Color(0.54f, 0.16f, 0.26f, 0.80f), 23);
-
-            CreateTapButton(_controlsRoot.transform, "背包/加点", new Vector2(1f, 1f), new Vector2(-160f, -158f), new Vector2(136f, 52f),
-                () => VirtualInput.InventoryPressed = true,
-                new Color(0.18f, 0.16f, 0.26f, 0.86f), 20);
+            // 4. Parry Medallion
+            var parryGo = CreateMedallion(_controlsRoot.transform, "弹反", "格挡", new Vector2(-356f, 48f), 102f,
+                new Color(0.54f, 0.42f, 0.12f, 0.88f), 21, 11,
+                () => VirtualInput.ParryPressed = true, null);
+            _parryCooldownFill = AddRadialRing(parryGo.transform, new Color(0.04f, 0.04f, 0.08f, 0.72f), true);
         }
 
-        private static GameObject CreateBaseButton(Transform parent, string label, Vector2 anchor, Vector2 pos, Vector2 size, Color bgColor, int fontSize)
+        private static GameObject CreateMedallion(Transform parent, string title, string subLabel, Vector2 pos, float diameter,
+            Color tint, int titleSize, int subSize, Action onDown, Action onUp)
+        {
+            var go = new GameObject($"Touch_{title}");
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(1f, 0f); rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(1f, 0f);
+            rt.anchoredPosition = pos;
+            rt.sizeDelta = new Vector2(diameter, diameter);
+
+            var img = go.AddComponent<Image>();
+            img.sprite = GothicUiTheme.GetMedallionSprite();
+            img.color = tint;
+
+            var txt = UiFontProvider.CreateText(go.transform, "Label", title, titleSize, Color.white, TextAnchor.MiddleCenter);
+            txt.fontStyle = FontStyle.Bold;
+            var tRt = txt.GetComponent<RectTransform>();
+            tRt.anchorMin = new Vector2(0f, 0.30f); tRt.anchorMax = new Vector2(1f, 0.90f);
+            tRt.offsetMin = Vector2.zero; tRt.offsetMax = Vector2.zero;
+
+            if (!string.IsNullOrEmpty(subLabel))
+            {
+                var sub = UiFontProvider.CreateText(go.transform, "Sub", subLabel, subSize, new Color(1f, 0.88f, 0.56f, 0.95f), TextAnchor.MiddleCenter);
+                var sRt = sub.GetComponent<RectTransform>();
+                sRt.anchorMin = new Vector2(0f, 0.12f); sRt.anchorMax = new Vector2(1f, 0.42f);
+                sRt.offsetMin = Vector2.zero; sRt.offsetMax = Vector2.zero;
+            }
+
+            go.AddComponent<TouchActionButton>().Configure(onDown, onUp);
+            return go;
+        }
+
+        private static Image AddRadialRing(Transform parent, Color color, bool isCooldownOverlay)
+        {
+            var ring = new GameObject("RadialRing");
+            ring.transform.SetParent(parent, false);
+            var rt = ring.AddComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = new Vector2(-4f, -4f); rt.offsetMax = new Vector2(4f, 4f);
+
+            var img = ring.AddComponent<Image>();
+            img.sprite = isCooldownOverlay ? GothicUiTheme.GetMedallionSprite() : GothicUiTheme.GetRadialRingSprite();
+            img.color = color;
+            img.type = Image.Type.Filled;
+            img.fillMethod = Image.FillMethod.Radial360;
+            img.fillOrigin = (int)Image.Origin360.Top;
+            img.fillClockwise = !isCooldownOverlay;
+            img.fillAmount = 0f;
+            img.raycastTarget = false;
+            return img;
+        }
+
+        private static void CreateGothicPill(Transform parent, string label, Vector2 anchor, Vector2 pos, Vector2 size,
+            Action onDown, Action onUp, Color bgColor, int fontSize)
         {
             var go = new GameObject($"Touch_{label}");
             go.transform.SetParent(parent, false);
             var rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = anchor;
-            rt.anchorMax = anchor;
-            rt.pivot = anchor;
+            rt.anchorMin = anchor; rt.anchorMax = anchor; rt.pivot = anchor;
             rt.anchoredPosition = pos;
             rt.sizeDelta = size;
-            go.AddComponent<Image>().color = bgColor;
 
-            var outline = go.AddComponent<Outline>();
-            outline.effectColor = new Color(1f, 1f, 1f, 0.22f);
-            outline.effectDistance = new Vector2(2f, -2f);
+            var img = go.AddComponent<Image>();
+            img.sprite = GothicUiTheme.GetPanelSprite();
+            img.type = Image.Type.Sliced;
+            img.color = bgColor;
 
             var txt = UiFontProvider.CreateText(go.transform, "Label", label, fontSize, Color.white, TextAnchor.MiddleCenter);
             var tRt = txt.GetComponent<RectTransform>();
             tRt.anchorMin = Vector2.zero; tRt.anchorMax = Vector2.one;
             tRt.offsetMin = Vector2.zero; tRt.offsetMax = Vector2.zero;
-            return go;
-        }
 
-        private static void CreateHoldButton(Transform parent, string label, Vector2 anchor, Vector2 pos, Vector2 size, Action onDown, Action onUp, Color? color = null, int fontSize = 24)
-        {
-            var go = CreateBaseButton(parent, label, anchor, pos, size, color ?? new Color(0.14f, 0.14f, 0.22f, 0.72f), fontSize);
             go.AddComponent<TouchActionButton>().Configure(onDown, onUp);
-        }
-
-        private static void CreateTapButton(Transform parent, string label, Vector2 anchor, Vector2 pos, Vector2 size, Action onDown, Color? color = null, int fontSize = 24)
-        {
-            var go = CreateBaseButton(parent, label, anchor, pos, size, color ?? new Color(0.14f, 0.14f, 0.22f, 0.72f), fontSize);
-            go.AddComponent<TouchActionButton>().Configure(onDown, null);
         }
     }
 
@@ -156,6 +232,7 @@ namespace GothicRunner.UI
     {
         private Action _onDown;
         private Action _onUp;
+        private bool _isPressed;
 
         public void Configure(Action onDown, Action onUp)
         {
@@ -163,9 +240,25 @@ namespace GothicRunner.UI
             _onUp = onUp;
         }
 
-        public void OnPointerDown(PointerEventData eventData) => _onDown?.Invoke();
-        public void OnPointerUp(PointerEventData eventData) => _onUp?.Invoke();
-        public void OnPointerExit(PointerEventData eventData) => _onUp?.Invoke();
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            _isPressed = true;
+            _onDown?.Invoke();
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            if (!_isPressed) return;
+            _isPressed = false;
+            _onUp?.Invoke();
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            if (!_isPressed) return;
+            _isPressed = false;
+            _onUp?.Invoke();
+        }
     }
 
     public class VirtualJoystickPad : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler

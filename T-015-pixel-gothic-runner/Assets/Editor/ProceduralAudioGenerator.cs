@@ -14,11 +14,11 @@ namespace GothicRunner.EditorTools
             Directory.CreateDirectory("Assets/Audio/BGM");
             Directory.CreateDirectory("Assets/Audio/SFX");
 
-            // 4 distinct BGM loops (12s seamless)
-            WriteBgm("Assets/Audio/BGM/BGM_CampTitle.wav", 12f, 110f, new[] { 0, 3, 7, 10 }, 0.35f, false, false);
-            WriteBgm("Assets/Audio/BGM/BGM_Exploration.wav", 12f, 130.81f, new[] { 0, 2, 3, 7, 8 }, 0.32f, true, false);
-            WriteBgm("Assets/Audio/BGM/BGM_Combat.wav", 12f, 146.83f, new[] { 0, 3, 5, 7, 10, 12 }, 0.38f, true, true);
-            WriteBgm("Assets/Audio/BGM/BGM_Boss.wav", 12f, 98f, new[] { 0, 1, 4, 7, 8, 11 }, 0.42f, true, true);
+            // 4 distinct BGM loops (12s seamless) with clear mid-high harmonics for mobile speakers
+            WriteBgm("Assets/Audio/BGM/BGM_CampTitle.wav", 12f, 220f, new[] { 0, 3, 7, 10, 12, 15 }, 0.55f, true, false);
+            WriteBgm("Assets/Audio/BGM/BGM_Exploration.wav", 12f, 261.63f, new[] { 0, 2, 3, 7, 8, 12 }, 0.54f, true, false);
+            WriteBgm("Assets/Audio/BGM/BGM_Combat.wav", 12f, 293.66f, new[] { 0, 3, 5, 7, 10, 12 }, 0.60f, true, true);
+            WriteBgm("Assets/Audio/BGM/BGM_Boss.wav", 12f, 196f, new[] { 0, 1, 4, 7, 8, 11, 12 }, 0.65f, true, true);
 
             // 10 distinct SFX
             WriteSfx("Assets/Audio/SFX/SFX_Jump.wav", 0.16f, t => Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(260f, 540f, t / 0.16f) * t) * (1f - t / 0.16f) * 0.45f);
@@ -41,6 +41,7 @@ namespace GothicRunner.EditorTools
             });
 
             AssetDatabase.Refresh();
+            OpusAssetImporter.ConfigureAudioImports();
         }
 
         private static float Noise(float seed) => Mathf.Sin(seed * 12.9898f) * 43758.5453f % 1f;
@@ -58,17 +59,21 @@ namespace GothicRunner.EditorTools
                 int semi = scale[(step * 3 + (step / 4)) % scale.Length];
                 float noteHz = rootHz * Mathf.Pow(2f, semi / 12f);
 
-                // Warm pad + gothic arp
-                float pad = Mathf.Sin(2f * Mathf.PI * rootHz * 0.5f * t) * 0.35f + Mathf.Sin(2f * Mathf.PI * rootHz * 0.75f * t) * 0.2f;
-                float env = pulse ? Mathf.Exp(-((t % beatSec) / beatSec) * (heavy ? 5.5f : 3.2f)) : 0.7f;
-                float arp = (Mathf.Sin(2f * Mathf.PI * noteHz * t) + 0.35f * Mathf.Sin(2f * Mathf.PI * noteHz * 2f * t)) * env * 0.45f;
-                float kick = heavy && (t % beatSec) < 0.08f ? Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(110f, 45f, (t % beatSec) / 0.08f) * t) * 0.5f : 0f;
+                // Warm cathedral organ pad + gothic harpsichord arp + bass octave
+                float pad = Mathf.Sin(2f * Mathf.PI * rootHz * 0.5f * t) * 0.28f
+                          + Mathf.Sin(2f * Mathf.PI * rootHz * t) * 0.24f
+                          + Mathf.Sin(2f * Mathf.PI * rootHz * 1.5f * t) * 0.16f;
+                float env = pulse ? Mathf.Exp(-((t % beatSec) / beatSec) * (heavy ? 4.8f : 2.8f)) : 0.75f;
+                float arp = (Mathf.Sin(2f * Mathf.PI * noteHz * t)
+                          + 0.45f * Mathf.Sin(2f * Mathf.PI * noteHz * 2f * t)
+                          + 0.22f * Mathf.Sin(2f * Mathf.PI * noteHz * 3f * t)) * env * 0.48f;
+                float kick = heavy && (t % beatSec) < 0.09f ? Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(120f, 52f, (t % beatSec) / 0.09f) * t) * 0.45f : 0f;
 
                 float fade = 1f;
                 if (t < 0.08f) fade = t / 0.08f;
                 else if (t > seconds - 0.08f) fade = (seconds - t) / 0.08f;
 
-                samples[i] = Mathf.Clamp((pad + arp + kick) * vol * fade, -0.95f, 0.95f);
+                samples[i] = Mathf.Clamp((pad + arp + kick) * vol * fade, -0.88f, 0.88f);
             }
             WriteWav(path, samples);
         }
