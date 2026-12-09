@@ -11,3 +11,5 @@
 *.sln
 TestResults*.xml
 *.log
+*.keystore
+*.jks
