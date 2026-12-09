@@ -12,6 +12,7 @@ namespace GothicRunner.Core
         public static event Action OnPlayerJumped;
         public static event Action OnPlayerDashed;
         public static event Action OnPlayerLanded;
+        public static event Action OnPlayerRespawned;
 
         // Combat & Juice
         public static event Action<DamageInfo, GameObject> OnDamageDealt;
@@ -35,6 +36,7 @@ namespace GothicRunner.Core
         public static event Action<string, int> OnBossEncounterStarted;
         public static event Action<int, int, bool> OnBossHealthChanged;
         public static event Action OnBossDefeated;
+        public static event Action OnBossEncounterReset;
 
         // Audio
         public static event Action<BgmTrack> OnBgmRequested;
@@ -46,6 +48,7 @@ namespace GothicRunner.Core
             OnPlayerJumped = null;
             OnPlayerDashed = null;
             OnPlayerLanded = null;
+            OnPlayerRespawned = null;
             OnDamageDealt = null;
             OnHitstopRequested = null;
             OnScreenShakeRequested = null;
@@ -63,6 +66,7 @@ namespace GothicRunner.Core
             OnBossEncounterStarted = null;
             OnBossHealthChanged = null;
             OnBossDefeated = null;
+            OnBossEncounterReset = null;
             OnBgmRequested = null;
             OnSfxRequested = null;
         }
@@ -70,6 +74,7 @@ namespace GothicRunner.Core
         public static void RaisePlayerJumped() => OnPlayerJumped?.Invoke();
         public static void RaisePlayerDashed() => OnPlayerDashed?.Invoke();
         public static void RaisePlayerLanded() => OnPlayerLanded?.Invoke();
+        public static void RaisePlayerRespawned() => OnPlayerRespawned?.Invoke();
         public static void RaiseDamageDealt(DamageInfo info, GameObject target) => OnDamageDealt?.Invoke(info, target);
         public static void RaiseHitstopRequested(float duration) => OnHitstopRequested?.Invoke(duration);
         public static void RaiseScreenShakeRequested(float trauma) => OnScreenShakeRequested?.Invoke(trauma);
@@ -87,6 +92,7 @@ namespace GothicRunner.Core
         public static void RaiseBossEncounterStarted(string bossName, int maxHp) => OnBossEncounterStarted?.Invoke(bossName, maxHp);
         public static void RaiseBossHealthChanged(int currentHp, int maxHp, bool phase2) => OnBossHealthChanged?.Invoke(currentHp, maxHp, phase2);
         public static void RaiseBossDefeated() => OnBossDefeated?.Invoke();
+        public static void RaiseBossEncounterReset() => OnBossEncounterReset?.Invoke();
         public static void RaiseBgmRequested(BgmTrack track) => OnBgmRequested?.Invoke(track);
         public static void RaiseSfxRequested(SfxId sfx) => OnSfxRequested?.Invoke(sfx);
     }

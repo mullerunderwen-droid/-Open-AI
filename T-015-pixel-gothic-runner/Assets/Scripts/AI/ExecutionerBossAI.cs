@@ -27,6 +27,7 @@ namespace GothicRunner.AI
         private float _timer;
         private bool _phase2;
         private bool _encounterStarted;
+        private Vector3 _bossSpawnPos;
 
         protected override void Awake()
         {
@@ -35,7 +36,24 @@ namespace GothicRunner.AI
             enemyTitle = "处决者·断罪骑士";
             aggroRange = 18f;
             base.Awake();
+            _bossSpawnPos = transform.position;
             HideWorldHealthBar(); // Boss uses the dedicated bottom HUD bar
+        }
+
+        public void ResetEncounter()
+        {
+            if (IsDead) return;
+            _encounterStarted = false;
+            _phase2 = false;
+            _state = State.Dormant;
+            CurrentHp = maxHp;
+            transform.position = _bossSpawnPos;
+            if (Rb != null) Rb.linearVelocity = Vector2.zero;
+            ShowTelegraph(false);
+            Rim?.SetDefaultRimColor(new Color(1f, 0.45f, 0.25f, 0.45f));
+            CombatEncounterTracker.SetBossActive(false);
+            GameEvents.RaiseBossEncounterReset();
+            GameEvents.RaiseBgmRequested(BgmTrack.Exploration);
         }
 
         protected override float GetKnockbackScale() => 0.15f;

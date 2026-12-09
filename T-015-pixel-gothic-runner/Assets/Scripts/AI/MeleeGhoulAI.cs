@@ -52,8 +52,8 @@ namespace GothicRunner.AI
             {
                 case State.Patrol:
                     if (inAggro) { _state = State.Chase; break; }
-                    if (Mathf.Abs(transform.position.x - _spawnPos.x) > 2.4f)
-                        _patrolDir = transform.position.x > _spawnPos.x ? -1 : 1;
+                    if (Mathf.Abs(transform.position.x - _spawnPos.x) > 2.4f || !HasGroundAhead(_patrolDir))
+                        _patrolDir = -_patrolDir;
                     transform.localScale = new Vector3(_patrolDir, 1f, 1f);
                     Rb.linearVelocity = new Vector2(_patrolDir * (moveSpeed * 0.45f), Rb.linearVelocity.y);
                     Anim.Play(moveFrames, 7f, true);
@@ -75,8 +75,9 @@ namespace GothicRunner.AI
                     else
                     {
                         float dir = Mathf.Sign(PlayerTarget.position.x - transform.position.x);
-                        Rb.linearVelocity = new Vector2(dir * moveSpeed, Rb.linearVelocity.y);
-                        Anim.Play(moveFrames, 9f, true);
+                        float vx = HasGroundAhead((int)dir) ? dir * moveSpeed : 0f;
+                        Rb.linearVelocity = new Vector2(vx, Rb.linearVelocity.y);
+                        Anim.Play(vx != 0f ? moveFrames : idleFrames, 9f, true);
                     }
                     break;
 
@@ -98,6 +99,12 @@ namespace GothicRunner.AI
                         _state = State.Chase;
                     break;
             }
+        }
+
+        private bool HasGroundAhead(int dir)
+        {
+            Vector2 origin = (Vector2)transform.position + new Vector2(dir * 0.65f, 0.25f);
+            return Physics2D.Raycast(origin, Vector2.down, 0.8f, LayerMask.GetMask("Ground", "OneWayPlatform")).collider != null;
         }
 
         private void ExecuteStrike()

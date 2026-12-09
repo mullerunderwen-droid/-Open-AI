@@ -9,9 +9,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e399a06476ab8dc4dbea4438f5ec290e, type: 3}
+  m_Script: {fileID: 0}
   m_Name: Item_ChestArmor
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: Assembly-CSharp:GothicRunner.Progression:EquipmentItemSO
   itemId: Item_ChestArmor
   itemName: "\u5BA1\u5224\u5B98\u80F8\u7532"
   slot: 1

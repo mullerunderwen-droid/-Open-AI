@@ -22,7 +22,7 @@ namespace GothicRunner.Combat
         [Header("Hitbox")]
         [SerializeField] private LayerMask enemyMask;
         [SerializeField] private float attackRange = 1.65f;
-        [SerializeField] private Vector2 attackBoxSize = new Vector2(1.85f, 1.45f);
+        [SerializeField] private Vector2 attackBoxSize = new Vector2(2.25f, 1.75f);
 
         private PlayerMotor2D _motor;
         private PlayerHealth _health;
@@ -89,7 +89,7 @@ namespace GothicRunner.Combat
             if (InputBlocked || _motor.IsDashing)
                 return;
 
-            bool pointerOverUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
+            bool allowMouse = IsMouseAttackAllowed();
 
             if ((Input.GetKeyDown(KeyCode.L) || Input.GetKeyDown(KeyCode.Q) || VirtualInput.ConsumeParryPressed()) && _parryCooldownTimer <= 0f && !_isAttacking)
             {
@@ -97,14 +97,14 @@ namespace GothicRunner.Combat
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.U) || (Input.GetMouseButtonDown(1) && !pointerOverUi) || VirtualInput.ConsumeHeavyAttackPressed())
+            if (Input.GetKeyDown(KeyCode.U) || (allowMouse && Input.GetMouseButtonDown(1)) || VirtualInput.ConsumeHeavyAttackPressed())
             {
                 if (!_isAttacking)
                     StartHeavyOrPlunge();
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.J) || (Input.GetMouseButtonDown(0) && !pointerOverUi) || VirtualInput.ConsumeLightAttackPressed())
+            if (Input.GetKeyDown(KeyCode.J) || (allowMouse && Input.GetMouseButtonDown(0)) || VirtualInput.ConsumeLightAttackPressed())
             {
                 if (!_motor.IsGrounded && (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow) || VirtualInput.DownHeld) && !_isAttacking)
                 {
@@ -117,6 +117,15 @@ namespace GothicRunner.Combat
                 else
                     StartLightAttack();
             }
+        }
+
+        private static bool IsMouseAttackAllowed()
+        {
+            if (Application.isMobilePlatform || Input.touchCount > 0)
+                return false;
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return false;
+            return true;
         }
 
         private void StartParry()

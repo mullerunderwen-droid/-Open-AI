@@ -50,16 +50,20 @@ namespace GothicRunner.Player
         private SpriteRenderer _sr;
         private SpriteRimAndFlash _rim;
         private PlayerProgression _progression;
+        private PlayerHealth _health;
 
         private float _inputX;
         private bool _isGrounded;
         private bool _wasGrounded;
         private bool _isWallSliding;
         private int _wallDir; // -1 left wall, +1 right wall
+        private float _wallCoyoteTimer;
+        private int _lastWallDir;
         private float _coyoteTimer;
         private float _jumpBufferTimer;
         private int _airJumpsLeft = 1;
         private float _wallJumpLockTimer;
+        private Vector3 _lastSafeGroundPos;
 
         private bool _isDashing;
         private float _dashTimer;
@@ -82,12 +86,17 @@ namespace GothicRunner.Player
 
         private void Awake()
         {
+            Application.targetFrameRate = 60;
+            if (Application.isMobilePlatform) QualitySettings.vSyncCount = 0;
+
             _rb = GetComponent<Rigidbody2D>();
             _col = GetComponent<BoxCollider2D>();
             _anim = GetComponent<SpriteSheetAnimator>();
             _sr = GetComponent<SpriteRenderer>();
             _rim = GetComponent<SpriteRimAndFlash>();
             _progression = GetComponent<PlayerProgression>();
+            _health = GetComponent<PlayerHealth>();
+            _lastSafeGroundPos = new Vector3(4f, 2.2f, 0f);
 
             if (groundMask.value == 0)
                 groundMask = LayerMask.GetMask("Ground");
@@ -133,9 +142,16 @@ namespace GothicRunner.Player
             if (_dashCooldownTimer > 0f) _dashCooldownTimer -= dt;
             if (_iframeTimer > 0f) _iframeTimer -= dt;
             if (_wallJumpLockTimer > 0f) _wallJumpLockTimer -= dt;
+            if (_wallCoyoteTimer > 0f) _wallCoyoteTimer -= dt;
             if (_actionLockTimer > 0f) _actionLockTimer -= dt;
             if (_hitAnimTimer > 0f) _hitAnimTimer -= dt;
             if (_dropThroughCooldown > 0f) _dropThroughCooldown -= dt;
+
+            if (transform.position.y < -3.5f && _health != null)
+            {
+                _health.HandleAbyssFall(_lastSafeGroundPos);
+                return;
+            }
 
             if (InputBlocked)
             {
@@ -242,6 +258,13 @@ namespace GothicRunner.Player
                 _airJumpsLeft = 1;
                 if (!_wasGrounded)
                     GameEvents.RaisePlayerLanded();
+
+                // Record safe solid ground position when both left and right edges of feet have ground
+                if (Physics2D.Raycast(new Vector2(b.center.x - 0.55f, b.min.y + 0.1f), Vector2.down, 0.4f, groundMask).collider != null &&
+                    Physics2D.Raycast(new Vector2(b.center.x + 0.55f, b.min.y + 0.1f), Vector2.down, 0.4f, groundMask).collider != null)
+                {
+                    _lastSafeGroundPos = transform.position;
+                }
             }
             else
             {
@@ -249,23 +272,21 @@ namespace GothicRunner.Player
             }
             _wasGrounded = _isGrounded;
 
-            // Wall check only against solid Ground
+            // Wall check against solid Ground (both slide and wall coyote time)
             _isWallSliding = false;
             _wallDir = 0;
-            if (!_isGrounded && _rb.linearVelocity.y <= 0.5f)
+            if (!_isGrounded)
             {
-                Vector2 sideSize = new Vector2(0.08f, b.size.y * 0.65f);
-                if (_inputX > 0.1f && Physics2D.BoxCast(new Vector2(b.max.x, b.center.y), sideSize, 0f, Vector2.right, 0.06f, groundMask))
+                Vector2 sideSize = new Vector2(0.10f, b.size.y * 0.65f);
+                bool touchR = Physics2D.BoxCast(new Vector2(b.max.x, b.center.y), sideSize, 0f, Vector2.right, 0.08f, groundMask).collider != null;
+                bool touchL = Physics2D.BoxCast(new Vector2(b.min.x, b.center.y), sideSize, 0f, Vector2.left, 0.08f, groundMask).collider != null;
+                if (touchR) { _lastWallDir = 1; _wallCoyoteTimer = 0.16f; _airJumpsLeft = 1; }
+                else if (touchL) { _lastWallDir = -1; _wallCoyoteTimer = 0.16f; _airJumpsLeft = 1; }
+
+                if (_rb.linearVelocity.y <= 0.5f && ((touchR && _inputX > 0.1f) || (touchL && _inputX < -0.1f)))
                 {
                     _isWallSliding = true;
-                    _wallDir = 1;
-                    _airJumpsLeft = 1;
-                }
-                else if (_inputX < -0.1f && Physics2D.BoxCast(new Vector2(b.min.x, b.center.y), sideSize, 0f, Vector2.left, 0.06f, groundMask))
-                {
-                    _isWallSliding = true;
-                    _wallDir = -1;
-                    _airJumpsLeft = 1;
+                    _wallDir = touchR ? 1 : -1;
                 }
             }
         }
@@ -283,11 +304,13 @@ namespace GothicRunner.Player
                 GameEvents.RaisePlayerJumped();
                 GameEvents.RaiseSfxRequested(SfxId.Jump);
             }
-            else if (_isWallSliding && _wallDir != 0)
+            else if ((_isWallSliding && _wallDir != 0) || (_wallCoyoteTimer > 0f && _lastWallDir != 0))
             {
-                _rb.linearVelocity = new Vector2(-_wallDir * wallJumpForce.x, wallJumpForce.y);
-                transform.localScale = new Vector3(-_wallDir, 1f, 1f);
+                int wDir = _wallDir != 0 ? _wallDir : _lastWallDir;
+                _rb.linearVelocity = new Vector2(-wDir * wallJumpForce.x, wallJumpForce.y);
+                transform.localScale = new Vector3(-wDir, 1f, 1f);
                 _wallJumpLockTimer = 0.14f;
+                _wallCoyoteTimer = 0f;
                 _jumpBufferTimer = 0f;
                 _airJumpsLeft = 1;
                 GameEvents.RaisePlayerJumped();

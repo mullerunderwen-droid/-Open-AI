@@ -109,6 +109,9 @@ namespace GothicRunner.EditorTools.Tests
             Assert.IsNotNull(GameObject.FindGameObjectWithTag("Player"));
             Assert.AreEqual(3, Object.FindObjectsByType<ParallaxLayerController>(FindObjectsSortMode.None).Length);
             Assert.GreaterOrEqual(Object.FindObjectsByType<Tilemap>(FindObjectsSortMode.None).Length, 2);
+            var levelCols = GameObject.Find("LevelColliders");
+            Assert.IsNotNull(levelCols, "LevelColliders root must exist");
+            Assert.GreaterOrEqual(levelCols.GetComponentsInChildren<BoxCollider2D>().Length, 10, "Expected >= 10 BoxCollider2Ds in LevelColliders");
             Assert.GreaterOrEqual(Object.FindObjectsByType<Light2D>(FindObjectsSortMode.None).Length, 5);
             Assert.IsNotNull(Object.FindFirstObjectByType<Volume>());
             Assert.GreaterOrEqual(Object.FindObjectsByType<MeleeGhoulAI>(FindObjectsSortMode.None).Length, 3);

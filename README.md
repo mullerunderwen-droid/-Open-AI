@@ -44,9 +44,9 @@ ce871c2bff80b332f0d09a8f4e7f557a00bade3774ae194440c7fafb9ec62902
 
 ## 哥特像素跑酷动作 RPG（T-015）Windows x64 & Android ARM64 Demo
 
-- **[下载 Windows 64 位压缩包（约 48 MB）](https://github.com/mullerunderwen-droid/-Open-AI/releases/download/v0.2.0-t015-demo/PixelGothicRunner-Windows-x64.zip)**
-- **[下载 Android ARM64 APK（约 36 MB）](https://github.com/mullerunderwen-droid/-Open-AI/releases/download/v0.2.0-t015-demo/PixelGothicRunner-Android-arm64.apk)**
-- **[查看 Release、版本说明与 SHA256SUMS](https://github.com/mullerunderwen-droid/-Open-AI/releases/tag/v0.2.0-t015-demo)**
+- **[下载 Windows 64 位压缩包（约 48 MB）](https://github.com/mullerunderwen-droid/-Open-AI/releases/download/v0.2.1-t015-demo/PixelGothicRunner-Windows-x64.zip)**
+- **[下载 Android ARM64 APK（约 36 MB）](https://github.com/mullerunderwen-droid/-Open-AI/releases/download/v0.2.1-t015-demo/PixelGothicRunner-Android-arm64.apk)**
+- **[查看 Release、版本说明与 SHA256SUMS](https://github.com/mullerunderwen-droid/-Open-AI/releases/tag/v0.2.1-t015-demo)**
 
 ### 运行方式
 - **Windows**：下载并**全部解压** PixelGothicRunner-Windows-x64.zip 后，双击 PixelGothicRunner.exe。
@@ -60,6 +60,6 @@ ce871c2bff80b332f0d09a8f4e7f557a00bade3774ae194440c7fafb9ec62902
 发布包 SHA-256：
 
 ``text
-fcce11181526ca15623f81373839602a216ea551285da7519b32bd806ed73b77  PixelGothicRunner-Windows-x64.zip
-a08aea4c8b5f3562fb24364ee6e5b7b7752c200b9a5c99913f1f45787d85c33d  PixelGothicRunner-Android-arm64.apk
+3c26bf6b955258bfefe714c843014c7f03f99fcd96a66933419dabaa185a1a17  PixelGothicRunner-Windows-x64.zip
+1fc35ca0003da9fb79f9be683bfcd208fa8c626b05321cfd4cfc1ce3894138fe  PixelGothicRunner-Android-arm64.apk
 ``

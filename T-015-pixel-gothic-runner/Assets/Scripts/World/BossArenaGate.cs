@@ -14,16 +14,19 @@ namespace GothicRunner.World
         private void OnEnable()
         {
             GameEvents.OnBossDefeated += HandleBossDefeated;
+            GameEvents.OnPlayerRespawned += HandlePlayerRespawned;
         }
 
         private void OnDisable()
         {
             GameEvents.OnBossDefeated -= HandleBossDefeated;
+            GameEvents.OnPlayerRespawned -= HandlePlayerRespawned;
         }
 
         private void OnTriggerEnter2D(Collider2D other)
         {
             if (_triggered || !other.CompareTag("Player")) return;
+            if (boss != null && boss.IsDeadState) return;
             _triggered = true;
 
             if (leftLockWall != null)
@@ -38,6 +41,16 @@ namespace GothicRunner.World
             if (leftLockWall != null)
                 leftLockWall.enabled = false;
             Camera.main?.GetComponent<CameraController2D>()?.UnlockBossArena();
+        }
+
+        private void HandlePlayerRespawned()
+        {
+            if (boss != null && boss.IsDeadState) return;
+            _triggered = false;
+            if (leftLockWall != null)
+                leftLockWall.enabled = false;
+            Camera.main?.GetComponent<CameraController2D>()?.UnlockBossArena();
+            boss?.ResetEncounter();
         }
     }
 }

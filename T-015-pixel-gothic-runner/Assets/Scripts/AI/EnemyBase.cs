@@ -32,6 +32,8 @@ namespace GothicRunner.AI
         private bool _combatTracked;
 
         public int CurrentHealth => CurrentHp;
+        public bool IsDeadState => IsDead;
+        private Vector3 _initialSpawnPos;
 
         protected virtual void Awake()
         {
@@ -39,6 +41,7 @@ namespace GothicRunner.AI
             Anim = GetComponent<SpriteSheetAnimator>();
             Rim = GetComponent<SpriteRimAndFlash>();
             CurrentHp = maxHp;
+            _initialSpawnPos = transform.position;
             CreateWorldHealthBar();
             CreateTelegraphBadge();
         }
@@ -63,6 +66,11 @@ namespace GothicRunner.AI
         protected virtual void Update()
         {
             if (IsDead) return;
+            if (transform.position.y < -6f)
+            {
+                transform.position = _initialSpawnPos;
+                if (Rb != null) Rb.linearVelocity = Vector2.zero;
+            }
             if (PlayerTarget == null)
             {
                 var p = GameObject.FindGameObjectWithTag("Player");
@@ -111,6 +119,11 @@ namespace GothicRunner.AI
         public virtual void ApplyParryStagger(float duration = 1.25f)
         {
             if (IsDead) return;
+            if (transform.position.y < -6f)
+            {
+                transform.position = _initialSpawnPos;
+                if (Rb != null) Rb.linearVelocity = Vector2.zero;
+            }
             IsStaggered = true;
             StaggerTimer = duration;
             ShowTelegraph(false);

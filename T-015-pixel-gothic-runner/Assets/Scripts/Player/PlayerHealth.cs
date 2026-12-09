@@ -93,6 +93,22 @@ namespace GothicRunner.Player
             return true;
         }
 
+        public void HandleAbyssFall(Vector3 safeGroundPos)
+        {
+            currentHp = Mathf.Max(0, currentHp - 15);
+            GameEvents.RaisePlayerHealthChanged(currentHp, MaxHp);
+            GameEvents.RaiseSfxRequested(SfxId.PlayerHurt);
+            if (currentHp <= 0)
+            {
+                RespawnAtCheckpoint();
+                return;
+            }
+            transform.position = safeGroundPos + Vector3.up * 0.25f;
+            if (_rb != null) _rb.linearVelocity = Vector2.zero;
+            _motor?.GrantInvulnerability(0.8f);
+            GameEvents.RaiseBannerMessage("失足坠落，已返回岸边");
+        }
+
         public void RespawnAtCheckpoint()
         {
             currentHp = MaxHp;
@@ -101,6 +117,7 @@ namespace GothicRunner.Player
                 _rb.linearVelocity = Vector2.zero;
             _motor?.GrantInvulnerability(1.0f);
             GameEvents.RaisePlayerHealthChanged(currentHp, MaxHp);
+            GameEvents.RaisePlayerRespawned();
             GameEvents.RaiseBannerMessage("已在圣坛重生");
         }
 

@@ -33,8 +33,8 @@ namespace GothicRunner.UI
             var rt = panel.AddComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(680f, 440f);
-            panel.AddComponent<Image>().color = new Color(0.06f, 0.05f, 0.09f, 0.94f);
+            rt.sizeDelta = new Vector2(820f, 500f);
+            panel.AddComponent<Image>().color = new Color(0.06f, 0.05f, 0.09f, 0.95f);
             _windowRoot = panel;
 
             var title = UiFontProvider.CreateText(panel.transform, "Title", "角色装备与属性成长 [Tab / Esc 关闭]", 18, new Color(1f, 0.85f, 0.42f), TextAnchor.MiddleCenter);
@@ -42,6 +42,8 @@ namespace GothicRunner.UI
             tRt.anchorMin = new Vector2(0f, 1f); tRt.anchorMax = new Vector2(1f, 1f);
             tRt.pivot = new Vector2(0.5f, 1f); tRt.anchoredPosition = new Vector2(0f, -12f);
             tRt.sizeDelta = new Vector2(0f, 30f);
+
+            CreateColorButton(panel.transform, "✕ 关闭", new Vector2(1f, 1f), new Vector2(-118f, -10f), new Vector2(100f, 36f), new Color(0.65f, 0.16f, 0.20f, 1f), () => Toggle(false));
 
             // Left: Equipped + Stats + Skill Points
             _statsText = UiFontProvider.CreateText(panel.transform, "Stats", "", 14, Color.white, TextAnchor.UpperLeft);
@@ -59,7 +61,7 @@ namespace GothicRunner.UI
             CreateStatButton(panel.transform, "+ 力量 (攻击+5)", new Vector2(22f, -338f), () => Allocate(0));
             CreateStatButton(panel.transform, "+ 体质 (生命+22 防+2)", new Vector2(22f, -372f), () => Allocate(1));
             CreateStatButton(panel.transform, "+ 敏捷 (移速/暴击)", new Vector2(22f, -406f), () => Allocate(2));
-            CreateStatButton(panel.transform, "退出游戏", new Vector2(540f, -406f), () => Application.Quit());
+            CreateColorButton(panel.transform, "退出游戏", new Vector2(0f, 1f), new Vector2(22f, -448f), new Vector2(220f, 32f), new Color(0.32f, 0.14f, 0.18f, 1f), () => Application.Quit());
 
             _weaponSlotImg = CreateEquipBox(panel.transform, "武器", new Vector2(24f, -58f));
             _armorSlotImg = CreateEquipBox(panel.transform, "防具", new Vector2(104f, -58f));
@@ -210,6 +212,23 @@ namespace GothicRunner.UI
             lRt.anchorMin = Vector2.zero; lRt.anchorMax = Vector2.one;
             lRt.offsetMin = Vector2.zero; lRt.offsetMax = Vector2.zero;
             return img;
+        }
+
+        private void CreateColorButton(Transform parent, string text, Vector2 anchor, Vector2 pos, Vector2 size, Color bg, UnityEngine.Events.UnityAction onClick)
+        {
+            var go = new GameObject($"Btn_{text}");
+            go.transform.SetParent(parent, false);
+            var rt = go.AddComponent<RectTransform>();
+            rt.anchorMin = anchor; rt.anchorMax = anchor;
+            rt.pivot = new Vector2(0f, 1f); rt.anchoredPosition = pos;
+            rt.sizeDelta = size;
+            go.AddComponent<Image>().color = bg;
+            var btn = go.AddComponent<Button>();
+            btn.onClick.AddListener(onClick);
+            var txt = UiFontProvider.CreateText(go.transform, "Txt", text, 14, Color.white, TextAnchor.MiddleCenter);
+            var tRt = txt.GetComponent<RectTransform>();
+            tRt.anchorMin = Vector2.zero; tRt.anchorMax = Vector2.one;
+            tRt.offsetMin = Vector2.zero; tRt.offsetMax = Vector2.zero;
         }
 
         private void CreateStatButton(Transform parent, string text, Vector2 pos, UnityEngine.Events.UnityAction onClick)

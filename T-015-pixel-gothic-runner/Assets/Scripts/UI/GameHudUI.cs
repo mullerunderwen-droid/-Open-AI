@@ -31,10 +31,12 @@ namespace GothicRunner.UI
         private GameObject _bannerRoot;
         private Text _bannerText;
         private float _bannerTimer;
+        private GameObject _controlsFooterGo;
 
         private PlayerMotor2D _playerMotor;
         private PlayerCombat _playerCombat;
         private InventoryEquipmentManager _inventory;
+        private MobileTouchControlsUI _touchUi;
 
         public void BuildHud(Sprite barFrame)
         {
@@ -54,6 +56,7 @@ namespace GothicRunner.UI
 
         private void Start()
         {
+            _touchUi = GetComponent<MobileTouchControlsUI>();
             var p = GameObject.FindGameObjectWithTag("Player");
             if (p != null)
             {
@@ -76,6 +79,7 @@ namespace GothicRunner.UI
             GameEvents.OnBossEncounterStarted += HandleBossStart;
             GameEvents.OnBossHealthChanged += HandleBossHp;
             GameEvents.OnBossDefeated += HandleBossDefeated;
+            GameEvents.OnBossEncounterReset += HandleBossDefeated;
         }
 
         private void OnDisable()
@@ -90,6 +94,7 @@ namespace GothicRunner.UI
             GameEvents.OnBossEncounterStarted -= HandleBossStart;
             GameEvents.OnBossHealthChanged -= HandleBossHp;
             GameEvents.OnBossDefeated -= HandleBossDefeated;
+            GameEvents.OnBossEncounterReset -= HandleBossDefeated;
         }
 
         private void Update()
@@ -99,6 +104,13 @@ namespace GothicRunner.UI
                 _bannerTimer -= Time.unscaledDeltaTime;
                 if (_bannerTimer <= 0f && _bannerRoot != null)
                     _bannerRoot.SetActive(false);
+            }
+
+            if (_controlsFooterGo != null && _touchUi != null)
+            {
+                bool showFooter = !_touchUi.IsVisible;
+                if (_controlsFooterGo.activeSelf != showFooter)
+                    _controlsFooterGo.SetActive(showFooter);
             }
 
             if (_cooldownText != null && _playerMotor != null && _playerCombat != null)
@@ -187,14 +199,14 @@ namespace GothicRunner.UI
             hpBgRt.anchorMax = new Vector2(0f, 1f);
             hpBgRt.pivot = new Vector2(0f, 1f);
             hpBgRt.anchoredPosition = new Vector2(14f, -14f);
-            hpBgRt.sizeDelta = new Vector2(260f, 34f);
+            hpBgRt.sizeDelta = new Vector2(280f, 38f);
             hpBg.AddComponent<Image>().color = new Color(0.12f, 0.06f, 0.08f, 0.9f);
 
             var hpFillGo = new GameObject("HpFill");
             hpFillGo.transform.SetParent(hpBg.transform, false);
             var hpFRt = hpFillGo.AddComponent<RectTransform>();
             hpFRt.anchorMin = Vector2.zero; hpFRt.anchorMax = Vector2.one;
-            hpFRt.offsetMin = new Vector2(10f, 7f); hpFRt.offsetMax = new Vector2(-10f, -7f);
+            hpFRt.offsetMin = new Vector2(24f, 8f); hpFRt.offsetMax = new Vector2(-24f, -8f);
             _hpFill = hpFillGo.AddComponent<Image>();
             _hpFill.color = new Color(0.80f, 0.16f, 0.20f, 1f);
             _hpFill.type = Image.Type.Filled;
@@ -353,6 +365,7 @@ namespace GothicRunner.UI
             var txt = UiFontProvider.CreateText(transform, "ControlsFooter",
                 "A/D 移动 | Space 跳跃/二段跳/蹬墙跳 | S 下落平台 | Shift 冲刺 | J/左键 连击 | U/右键 重击/下劈 | L/Q 弹反 | H 喝药 | Tab 背包 | F2 触屏开关",
                 13, new Color(0.82f, 0.82f, 0.88f, 0.9f), TextAnchor.MiddleCenter);
+            _controlsFooterGo = txt.gameObject;
             var rt = txt.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0f); rt.anchorMax = new Vector2(0.5f, 0f);
             rt.pivot = new Vector2(0.5f, 0f); rt.anchoredPosition = new Vector2(0f, 10f);

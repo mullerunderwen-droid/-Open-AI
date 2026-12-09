@@ -63,7 +63,7 @@ namespace GothicRunner.EditorTools
             AddParallaxLayer(bgRoot.transform, "BG_Mid", camGo.transform, "BG_Mid.png", 0.45f, 0.08f, "BackgroundMid", 0, new Color(0.76f, 0.80f, 0.90f, 0.95f), 7.0f);
             AddParallaxLayer(bgRoot.transform, "BG_Near", camGo.transform, "BG_Near.png", 1.18f, 0.14f, "ParallaxNear", 0, new Color(0.9f, 0.9f, 0.95f, 0.55f), 6.2f);
 
-            // 3. Tilemap Grid (Ground + OneWayPlatforms)
+            // 3. Tilemap Visuals + Exact Primitive BoxCollider2Ds (batchmode-safe)
             var gridGo = new GameObject("Grid");
             gridGo.AddComponent<Grid>();
 
@@ -75,11 +75,6 @@ namespace GothicRunner.EditorTools
             groundTr.sortingLayerName = "World";
             groundTr.sortingOrder = 0;
             if (litMat != null) groundTr.sharedMaterial = litMat;
-            var groundRb = groundGo.AddComponent<Rigidbody2D>();
-            groundRb.bodyType = RigidbodyType2D.Static;
-            var groundTc = groundGo.AddComponent<TilemapCollider2D>();
-            groundTc.compositeOperation = Collider2D.CompositeOperation.Merge;
-            groundGo.AddComponent<CompositeCollider2D>();
 
             var platGo = new GameObject("PlatformTilemap");
             platGo.transform.SetParent(gridGo.transform, false);
@@ -89,13 +84,10 @@ namespace GothicRunner.EditorTools
             platTr.sortingLayerName = "World";
             platTr.sortingOrder = 1;
             if (litMat != null) platTr.sharedMaterial = litMat;
-            var platTc = platGo.AddComponent<TilemapCollider2D>();
-            platTc.usedByEffector = true;
-            var platEff = platGo.AddComponent<PlatformEffector2D>();
-            platEff.useOneWay = true;
-            platEff.surfaceArc = 160f;
 
-            SculptLevel(groundTm, platTm, tiles);
+            var collidersRoot = new GameObject("LevelColliders");
+            var zeroFriction = new PhysicsMaterial2D("ZeroFriction") { friction = 0f, bounciness = 0f };
+            SculptLevel(groundTm, platTm, collidersRoot.transform, zeroFriction, tiles);
 
             // 4. Prefabs & Actors
             var playerGo = BuildPlayerPrefab(items, litMat, rimMat);
@@ -182,42 +174,42 @@ namespace GothicRunner.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        private static void SculptLevel(Tilemap ground, Tilemap plat, Dictionary<string, Tile> t)
+        private static void SculptLevel(Tilemap ground, Tilemap plat, Transform collidersRoot, PhysicsMaterial2D zeroFriction, Dictionary<string, Tile> t)
         {
             // Left & Right Arena Boundary Walls
-            FillRect(ground, t["Wall_Stone"], -2, 0, -1, 18);
-            FillRect(ground, t["Wall_Stone"], 156, 0, 158, 18);
+            FillRectWithBox(ground, collidersRoot, zeroFriction, t["Wall_Stone"], -2, 0, -1, 18);
+            FillRectWithBox(ground, collidersRoot, zeroFriction, t["Wall_Stone"], 156, 0, 158, 18);
 
             // Zone 1 Camp (0..23)
-            FillGroundSurface(ground, t, 0, 23, 0, 1);
+            FillGroundSurface(ground, collidersRoot, zeroFriction, t, 0, 23, 0, 1);
 
-            // Zone 2 Courtyard (24..77) with pit gaps & elevated platforms
-            FillGroundSurface(ground, t, 24, 34, 0, 1);
-            FillGroundSurface(ground, t, 37, 52, 0, 1);
-            FillGroundSurface(ground, t, 56, 77, 0, 1);
+            // Zone 2 Courtyard (24..77): pit gap at 35..36, continuous floor 37..77 under Belltower
+            FillGroundSurface(ground, collidersRoot, zeroFriction, t, 24, 34, 0, 1);
+            FillGroundSurface(ground, collidersRoot, zeroFriction, t, 37, 77, 0, 1);
 
             // Courtyard One-Way Platforms
-            FillOneWay(plat, t["Platform_Stone"], 35, 41, 4);
-            FillOneWay(plat, t["Platform_Wood"], 45, 50, 7);
-            FillOneWay(plat, t["Platform_Stone"], 71, 76, 5);
+            FillOneWay(plat, collidersRoot, t["Platform_Stone"], 35, 41, 4);
+            FillOneWay(plat, collidersRoot, t["Platform_Wood"], 45, 50, 7);
+            FillOneWay(plat, collidersRoot, t["Platform_Stone"], 71, 76, 5);
 
-            // Optional Branch: Belltower Wall-Jump Chimney (X=54 & X=60 walls, Y=4..13) + Roof (X=60..83, Y=13)
-            FillRect(ground, t["Wall_Stone"], 54, 4, 54, 13);
-            FillRect(ground, t["Wall_Stone"], 60, 5, 60, 13);
-            FillOneWay(plat, t["Platform_Wood"], 55, 59, 4);
-            FillGroundSurface(ground, t, 60, 83, 12, 13);
+            // Optional Branch: Belltower Wall-Jump Chimney (X=54 & X=60 walls, Y=4..13) + Roof (X=60..83, Y=12..13)
+            FillOneWay(plat, collidersRoot, t["Platform_Wood"], 55, 59, 2);
+            FillOneWay(plat, collidersRoot, t["Platform_Wood"], 55, 59, 4);
+            FillRectWithBox(ground, collidersRoot, zeroFriction, t["Wall_Stone"], 54, 4, 54, 13);
+            FillRectWithBox(ground, collidersRoot, zeroFriction, t["Wall_Stone"], 60, 5, 60, 13);
+            FillGroundSurface(ground, collidersRoot, zeroFriction, t, 60, 83, 12, 13);
 
             // Zone 3 Catacomb Bridge (78..119)
-            FillGroundSurface(ground, t, 78, 86, 0, 1);
-            FillGroundSurface(ground, t, 89, 106, 0, 1);
-            FillGroundSurface(ground, t, 108, 119, 0, 1);
-            FillOneWay(plat, t["Platform_Wood"], 98, 105, 5);
+            FillGroundSurface(ground, collidersRoot, zeroFriction, t, 78, 86, 0, 1);
+            FillGroundSurface(ground, collidersRoot, zeroFriction, t, 89, 106, 0, 1);
+            FillGroundSurface(ground, collidersRoot, zeroFriction, t, 108, 119, 0, 1);
+            FillOneWay(plat, collidersRoot, t["Platform_Wood"], 98, 105, 5);
 
             // Zone 4 Cathedral Boss Arena (120..155)
-            FillGroundSurface(ground, t, 120, 155, 0, 1);
+            FillGroundSurface(ground, collidersRoot, zeroFriction, t, 120, 155, 0, 1);
         }
 
-        private static void FillGroundSurface(Tilemap tm, Dictionary<string, Tile> t, int x0, int x1, int yBot, int yTop)
+        private static void FillGroundSurface(Tilemap tm, Transform collidersRoot, PhysicsMaterial2D mat, Dictionary<string, Tile> t, int x0, int x1, int yBot, int yTop)
         {
             for (int x = x0; x <= x1; x++)
             {
@@ -226,19 +218,43 @@ namespace GothicRunner.EditorTools
                 Tile topTile = x == x0 ? t["Ground_Left"] : (x == x1 ? t["Ground_Right"] : t["Ground_Mid"]);
                 tm.SetTile(new Vector3Int(x, yTop, 0), topTile);
             }
+            AddGroundBox(collidersRoot, mat, x0, yBot, x1, yTop);
         }
 
-        private static void FillRect(Tilemap tm, Tile tile, int x0, int y0, int x1, int y1)
+        private static void FillRectWithBox(Tilemap tm, Transform collidersRoot, PhysicsMaterial2D mat, Tile tile, int x0, int y0, int x1, int y1)
         {
             for (int x = x0; x <= x1; x++)
                 for (int y = y0; y <= y1; y++)
                     tm.SetTile(new Vector3Int(x, y, 0), tile);
+            AddGroundBox(collidersRoot, mat, x0, y0, x1, y1);
         }
 
-        private static void FillOneWay(Tilemap tm, Tile tile, int x0, int x1, int y)
+        private static void FillOneWay(Tilemap tm, Transform collidersRoot, Tile tile, int x0, int x1, int y)
         {
             for (int x = x0; x <= x1; x++)
                 tm.SetTile(new Vector3Int(x, y, 0), tile);
+
+            var go = new GameObject($"OneWay_{x0}_{x1}_Y{y}");
+            go.transform.SetParent(collidersRoot, false);
+            go.layer = LayerMask.NameToLayer("OneWayPlatform");
+            go.transform.position = new Vector3((x0 + x1 + 1) * 0.5f, y + 1f - 0.175f, 0f);
+            var col = go.AddComponent<BoxCollider2D>();
+            col.size = new Vector2(x1 - x0 + 1, 0.35f);
+            col.usedByEffector = true;
+            var eff = go.AddComponent<PlatformEffector2D>();
+            eff.useOneWay = true;
+            eff.surfaceArc = 160f;
+        }
+
+        private static void AddGroundBox(Transform collidersRoot, PhysicsMaterial2D mat, int x0, int y0, int x1, int y1)
+        {
+            var go = new GameObject($"Ground_{x0}_{x1}_Y{y0}_{y1}");
+            go.transform.SetParent(collidersRoot, false);
+            go.layer = LayerMask.NameToLayer("Ground");
+            go.transform.position = new Vector3((x0 + x1 + 1) * 0.5f, (y0 + y1 + 1) * 0.5f, 0f);
+            var col = go.AddComponent<BoxCollider2D>();
+            col.size = new Vector2(x1 - x0 + 1, y1 - y0 + 1);
+            col.sharedMaterial = mat;
         }
 
         private static GameObject BuildPlayerPrefab(Dictionary<string, EquipmentItemSO> items, Material litMat, Material rimMat)
@@ -522,6 +538,7 @@ namespace GothicRunner.EditorTools
             var scaler = canvasGo.AddComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
             canvasGo.AddComponent<GraphicRaycaster>();
 
             var uiSprites = OpusAssetImporter.LoadSpritesByName("UI_Frames.png");
