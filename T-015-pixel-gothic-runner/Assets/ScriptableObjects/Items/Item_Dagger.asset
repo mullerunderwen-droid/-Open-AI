@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e399a06476ab8dc4dbea4438f5ec290e, type: 3}
+  m_Name: Item_Dagger
+  m_EditorClassIdentifier: 
+  itemId: Item_Dagger
+  itemName: "\u6697\u5F71\u77ED\u5315"
+  slot: 0
+  rarity: 1
+  icon: {fileID: -1330700031, guid: 7427b35443c193b4d9470918451391fd, type: 3}
+  bonusAttack: 11
+  bonusMaxHp: 0
+  bonusDefense: 0
+  bonusCritChance: 0.2
+  bonusMoveSpeed: 1.1
+  heavyDamageBonus: 0
+  lifestealOnHit: 0
+  healAmount: 0
+  description: "\u8F7B\u5DE7\u81F4\u547D\uFF0C\u66B4\u51FB\u7387\u6781\u9AD8\u3002"

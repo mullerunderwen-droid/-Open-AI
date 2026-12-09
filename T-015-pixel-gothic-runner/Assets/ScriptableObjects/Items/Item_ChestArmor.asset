@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e399a06476ab8dc4dbea4438f5ec290e, type: 3}
+  m_Name: Item_ChestArmor
+  m_EditorClassIdentifier: 
+  itemId: Item_ChestArmor
+  itemName: "\u5BA1\u5224\u5B98\u80F8\u7532"
+  slot: 1
+  rarity: 2
+  icon: {fileID: 644116590, guid: 7427b35443c193b4d9470918451391fd, type: 3}
+  bonusAttack: 3
+  bonusMaxHp: 55
+  bonusDefense: 6
+  bonusCritChance: 0
+  bonusMoveSpeed: 0
+  heavyDamageBonus: 0
+  lifestealOnHit: 0
+  healAmount: 0
+  description: "\u5730\u4E0B\u5893\u7A74\u79D8\u85CF\u91CD\u7532\uFF0C\u5927\u5E45\u63D0\u9AD8\u751F\u5B58\u80FD\u529B\u3002"

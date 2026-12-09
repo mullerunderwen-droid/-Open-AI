@@ -39,3 +39,27 @@ powershell -ExecutionPolicy Bypass -File ./T-010-nomonhan-demo/StandaloneTests/r
 ```text
 ce871c2bff80b332f0d09a8f4e7f557a00bade3774ae194440c7fafb9ec62902
 ```
+
+---
+
+## 哥特像素跑酷动作 RPG（T-015）Windows x64 & Android ARM64 Demo
+
+- **[下载 Windows 64 位压缩包（约 48 MB）](https://github.com/mullerunderwen-droid/-Open-AI/releases/download/v0.2.0-t015-demo/PixelGothicRunner-Windows-x64.zip)**
+- **[下载 Android ARM64 APK（约 36 MB）](https://github.com/mullerunderwen-droid/-Open-AI/releases/download/v0.2.0-t015-demo/PixelGothicRunner-Android-arm64.apk)**
+- **[查看 Release、版本说明与 SHA256SUMS](https://github.com/mullerunderwen-droid/-Open-AI/releases/tag/v0.2.0-t015-demo)**
+
+### 运行方式
+- **Windows**：下载并**全部解压** PixelGothicRunner-Windows-x64.zip 后，双击 PixelGothicRunner.exe。
+- **Android**：在 Android 8.0+ (ARM64) 设备上直接安装 PixelGothicRunner-Android-arm64.apk（自动启用屏幕虚拟触控按键）。
+- **操作**：A/D 移动、Space 跳跃/二段跳/蹬墙跳、S 穿透平台、Shift 冲刺、J/左键 三连击、U/右键 重击/下劈、L/Q 弹反、H 喝药、Tab 背包加点、F2 开关触屏按键。更多见 [T-015 项目说明](T-015-pixel-gothic-runner/README.md)。
+
+### 源码与验证
+- 完整 Unity 6 (6000.0.85f2, URP 2D) 工程位于 T-015-pixel-gothic-runner/。
+- EditMode 自动化验证 6/6 通过；Windows x64 实机 --smoke-test 通过并截图；Android ARM64 APK 通过 pksigner v2 签名校验。
+
+发布包 SHA-256：
+
+``text
+fcce11181526ca15623f81373839602a216ea551285da7519b32bd806ed73b77  PixelGothicRunner-Windows-x64.zip
+a08aea4c8b5f3562fb24364ee6e5b7b7752c200b9a5c99913f1f45787d85c33d  PixelGothicRunner-Android-arm64.apk
+``
