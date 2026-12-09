@@ -19,6 +19,7 @@ namespace GothicRunner.AI
         public Sprite shockwaveSprite;
 
         [Header("Boss Tuning")]
+        public bool isChapter1FullBoss;
         [SerializeField] private float moveSpeed = 3.5f;
         [SerializeField] private float attackRange = 2.6f;
 
@@ -31,13 +32,13 @@ namespace GothicRunner.AI
 
         protected override void Awake()
         {
-            maxHp = 480;
-            expReward = 220;
-            enemyTitle = "处决者·断罪骑士";
+            maxHp = isChapter1FullBoss ? 680 : 480;
+            expReward = isChapter1FullBoss ? 360 : 220;
+            enemyTitle = isChapter1FullBoss ? "断罪处刑骑士 · 第一章终局" : "处决者·断罪骑士";
             aggroRange = 18f;
             base.Awake();
             _bossSpawnPos = transform.position;
-            HideWorldHealthBar(); // Boss uses the dedicated bottom HUD bar
+            HideWorldHealthBar(); // Boss uses the dedicated HUD bar
         }
 
         public void ResetEncounter()
@@ -213,7 +214,28 @@ namespace GothicRunner.AI
 
                 var proj = waveGo.AddComponent<CursedProjectile>();
                 proj.Launch(new Vector2(dir, 0f), 11f, 18f, gameObject);
+                if (isChapter1FullBoss && _phase2)
+                    SpawnWaveAt(-dir);
             }
+        }
+
+        private void SpawnWaveAt(float dir)
+        {
+            var waveGo = new GameObject("BossShockwaveRev");
+            waveGo.layer = LayerMask.NameToLayer("Projectile");
+            waveGo.transform.position = transform.position + new Vector3(dir * 1.1f, 0.55f, 0f);
+            var sr = waveGo.AddComponent<SpriteRenderer>();
+            sr.sprite = shockwaveSprite;
+            sr.color = new Color(1f, 0.28f, 0.16f, 1f);
+            sr.sortingLayerName = "Actors";
+            sr.sortingOrder = 15;
+            waveGo.transform.localScale = Vector3.one * 1.6f;
+            var rb = waveGo.AddComponent<Rigidbody2D>();
+            rb.bodyType = RigidbodyType2D.Kinematic;
+            var col = waveGo.AddComponent<CircleCollider2D>();
+            col.isTrigger = true;
+            col.radius = 0.32f;
+            waveGo.AddComponent<CursedProjectile>().Launch(new Vector2(dir, 0f), 11.5f, 18f, gameObject);
         }
 
         private void ExecuteSweepB()

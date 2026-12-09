@@ -22,6 +22,7 @@ namespace GothicRunner.Core
     public class SaveSlotData
     {
         public bool hasData;
+        public string sceneName;
         public string timestamp;
         public float playerX;
         public float playerY;
@@ -195,6 +196,7 @@ namespace GothicRunner.Core
             var data = new SaveSlotData
             {
                 hasData = true,
+                sceneName = SceneManager.GetActiveScene().name,
                 timestamp = DateTime.Now.ToString("MM-dd HH:mm"),
                 playerX = player.transform.position.x,
                 playerY = player.transform.position.y,
@@ -245,8 +247,19 @@ namespace GothicRunner.Core
             _pendingLoadSlot = JsonUtility.FromJson<SaveSlotData>(json);
             BypassTitleOnNextLoad = true;
             Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            string targetScene = !string.IsNullOrEmpty(_pendingLoadSlot.sceneName)
+                ? _pendingLoadSlot.sceneName
+                : SceneManager.GetActiveScene().name;
+            SceneManager.LoadScene(targetScene);
             return true;
+        }
+
+        public void SwitchModeScene(string targetScene)
+        {
+            _pendingLoadSlot = null;
+            BypassTitleOnNextLoad = true;
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(targetScene);
         }
 
         public void StartNewGameFromBeginning()

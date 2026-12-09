@@ -11,8 +11,15 @@ namespace GothicRunner.EditorTools
             Urp2DSetupUtility.EnsureUrp2DConfigured();
             Urp2DSetupUtility.EnsurePostProcessProfile();
             OpusAssetImporter.ImportAll();
+            Chapter1AssetImporter.ImportAll();
             ProceduralAudioGenerator.GenerateAll();
             DemoSceneBuilder.BuildSceneAndPrefabs();
+            Chapter1SceneBuilder.BuildChapter1Scene();
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(Chapter1SceneBuilder.ScenePath, true),
+                new EditorBuildSettingsScene(DemoSceneBuilder.ScenePath, true)
+            };
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
             Debug.Log("[T-015] ProjectBootstrap.BuildAll completed successfully.");

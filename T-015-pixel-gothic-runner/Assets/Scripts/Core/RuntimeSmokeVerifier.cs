@@ -3,17 +3,19 @@ using System.Collections;
 using System.IO;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
 using GothicRunner.Player;
 using GothicRunner.Combat;
 using GothicRunner.Progression;
 using GothicRunner.AI;
 using GothicRunner.Audio;
 using GothicRunner.UI;
+using GothicRunner.World;
 
 namespace GothicRunner.Core
 {
     /// <summary>
-    /// Strict 15-point live gameplay, audio, jump, combat recovery, & save/load self-audit (--smoke-test only).
+    /// Strict 18-point live gameplay, HP bar fill, calibrated jump, Chapter 1 roster, & Demo preservation audit (--smoke-test only).
     /// </summary>
     public class RuntimeSmokeVerifier : MonoBehaviour
     {
@@ -25,23 +27,28 @@ namespace GothicRunner.Core
             public bool groundedCheck;
             public bool allEnemiesGrounded;
             public bool oneWayStandAndDrop;
-            public bool doubleJumpCheck;
+            public bool doubleJumpReachesUpperPlatform;
+            public bool singleJumpCalibratedNotTooHigh;
             public bool observedDash;
             public bool observedEnemyDamage;
+            public bool enemyHpBarFillShrinksOnHitCheck;
             public bool parryNegationCheck;
             public bool abyssRecovery;
             public bool uiClickSafetyCheck;
             public bool saveAndLoadCheck;
             public bool startMenuPresentCheck;
             public bool bgmAudioPlayingCheck;
-            public bool singleTapJumpClearsCourtyardChest;
             public bool postHitAttackRecoveryCheck;
             public bool shortTapLightLongHoldHeavyCheck;
-            public float courtyardJumpPeakY;
+            public bool shieldBreakWithHeavyAttackCheck;
+            public bool chapter1RosterAndDemoPreservedCheck;
+            public float singleJumpPeakY;
+            public float doubleJumpPeakY;
+            public float enemyHpFillAfterHit;
             public int playerLevel;
-            public float playerStartY;
-            public string mobileScreenshot;
-            public string inventoryScreenshot;
+            public string courtyardScreenshot;
+            public string belltowerScreenshot;
+            public string catacombEliteScreenshot;
             public string saveMenuScreenshot;
             public string error;
         }
@@ -65,7 +72,7 @@ namespace GothicRunner.Core
         {
             var res = new SmokeResult
             {
-                sceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name
+                sceneName = SceneManager.GetActiveScene().name
             };
 
             yield return new WaitForSeconds(0.9f);
@@ -91,65 +98,65 @@ namespace GothicRunner.Core
             }
 
             // 1 & 2. Ground & enemy stability
-            res.playerStartY = player.transform.position.y;
-            res.groundedCheck = motor.IsGrounded && res.playerStartY >= 1.85f && res.playerStartY <= 2.30f;
-
+            res.groundedCheck = motor.IsGrounded && player.transform.position.y >= 1.85f && player.transform.position.y <= 2.30f;
             res.allEnemiesGrounded = true;
             foreach (var e in FindObjectsByType<EnemyBase>(FindObjectsSortMode.None))
             {
+                if (e is FlyingGargoyleAI) continue;
                 if (e.transform.position.y < 1.8f) { res.allEnemiesGrounded = false; break; }
             }
 
-            // 12. BGM & AudioListener check
+            // 3. BGM & AudioListener
             var listener = FindFirstObjectByType<AudioListener>();
             res.bgmAudioPlayingCheck = listener != null && AudioListener.volume > 0.5f && audio.IsBgmPlaying;
 
-            // 13. Single quick mobile-tap jump clears Stage 1 Chest_Courtyard (Y=5.0)
-            player.transform.position = new Vector3(33.5f, 2.02f, 0f);
+            // 4. Calibrated Single Jump vs Double Jump to Upper Platform (Y=5.0)
+            player.transform.position = new Vector3(23f, 2.02f, 0f);
             rb.linearVelocity = Vector2.zero;
             yield return new WaitForSeconds(0.15f);
-            VirtualInput.HorizontalAxis = 1f;
             VirtualInput.JumpPressed = true;
-            yield return null;
-            yield return null;
-            VirtualInput.JumpReleased = true; // simulate instant thumb lift on mobile!
-            float peakY = player.transform.position.y;
-            for (int i = 0; i < 42; i++)
+            float sPeak = player.transform.position.y;
+            for (int i = 0; i < 38; i++)
             {
                 yield return new WaitForFixedUpdate();
-                if (player.transform.position.y > peakY)
-                    peakY = player.transform.position.y;
+                if (player.transform.position.y > sPeak) sPeak = player.transform.position.y;
             }
-            VirtualInput.HorizontalAxis = 0f;
-            res.courtyardJumpPeakY = peakY;
-            res.singleTapJumpClearsCourtyardChest = peakY >= 5.3f;
+            res.singleJumpPeakY = sPeak;
+            res.singleJumpCalibratedNotTooHigh = sPeak >= 3.85f && sPeak <= 4.65f;
 
-            // 3. One-way platform stand & drop-through
-            player.transform.position = new Vector3(38f, 5.35f, 0f);
+            // Now Double Jump up to Y=5.0 Stone Platform (X=24..29)
+            yield return new WaitForSeconds(0.25f);
+            player.transform.position = new Vector3(26.5f, 2.02f, 0f);
             rb.linearVelocity = Vector2.zero;
-            yield return new WaitForSeconds(0.45f);
-            bool stoodOnPlat = player.transform.position.y >= 4.85f && motor.IsGrounded;
+            yield return new WaitForSeconds(0.12f);
+            VirtualInput.JumpPressed = true;
+            yield return new WaitForSeconds(0.22f);
+            VirtualInput.JumpPressed = true;
+            float dPeak = player.transform.position.y;
+            for (int i = 0; i < 38; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (player.transform.position.y > dPeak) dPeak = player.transform.position.y;
+            }
+            res.doubleJumpPeakY = dPeak;
+            res.doubleJumpReachesUpperPlatform = dPeak >= 5.30f && player.transform.position.y >= 4.80f;
 
+            // 5. One-way stand & drop-through
+            yield return new WaitForSeconds(0.25f);
+            bool stoodOnPlat = player.transform.position.y >= 4.80f && motor.IsGrounded;
             VirtualInput.DownHeld = true;
             VirtualInput.DropPressed = true;
             yield return new WaitForSeconds(0.65f);
             VirtualInput.DownHeld = false;
-            bool droppedToGround = player.transform.position.y <= 2.4f && motor.IsGrounded;
-            res.oneWayStandAndDrop = stoodOnPlat && droppedToGround;
+            res.oneWayStandAndDrop = stoodOnPlat && player.transform.position.y <= 2.4f && motor.IsGrounded;
 
-            // 4. Double Jump & Dash
-            VirtualInput.JumpPressed = true;
-            yield return new WaitForSeconds(0.16f);
-            VirtualInput.JumpPressed = true;
-            yield return new WaitForSeconds(0.06f);
-            res.doubleJumpCheck = rb.linearVelocity.y > 7.5f;
-
+            // 6. Dash
             VirtualInput.DashPressed = true;
             yield return new WaitForSeconds(0.04f);
             res.observedDash = motor.IsDashing || motor.IsInvulnerable;
             yield return new WaitForSeconds(0.35f);
 
-            // 5. Combat Hit & Enemy HP Loss
+            // 7 & 8. Combat Hit + Enemy HP Bar Visual Fill Shrinks + Post-Hit Recovery
             var ghoul = FindFirstObjectByType<MeleeGhoulAI>();
             if (ghoul != null)
             {
@@ -162,120 +169,165 @@ namespace GothicRunner.Core
                 VirtualInput.LightAttackPressed = true;
                 yield return new WaitForSeconds(0.35f);
                 res.observedEnemyDamage = ghoul.CurrentHealth < beforeHp;
+                res.enemyHpFillAfterHit = ghoul.GetHpBarFillAmount();
+                res.enemyHpBarFillShrinksOnHitCheck = res.enemyHpFillAfterHit > 0.01f && res.enemyHpFillAfterHit < 0.95f;
 
-                // 14. Post-Hit Mid-Swing Attack Recovery Check (Issue 2 regression guard)
+                // Post-hit mid-swing recovery
                 VirtualInput.LightAttackPressed = true;
                 yield return new WaitForSeconds(0.04f);
                 health.TakeDamage(new DamageInfo { amount = 6f, isParryable = false, attacker = ghoul.gameObject });
                 yield return new WaitForSeconds(0.38f);
-                int hpBeforePostHit = ghoul.CurrentHealth;
+                int hpBeforePost = ghoul.CurrentHealth;
                 player.transform.position = ghoul.transform.position + new Vector3(-1.1f, 0f, 0f);
                 rb.linearVelocity = Vector2.zero;
                 VirtualInput.LightAttackPressed = true;
                 yield return new WaitForSeconds(0.38f);
-                res.postHitAttackRecoveryCheck = !combat.IsAttacking && ghoul.CurrentHealth < hpBeforePostHit;
+                res.postHitAttackRecoveryCheck = !combat.IsAttacking && ghoul.CurrentHealth < hpBeforePost;
             }
 
-            // 15. Unified Short-Press Light & Long-Press Heavy Check
+            // 9. Short-Press Light & Long-Press Heavy (in safe Camp Sanctuary away from ghoul)
+            player.transform.position = new Vector3(12f, 2.05f, 0f);
+            rb.linearVelocity = Vector2.zero;
+            yield return new WaitForSeconds(0.15f);
             VirtualInput.AttackPointerDown = true;
             VirtualInput.AttackPointerHeld = true;
             yield return new WaitForSeconds(0.06f);
             VirtualInput.AttackPointerHeld = false;
             VirtualInput.AttackPointerUp = true;
-            yield return null;
-            bool shortTriggeredLight = combat.IsAttacking && !combat.IsHeavyAttacking;
-            yield return new WaitForSeconds(0.45f);
+            bool shortLight = false;
+            for (int f = 0; f < 10; f++)
+            {
+                yield return null;
+                if (combat.IsAttacking && !combat.IsHeavyAttacking) { shortLight = true; break; }
+            }
+            yield return new WaitForSeconds(0.50f);
 
             VirtualInput.AttackPointerDown = true;
             VirtualInput.AttackPointerHeld = true;
-            yield return new WaitForSeconds(0.34f);
-            bool longTriggeredHeavy = combat.IsHeavyAttacking;
+            bool longHeavy = false;
+            for (int f = 0; f < 32; f++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (combat.IsHeavyAttacking) { longHeavy = true; break; }
+            }
             VirtualInput.AttackPointerHeld = false;
             VirtualInput.AttackPointerUp = true;
-            yield return new WaitForSeconds(0.45f);
-            res.shortTapLightLongHoldHeavyCheck = shortTriggeredLight && longTriggeredHeavy;
+            yield return new WaitForSeconds(0.50f);
+            res.shortTapLightLongHoldHeavyCheck = shortLight && longHeavy;
 
-            // 6. Parry Negation
+            // 10. ShieldSkeleton Guard Break with Heavy Attack
+            var skel = FindFirstObjectByType<ShieldSkeletonAI>();
+            if (skel != null)
+            {
+                player.transform.position = skel.transform.position + new Vector3(-1.2f, 0f, 0f);
+                rb.linearVelocity = Vector2.zero;
+                VirtualInput.HorizontalAxis = 1f;
+                yield return new WaitForSeconds(0.06f);
+                VirtualInput.HorizontalAxis = 0f;
+                VirtualInput.HeavyAttackPressed = true;
+                yield return new WaitForSeconds(0.45f);
+                res.shieldBreakWithHeavyAttackCheck = skel.IsGuardBroken;
+            }
+
+            // 11. Parry Negation
             int hpBeforeParry = health.CurrentHp;
             VirtualInput.ParryPressed = true;
             yield return new WaitForSeconds(0.03f);
             bool tookDmg = health.TakeDamage(new DamageInfo { amount = 20f, isParryable = true, attacker = ghoul != null ? ghoul.gameObject : null });
             res.parryNegationCheck = !tookDmg && health.CurrentHp == hpBeforeParry;
 
-            // 7. Abyss Fall Safety Net
-            player.transform.position = new Vector3(35.5f, -4.5f, 0f);
+            // 12. Abyss Fall Safety Net
+            player.transform.position = new Vector3(98f, -4.5f, 0f);
             yield return new WaitForSeconds(0.20f);
             res.abyssRecovery = player.transform.position.y >= 1.8f;
 
-            // 8. UI Click Safety (TouchActionButton + Inventory + SaveMenu)
+            // 13. Chapter 1 Full Roster + DemoScene Preserved Check
+            res.chapter1RosterAndDemoPreservedCheck =
+                FindFirstObjectByType<FlyingGargoyleAI>() != null &&
+                FindFirstObjectByType<ShieldSkeletonAI>() != null &&
+                FindFirstObjectByType<PlagueHoundAI>() != null &&
+                FindFirstObjectByType<InquisitorZealotAI>() != null &&
+                FindFirstObjectByType<GravekeeperEliteAI>() != null &&
+                FindFirstObjectByType<ExecutionerBossAI>() != null &&
+                FindObjectsByType<CheckpointShrine>(FindObjectsSortMode.None).Length >= 5 &&
+                SceneUtility.GetBuildIndexByScenePath("Assets/Scenes/DemoScene.unity") >= 0;
+
+            // 14. UI Click Safety
             try
             {
                 if (touchUi != null) touchUi.SetVisible(true);
                 var ped = EventSystem.current != null ? new PointerEventData(EventSystem.current) : null;
                 foreach (var btn in FindObjectsByType<TouchActionButton>(FindObjectsSortMode.None))
-                {
                     if (ped != null) { btn.OnPointerDown(ped); btn.OnPointerUp(ped); }
-                }
                 VirtualInput.ResetAll();
                 if (invUi != null) { invUi.Toggle(true); invUi.Toggle(false); }
                 res.uiClickSafetyCheck = true;
             }
             catch { res.uiClickSafetyCheck = false; }
 
-            // 9. Save & Load round-trip check
-            player.transform.position = new Vector3(30f, 2.05f, 0f);
+            // 15. Save & Load round-trip
+            player.transform.position = new Vector3(36f, 2.05f, 0f);
             rb.linearVelocity = Vector2.zero;
-            prog.AddExp(120); // Level 2
+            prog.AddExp(120);
             res.playerLevel = prog.Level;
-
             if (saveMgr != null)
             {
                 saveMgr.SaveToSlot(2);
                 player.transform.position = new Vector3(12f, 2.05f, 0f);
-                prog.AddExp(220); // Level 3
+                prog.AddExp(220);
                 saveMgr.ApplySlotImmediate(saveMgr.GetSlotData(2));
-                res.saveAndLoadCheck = prog.Level == 2 && Mathf.Abs(player.transform.position.x - 30f) < 0.5f;
+                res.saveAndLoadCheck = prog.Level == 2 && Mathf.Abs(player.transform.position.x - 36f) < 0.5f;
                 saveMgr.DeleteSlot(2);
             }
 
-            // 10. StartMenu + NotoSansSC font check
+            // 16. StartMenu + Font
             res.startMenuPresentCheck = saveMenuUi != null && saveMgr != null && Resources.Load<Font>("Fonts/NotoSansSC-Regular") != null;
 
             string projRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
             string shotDir = Path.Combine(projRoot, "Screenshots");
             Directory.CreateDirectory(shotDir);
 
-            // Capture Gameplay screenshot with Mobile Touch Medallions near Courtyard Chest
-            player.transform.position = new Vector3(33.5f, 2.05f, 0f);
-            yield return new WaitForSeconds(0.15f);
             if (touchUi != null) touchUi.SetVisible(true);
-            res.mobileScreenshot = Path.Combine(shotDir, "TrialRun_Gameplay.png");
-            yield return new WaitForEndOfFrame();
-            ScreenCapture.CaptureScreenshot(res.mobileScreenshot);
-            yield return new WaitForSeconds(0.25f);
 
-            // Capture Inventory screenshot
-            if (invUi != null) invUi.Toggle(true);
-            res.inventoryScreenshot = Path.Combine(shotDir, "TrialRun_Inventory.png");
-            yield return new WaitForEndOfFrame();
-            ScreenCapture.CaptureScreenshot(res.inventoryScreenshot);
+            // Capture Courtyard
+            player.transform.position = new Vector3(36.5f, 2.05f, 0f);
             yield return new WaitForSeconds(0.25f);
-            if (invUi != null) invUi.Toggle(false);
+            res.courtyardScreenshot = Path.Combine(shotDir, "TrialRun_Ch1_Courtyard.png");
+            yield return new WaitForEndOfFrame();
+            ScreenCapture.CaptureScreenshot(res.courtyardScreenshot);
+            yield return new WaitForSeconds(0.2f);
 
-            // Capture Save/Start Menu screenshot (Inventory auto-closed)
+            // Capture Belltower
+            player.transform.position = new Vector3(156f, 19.2f, 0f);
+            yield return new WaitForSeconds(0.25f);
+            res.belltowerScreenshot = Path.Combine(shotDir, "TrialRun_Ch1_Belltower.png");
+            yield return new WaitForEndOfFrame();
+            ScreenCapture.CaptureScreenshot(res.belltowerScreenshot);
+            yield return new WaitForSeconds(0.2f);
+
+            // Capture Catacomb Elite
+            player.transform.position = new Vector3(320f, 2.05f, 0f);
+            yield return new WaitForSeconds(0.25f);
+            res.catacombEliteScreenshot = Path.Combine(shotDir, "TrialRun_Ch1_CatacombElite.png");
+            yield return new WaitForEndOfFrame();
+            ScreenCapture.CaptureScreenshot(res.catacombEliteScreenshot);
+            yield return new WaitForSeconds(0.2f);
+
+            // Capture SaveMenu (showing Demo switch button!)
             if (saveMenuUi != null) saveMenuUi.SetOpen(true);
-            res.saveMenuScreenshot = Path.Combine(shotDir, "TrialRun_SaveMenu.png");
+            res.saveMenuScreenshot = Path.Combine(shotDir, "TrialRun_Ch1_SaveMenu.png");
             yield return new WaitForEndOfFrame();
             ScreenCapture.CaptureScreenshot(res.saveMenuScreenshot);
             yield return new WaitForSecondsRealtime(0.25f);
             Time.timeScale = 1f;
 
             res.passed = res.groundedCheck && res.allEnemiesGrounded && res.oneWayStandAndDrop &&
-                         res.doubleJumpCheck && res.observedDash && res.observedEnemyDamage &&
+                         res.doubleJumpReachesUpperPlatform && res.singleJumpCalibratedNotTooHigh &&
+                         res.observedDash && res.observedEnemyDamage && res.enemyHpBarFillShrinksOnHitCheck &&
                          res.parryNegationCheck && res.abyssRecovery && res.uiClickSafetyCheck &&
-                         res.saveAndLoadCheck && res.startMenuPresentCheck &&
-                         res.bgmAudioPlayingCheck && res.singleTapJumpClearsCourtyardChest &&
+                         res.saveAndLoadCheck && res.startMenuPresentCheck && res.bgmAudioPlayingCheck &&
                          res.postHitAttackRecoveryCheck && res.shortTapLightLongHoldHeavyCheck &&
+                         res.shieldBreakWithHeavyAttackCheck && res.chapter1RosterAndDemoPreservedCheck &&
                          res.playerLevel >= 2;
 
             WriteAndQuit(res, res.passed ? "" : "One or more smoke checks failed");

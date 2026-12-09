@@ -2,20 +2,18 @@
 
 开源实验项目汇总仓库。
 
-## 最新项目：T-015 Pixel Gothic Runner (1.0.3 / 0.2.3-t015-demo)
+## 最新项目：T-015 Pixel Gothic Runner
 
-- **类型**：2D 横板哥特跑酷动作 RPG Demo（Unity 6 6000.0.85f2 · 2D URP）
-- **下载双端成品**：前往 [Releases v0.2.3-t015-demo](https://github.com/mullerunderwen-droid/-Open-AI/releases/tag/v0.2.3-t015-demo)
-  - Windows x64 便携版：PixelGothicRunner-Windows-x64.zip（含 `启动游戏.bat`）
-  - Android ARM64 安装包：PixelGothicRunner-Android-arm64.apk（`versionCode 103`）
+### 1. 正式版第一章（1.1.0 / Release 1.0.0-chapter1）
+- **内容**：5 大互联区域（营地 → 荒废外庭 → 钟楼竖井 → 地下墓穴 → 断罪大教堂，20–30 分钟流程）、6 种专属怪物、中章精英「墓穴守墓人」与二阶段终局 Boss「断罪处刑骑士」，**且游戏内菜单支持随时切换游玩经典 Demo**。
+- **双端下载**：[Releases v1.0.0-chapter1](https://github.com/mullerunderwen-droid/-Open-AI/releases/tag/v1.0.0-chapter1)
+  - Windows x64：PixelGothicRunner-Chapter1-Windows-x64.zip（含 `启动游戏.bat`）
+  - Android ARM64：PixelGothicRunner-Chapter1-Android-arm64.apk（`versionCode 110`）
 - **SHA-256**：
 ```
-c5bcf673c390383a5aaf03e855d2328a3643ea38fb96aac7534df73d481541ee  PixelGothicRunner-Windows-x64.zip
-fbd1b6dc5a1f7a1e56c2782de5aadc59b6596fc3bfc58fcec73687333ed48db8  PixelGothicRunner-Android-arm64.apk
+5c076db772c00e1c601080844da3bd7019a37b6d43c9ed2f0c7ba3445e98b59f  PixelGothicRunner-Chapter1-Windows-x64.zip
+0f3e2b815f823d61150ecd01ae70af69397bb63d6b4eac43f97bbd22eca286d1  PixelGothicRunner-Chapter1-Android-arm64.apk
 ```
-- **v1.0.3 修复与改进**：
-  1. 修复 BGM 无声问题（补全 AudioListener + 纯 2D PCM DecompressOnLoad + 顶部音乐开关）。
-  2. 提升跳跃高度并取消手机轻点截断速度，单次跳跃即可轻松登上第一关宝箱平台。
-  3. 彻底修复受击/切状态后无法攻击的死锁（看门狗 + 状态清理 + 独立模态锁）。
-  4. 右手改版为 4 枚哥特圆形徽章，主攻击支持**短按三连击 / 长按蓄力重劈**（保留左手虚拟摇杆不变）。
-  5. 高对比度血条（亮红主条 + 金白延迟掉血残影 + 怪物金边血条）与 HUD/背包武器防具饰品数值展示。
+
+### 2. 经典 Demo 版（1.0.3 / Release 0.2.3-t015-demo，完整保留）
+- **双端下载**：[Releases v0.2.3-t015-demo](https://github.com/mullerunderwen-droid/-Open-AI/releases/tag/v0.2.3-t015-demo)

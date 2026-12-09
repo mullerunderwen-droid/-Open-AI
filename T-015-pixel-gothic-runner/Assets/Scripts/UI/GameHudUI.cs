@@ -69,6 +69,7 @@ namespace GothicRunner.UI
 
         private void Awake()
         {
+            FloatingDamagePopup.EnsureListenerOn(gameObject);
             if (_hpFill == null)
                 BuildHud(uiBarFrameSprite);
         }
@@ -320,6 +321,7 @@ namespace GothicRunner.UI
             trRt.anchorMin = Vector2.zero; trRt.anchorMax = Vector2.one;
             trRt.offsetMin = new Vector2(4f, 4f); trRt.offsetMax = new Vector2(-4f, -4f);
             _hpTrailFill = trailGo.AddComponent<Image>();
+            _hpTrailFill.sprite = GothicUiTheme.GetSolidWhiteSprite();
             _hpTrailFill.color = new Color(1f, 0.85f, 0.45f, 0.95f);
             _hpTrailFill.type = Image.Type.Filled;
             _hpTrailFill.fillMethod = Image.FillMethod.Horizontal;
@@ -331,6 +333,7 @@ namespace GothicRunner.UI
             hpFRt.anchorMin = Vector2.zero; hpFRt.anchorMax = Vector2.one;
             hpFRt.offsetMin = new Vector2(4f, 4f); hpFRt.offsetMax = new Vector2(-4f, -4f);
             _hpFill = hpFillGo.AddComponent<Image>();
+            _hpFill.sprite = GothicUiTheme.GetSolidWhiteSprite();
             _hpFill.color = new Color(0.92f, 0.14f, 0.22f, 1f);
             _hpFill.type = Image.Type.Filled;
             _hpFill.fillMethod = Image.FillMethod.Horizontal;
@@ -375,6 +378,7 @@ namespace GothicRunner.UI
             efRt.anchorMin = Vector2.zero; efRt.anchorMax = Vector2.one;
             efRt.offsetMin = new Vector2(1f, 1f); efRt.offsetMax = new Vector2(-1f, -1f);
             _expFill = expFillGo.AddComponent<Image>();
+            _expFill.sprite = GothicUiTheme.GetSolidWhiteSprite();
             _expFill.color = new Color(0.32f, 0.76f, 1.0f, 1f);
             _expFill.type = Image.Type.Filled;
             _expFill.fillMethod = Image.FillMethod.Horizontal;
@@ -569,6 +573,7 @@ namespace GothicRunner.UI
             tRt.anchorMin = Vector2.zero; tRt.anchorMax = Vector2.one;
             tRt.offsetMin = new Vector2(2f, 2f); tRt.offsetMax = new Vector2(-2f, -2f);
             _bossHpTrail = trailGo.AddComponent<Image>();
+            _bossHpTrail.sprite = GothicUiTheme.GetSolidWhiteSprite();
             _bossHpTrail.color = new Color(1f, 0.86f, 0.50f, 0.95f);
             _bossHpTrail.type = Image.Type.Filled;
             _bossHpTrail.fillMethod = Image.FillMethod.Horizontal;
@@ -579,6 +584,7 @@ namespace GothicRunner.UI
             fRt.anchorMin = Vector2.zero; fRt.anchorMax = Vector2.one;
             fRt.offsetMin = new Vector2(2f, 2f); fRt.offsetMax = new Vector2(-2f, -2f);
             _bossHpFill = fillGo.AddComponent<Image>();
+            _bossHpFill.sprite = GothicUiTheme.GetSolidWhiteSprite();
             _bossHpFill.color = new Color(0.86f, 0.14f, 0.22f, 1f);
             _bossHpFill.type = Image.Type.Filled;
             _bossHpFill.fillMethod = Image.FillMethod.Horizontal;

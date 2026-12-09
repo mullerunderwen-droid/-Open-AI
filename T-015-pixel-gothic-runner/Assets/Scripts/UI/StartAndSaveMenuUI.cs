@@ -149,7 +149,9 @@ namespace GothicRunner.UI
             pImg.type = Image.Type.Sliced;
             pImg.color = new Color(0.07f, 0.06f, 0.11f, 0.97f);
 
-            var title = UiFontProvider.CreateText(panel.transform, "Title", "《哥特像素跑酷 · PIXEL GOTHIC RUNNER》", 26, new Color(1f, 0.85f, 0.42f), TextAnchor.MiddleCenter);
+            bool isDemo = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "DemoScene";
+            string modeLabel = isDemo ? "《哥特像素跑酷 · 经典 Demo》" : "《哥特像素跑酷 · 正式版 第一章》";
+            var title = UiFontProvider.CreateText(panel.transform, "Title", modeLabel, 25, new Color(1f, 0.85f, 0.42f), TextAnchor.MiddleCenter);
             title.fontStyle = FontStyle.Bold;
             var tRt = title.GetComponent<RectTransform>();
             tRt.anchorMin = new Vector2(0f, 1f); tRt.anchorMax = new Vector2(1f, 1f);
@@ -190,11 +192,16 @@ namespace GothicRunner.UI
                     new Color(0.22f, 0.36f, 0.58f, 1f), 16, () => _saveMgr?.LoadFromSlot(slotIdx), new Vector2(0.5f, 0.5f));
             }
 
-            _resumeBtn = CreateBtn(panel.transform, "ResumeBtn", "▶ 返回游戏", new Vector2(0.5f, 0f), new Vector2(-120f, 48f), new Vector2(210f, 46f),
-                new Color(0.20f, 0.45f, 0.32f, 1f), 18, () => SetOpen(false), new Vector2(0.5f, 0.5f)).gameObject;
+            _resumeBtn = CreateBtn(panel.transform, "ResumeBtn", "▶ 返回游戏", new Vector2(0.5f, 0f), new Vector2(-220f, 48f), new Vector2(180f, 46f),
+                new Color(0.20f, 0.45f, 0.32f, 1f), 17, () => SetOpen(false), new Vector2(0.5f, 0.5f)).gameObject;
 
-            CreateBtn(panel.transform, "QuitBtn", "✕ 退出游戏", new Vector2(0.5f, 0f), new Vector2(120f, 48f), new Vector2(210f, 46f),
-                new Color(0.38f, 0.14f, 0.18f, 1f), 18, () => Application.Quit(), new Vector2(0.5f, 0.5f));
+            string switchTxt = isDemo ? "⚔ 切换：正式版第一章" : "📜 切换：经典 Demo";
+            string switchTarget = isDemo ? "Chapter1Scene" : "DemoScene";
+            CreateBtn(panel.transform, "SwitchModeBtn", switchTxt, new Vector2(0.5f, 0f), new Vector2(0f, 48f), new Vector2(220f, 46f),
+                new Color(0.24f, 0.20f, 0.42f, 1f), 16, () => _saveMgr?.SwitchModeScene(switchTarget), new Vector2(0.5f, 0.5f));
+
+            CreateBtn(panel.transform, "QuitBtn", "✕ 退出游戏", new Vector2(0.5f, 0f), new Vector2(220f, 48f), new Vector2(180f, 46f),
+                new Color(0.38f, 0.14f, 0.18f, 1f), 17, () => Application.Quit(), new Vector2(0.5f, 0.5f));
 
             _menuRoot.SetActive(false);
         }

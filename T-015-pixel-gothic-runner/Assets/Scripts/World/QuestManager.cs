@@ -54,14 +54,15 @@ namespace GothicRunner.World
 
         public QuestStateSnapshot GetSnapshot()
         {
+            bool isCh1 = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Chapter1Scene";
             return new QuestStateSnapshot
             {
                 mainCompleted = _mainCompleted,
                 scholarRescued = _scholarRescued,
                 hiddenChestOpened = _hiddenChestOpened,
-                mainObjectiveText = _mainCompleted ? "[✓] 击败大教堂祭坛的断罪骑士" : "[ ] 前往大教堂祭坛击败断罪骑士",
-                branch1Text = _scholarRescued ? "[✓] 支线：登顶钟楼解救被困学者 (+15%Boss伤)" : "[ ] 支线：蹬墙跳登钟楼解救学者",
-                branch2Text = _hiddenChestOpened ? "[✓] 支线：开启钟楼隐秘传说宝箱" : "[ ] 支线：搜寻钟楼隐秘宝箱"
+                mainObjectiveText = _mainCompleted ? "[✓] 击败大教堂深处的断罪骑士" : (isCh1 ? "[ ] 穿越五区击败断罪处刑骑士" : "[ ] 前往大教堂祭坛击败断罪骑士"),
+                branch1Text = _scholarRescued ? "[✓] 支线：登顶钟楼解救被困学者 (+15%Boss伤)" : "[ ] 支线：登顶钟楼竖井解救学者",
+                branch2Text = _hiddenChestOpened ? "[✓] 支线：讨伐墓穴守墓人 / 开启秘宝" : (isCh1 ? "[ ] 支线：击败地下墓穴精英守墓人" : "[ ] 支线：搜寻钟楼隐秘宝箱")
             };
         }
 

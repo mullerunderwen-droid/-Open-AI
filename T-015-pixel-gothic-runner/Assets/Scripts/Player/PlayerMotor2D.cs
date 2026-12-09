@@ -26,15 +26,15 @@ namespace GothicRunner.Player
         [SerializeField] private float acceleration = 68f;
         [SerializeField] private float deceleration = 78f;
 
-        public const float DefaultGravityScale = 3.35f;
+        public const float DefaultGravityScale = 3.55f;
 
         [Header("Jump & Parkour")]
-        [SerializeField] private float jumpVelocity = 16.2f;
-        [SerializeField] private float doubleJumpVelocity = 14.6f;
+        [SerializeField] private float jumpVelocity = 12.6f;
+        [SerializeField] private float doubleJumpVelocity = 11.8f;
         [SerializeField] private float coyoteTime = 0.14f;
         [SerializeField] private float jumpBufferTime = 0.16f;
         [SerializeField] private float wallSlideMaxSpeed = -3.2f;
-        [SerializeField] private Vector2 wallJumpForce = new Vector2(10.0f, 15.2f);
+        [SerializeField] private Vector2 wallJumpForce = new Vector2(9.8f, 13.6f);
 
         [Header("Dash")]
         [SerializeField] private float dashSpeed = 19.5f;

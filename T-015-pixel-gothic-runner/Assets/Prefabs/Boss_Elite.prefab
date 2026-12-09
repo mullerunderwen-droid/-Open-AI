@@ -239,5 +239,6 @@ MonoBehaviour:
   - {fileID: -1927997069, guid: dc20da2399da81d45aad72fdccdbbbfc, type: 3}
   - {fileID: 143188617, guid: dc20da2399da81d45aad72fdccdbbbfc, type: 3}
   shockwaveSprite: {fileID: 21300000, guid: 86352b4d146c9f8499e47ecb3a397136, type: 3}
+  isChapter1FullBoss: 0
   moveSpeed: 3.5
   attackRange: 2.6

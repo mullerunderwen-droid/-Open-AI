@@ -12,6 +12,23 @@ namespace GothicRunner.UI
         private static Sprite _radialRingSprite;
         private static Sprite _panelSprite;
         private static Sprite _barFrameSprite;
+        private static Sprite _solidWhiteSprite;
+
+        public static Sprite GetSolidWhiteSprite()
+        {
+            if (_solidWhiteSprite != null) return _solidWhiteSprite;
+            var tex = new Texture2D(4, 4, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            var cols = new Color[16];
+            for (int i = 0; i < cols.Length; i++) cols[i] = Color.white;
+            tex.SetPixels(cols);
+            tex.Apply();
+            _solidWhiteSprite = Sprite.Create(tex, new Rect(0, 0, 4, 4), new Vector2(0.5f, 0.5f), 100f);
+            return _solidWhiteSprite;
+        }
 
         public static Sprite GetMedallionSprite()
         {

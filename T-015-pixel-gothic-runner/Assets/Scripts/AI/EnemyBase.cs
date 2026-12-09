@@ -35,6 +35,7 @@ namespace GothicRunner.AI
 
         public int CurrentHealth => CurrentHp;
         public bool IsDeadState => IsDead;
+        public float GetHpBarFillAmount() => _hpFill != null ? _hpFill.fillAmount : -1f;
         private Vector3 _initialSpawnPos;
 
         protected virtual void Awake()
@@ -238,6 +239,7 @@ namespace GothicRunner.AI
             var trailGo = new GameObject("Trail");
             trailGo.transform.SetParent(_hpBarRoot.transform, false);
             _hpTrail = trailGo.AddComponent<Image>();
+            _hpTrail.sprite = GothicRunner.UI.GothicUiTheme.GetSolidWhiteSprite();
             _hpTrail.color = new Color(1f, 0.86f, 0.55f, 0.95f);
             _hpTrail.type = Image.Type.Filled;
             _hpTrail.fillMethod = Image.FillMethod.Horizontal;
@@ -248,6 +250,7 @@ namespace GothicRunner.AI
             var fillGo = new GameObject("Fill");
             fillGo.transform.SetParent(_hpBarRoot.transform, false);
             _hpFill = fillGo.AddComponent<Image>();
+            _hpFill.sprite = GothicRunner.UI.GothicUiTheme.GetSolidWhiteSprite();
             _hpFill.color = new Color(0.95f, 0.16f, 0.22f, 1f);
             _hpFill.type = Image.Type.Filled;
             _hpFill.fillMethod = Image.FillMethod.Horizontal;

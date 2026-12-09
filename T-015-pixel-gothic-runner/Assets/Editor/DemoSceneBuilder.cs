@@ -273,7 +273,7 @@ namespace GothicRunner.EditorTools
             if (litMat != null) sr.sharedMaterial = litMat;
 
             var rb = go.AddComponent<Rigidbody2D>();
-            rb.gravityScale = 3.35f;
+            rb.gravityScale = 3.55f;
             rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
             rb.interpolation = RigidbodyInterpolation2D.Interpolate;
             rb.constraints = RigidbodyConstraints2D.FreezeRotation;
