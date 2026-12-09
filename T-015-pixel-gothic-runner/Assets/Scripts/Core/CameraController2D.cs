@@ -8,8 +8,14 @@ namespace GothicRunner.Core
         [SerializeField] private Vector2 followOffset = new Vector2(2.2f, 1.8f);
         [SerializeField] private float smoothTimeX = 0.14f;
         [SerializeField] private float smoothTimeY = 0.18f;
-        [SerializeField] private Vector2 minBounds = new Vector2(8f, 3.5f);
-        [SerializeField] private Vector2 maxBounds = new Vector2(150f, 16f);
+        [SerializeField] private Vector2 minBounds = new Vector2(8f, -1f);
+        [SerializeField] private Vector2 maxBounds = new Vector2(448f, 26f);
+
+        public void SetWorldBounds(Vector2 min, Vector2 max)
+        {
+            minBounds = min;
+            maxBounds = max;
+        }
 
         private float _velX;
         private float _velY;

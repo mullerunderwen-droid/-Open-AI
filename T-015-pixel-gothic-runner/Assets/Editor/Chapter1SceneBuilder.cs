@@ -47,6 +47,7 @@ namespace GothicRunner.EditorTools
             camGo.AddComponent<AudioListener>();
             camGo.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true;
             var camCtrl = camGo.AddComponent<CameraController2D>();
+            camCtrl.SetWorldBounds(new Vector2(8f, -1f), new Vector2(448f, 26f));
 
             var volGo = new GameObject("GlobalPostProcessVolume");
             var vol = volGo.AddComponent<Volume>();
@@ -89,6 +90,7 @@ namespace GothicRunner.EditorTools
             // 7. Systems, Audio, Atmosphere, SaveLoad
             var sysGo = new GameObject("GameSystems");
             sysGo.AddComponent<HitstopAndShakeManager>();
+            sysGo.AddComponent<CombatVfxSpawner>();
             sysGo.AddComponent<QuestManager>();
             var atmo = sysGo.AddComponent<ZoneAtmosphereController>();
             atmo.globalLight = gLight;
@@ -125,7 +127,7 @@ namespace GothicRunner.EditorTools
             FillOneWay(plat, colRoot, tCourt["Platform_Stone"], 24, 29, 4); // top Y=5.0 -> double jump test!
             CreateChest(worldRoot, "Ch1_Chest_CampRoof", new Vector3(26.5f, 5.0f, 0f), cSprites.GetValueOrDefault("Prop_Chest"), items["IronHelmet"], false, litMat);
             CreateNpc(worldRoot, "Ch1_NPC_Guide", new Vector3(10f, 2.0f, 0f), cSprites.GetValueOrDefault("Prop_Banner"), "巡礼向导", false, null, litMat);
-            CreateNpc(worldRoot, "Ch1_NPC_Blacksmith", new Vector3(15f, 2.0f, 0f), cSprites.GetValueOrDefault("Prop_Shrine"), "营地铁匠", false, null, litMat);
+            CreateNpc(worldRoot, "Ch1_NPC_Blacksmith", new Vector3(15f, 2.0f, 0f), cSprites.GetValueOrDefault("Prop_Shrine"), "营地铁匠", false, items["IronHelmet"], litMat, true, items["HealthPotion"]);
             CreateCheckpoint(worldRoot, "Shrine_Camp", new Vector3(6f, 2.0f, 0f), cSprites.GetValueOrDefault("Prop_Shrine"), litMat);
             CreateZoneTrigger(worldRoot, "Zone_Camp", new Vector2(16f, 5f), new Vector2(32f, 14f), ZoneType.Camp, "灰烬营地圣坛", BgmTrack.CampTitle);
 
@@ -203,6 +205,19 @@ namespace GothicRunner.EditorTools
                 var sp = tx < 128 ? cSprites : (tx < 226 ? bSprites : (tx < 346 ? kSprites : dSprites));
                 CreateTorchWithLight(worldRoot, new Vector3(tx, 3.3f, 0f), sp.GetValueOrDefault("Prop_Torch"), litMat);
             }
+
+            // Breakable Soul Urns (reward EXP, HP, Combo)
+            float[] urnXs = { 42f, 74f, 118f, 174f, 245f, 290f, 352f, 400f };
+            foreach (float ux in urnXs)
+            {
+                var sp = ux < 128 ? cSprites : (ux < 226 ? bSprites : (ux < 346 ? kSprites : dSprites));
+                CreateBreakableUrn(worldRoot, new Vector3(ux, 2.0f, 0f), sp.GetValueOrDefault("Prop_Chest"), litMat);
+            }
+
+            // 3 Blood Altars (Courtyard, Catacomb, Cathedral)
+            CreateBloodAltar(worldRoot, "BloodAltar_Courtyard", new Vector3(78f, 2.0f, 0f), cSprites.GetValueOrDefault("Prop_Shrine"), "庭院鲜血祭坛", litMat);
+            CreateBloodAltar(worldRoot, "BloodAltar_Catacomb", new Vector3(288f, 2.0f, 0f), kSprites.GetValueOrDefault("Prop_Shrine"), "墓穴鲜血祭坛", litMat);
+            CreateBloodAltar(worldRoot, "BloodAltar_Cathedral", new Vector3(360f, 2.0f, 0f), dSprites.GetValueOrDefault("Prop_Shrine"), "大教堂鲜血祭坛", litMat);
         }
 
         private static void SpawnChapter1Enemies(Transform worldRoot, Dictionary<string, EquipmentItemSO> items, Material litMat, Material rimMat)
@@ -236,6 +251,14 @@ namespace GothicRunner.EditorTools
             Object.Instantiate(hound, new Vector3(294f, 2.2f, 0f), Quaternion.identity);
 
             // Catacomb Mid-Chapter Elite Arena (X=308..338)
+            var eliteEntWall = new GameObject("EliteArenaEntranceWall");
+            eliteEntWall.transform.SetParent(worldRoot, false);
+            eliteEntWall.layer = LayerMask.NameToLayer("Ground");
+            eliteEntWall.transform.position = new Vector3(308f, 7f, 0f);
+            var eEntCol = eliteEntWall.AddComponent<BoxCollider2D>();
+            eEntCol.size = new Vector2(1f, 14f);
+            eEntCol.enabled = false;
+
             var eliteWall = new GameObject("EliteArenaExitWall");
             eliteWall.transform.SetParent(worldRoot, false);
             eliteWall.layer = LayerMask.NameToLayer("Ground");
@@ -244,7 +267,8 @@ namespace GothicRunner.EditorTools
             eCol.size = new Vector2(1f, 14f);
             eCol.enabled = false;
             var elite = BuildElite(items["InquisitorArmor"], eCol, litMat, rimMat);
-            Object.Instantiate(elite, new Vector3(326f, 2.2f, 0f), Quaternion.identity);
+            var eliteInst = Object.Instantiate(elite, new Vector3(326f, 2.2f, 0f), Quaternion.identity);
+            eliteInst.GetComponent<GravekeeperEliteAI>().entranceLockWall = eEntCol;
 
             // Cathedral Gauntlet
             Object.Instantiate(shield, new Vector3(354f, 2.2f, 0f), Quaternion.identity);
@@ -272,6 +296,7 @@ namespace GothicRunner.EditorTools
             var gate = gateGo.AddComponent<BossArenaGate>();
             gate.boss = bossInst.GetComponent<ExecutionerBossAI>();
             gate.leftLockWall = lwCol;
+            gate.arenaCameraCenter = new Vector2(436f, 5.8f);
 
             Object.DestroyImmediate(ghoul);
             Object.DestroyImmediate(cultist);
@@ -550,7 +575,7 @@ namespace GothicRunner.EditorTools
             zt.zoneType = zone; zt.zoneDisplayName = displayName; zt.defaultBgm = bgm;
         }
 
-        private static void CreateNpc(Transform parent, string name, Vector3 pos, Sprite sprite, string npcName, bool isScholar, EquipmentItemSO reward, Material litMat)
+        private static void CreateNpc(Transform parent, string name, Vector3 pos, Sprite sprite, string npcName, bool isScholar, EquipmentItemSO reward, Material litMat, bool isBlacksmith = false, EquipmentItemSO bonusPotion = null)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
@@ -562,6 +587,38 @@ namespace GothicRunner.EditorTools
             col.isTrigger = true; col.size = new Vector2(1.4f, 1.8f); col.offset = new Vector2(0f, 0.9f);
             var npc = go.AddComponent<NpcInteractable>();
             npc.persistentId = name; npc.npcName = npcName; npc.isBelltowerScholar = isScholar; npc.rewardWeapon = reward;
+            npc.isBlacksmith = isBlacksmith; npc.bonusPotion = bonusPotion;
+        }
+
+        private static void CreateBreakableUrn(Transform parent, Vector3 pos, Sprite sprite, Material litMat)
+        {
+            var go = new GameObject("BreakableSoulUrn");
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            go.layer = LayerMask.NameToLayer("Enemy");
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite; sr.sortingLayerName = "World"; sr.sortingOrder = 3;
+            sr.color = new Color(0.55f, 0.88f, 1f, 0.95f);
+            go.transform.localScale = new Vector3(0.75f, 0.75f, 1f);
+            if (litMat != null) sr.sharedMaterial = litMat;
+            var col = go.AddComponent<BoxCollider2D>();
+            col.isTrigger = true; col.size = new Vector2(1.0f, 1.1f); col.offset = new Vector2(0f, 0.55f);
+            go.AddComponent<BreakableLootProp>();
+        }
+
+        private static void CreateBloodAltar(Transform parent, string name, Vector3 pos, Sprite sprite, string altarName, Material litMat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sprite; sr.sortingLayerName = "World"; sr.sortingOrder = 3;
+            sr.color = new Color(1f, 0.35f, 0.42f, 1f);
+            if (litMat != null) sr.sharedMaterial = litMat;
+            var col = go.AddComponent<BoxCollider2D>();
+            col.isTrigger = true; col.size = new Vector2(1.4f, 1.8f); col.offset = new Vector2(0f, 0.9f);
+            var altar = go.AddComponent<BloodAltarInteractable>();
+            altar.altarName = altarName;
         }
 
         private static void CreateChest(Transform parent, string name, Vector3 pos, Sprite sprite, EquipmentItemSO reward, bool isBelfry, Material litMat)

@@ -47,6 +47,8 @@ namespace GothicRunner.UI
         private GameObject _bannerRoot;
         private Text _bannerText;
         private float _bannerTimer;
+        private GameObject _comboRoot;
+        private Text _comboText;
         private GameObject _controlsFooterGo;
 
         private PlayerProgression _progression;
@@ -64,6 +66,7 @@ namespace GothicRunner.UI
             BuildTopUtilityBar();
             BuildTopCenterBossBar();
             BuildCenterBanner();
+            BuildComboBadge();
             BuildBottomControlsHint();
         }
 
@@ -106,6 +109,7 @@ namespace GothicRunner.UI
             GameEvents.OnBossHealthChanged += HandleBossHp;
             GameEvents.OnBossDefeated += HandleBossDefeated;
             GameEvents.OnBossEncounterReset += HandleBossDefeated;
+            GameEvents.OnComboChanged += HandleComboChanged;
         }
 
         private void OnDisable()
@@ -122,6 +126,27 @@ namespace GothicRunner.UI
             GameEvents.OnBossHealthChanged -= HandleBossHp;
             GameEvents.OnBossDefeated -= HandleBossDefeated;
             GameEvents.OnBossEncounterReset -= HandleBossDefeated;
+            GameEvents.OnComboChanged -= HandleComboChanged;
+        }
+
+        private void HandleComboChanged(int combo, string rank)
+        {
+            if (_comboRoot == null || _comboText == null) return;
+            _comboRoot.SetActive(combo >= 2);
+            if (combo >= 2)
+                _comboText.text = $"{combo} 连击 · {rank}";
+        }
+
+        private void BuildComboBadge()
+        {
+            var panel = CreateGothicPanel("ComboBadge", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -210f), new Vector2(280f, 38f), new Color(0.18f, 0.05f, 0.09f, 0.92f));
+            _comboRoot = panel.gameObject;
+            _comboText = UiFontProvider.CreateText(panel, "ComboTxt", "", 16, new Color(1f, 0.86f, 0.34f), TextAnchor.MiddleCenter);
+            _comboText.fontStyle = FontStyle.Bold;
+            var rt = _comboText.GetComponent<RectTransform>();
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+            _comboRoot.SetActive(false);
         }
 
         private void Update()

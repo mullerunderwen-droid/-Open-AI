@@ -42,6 +42,9 @@ namespace GothicRunner.Core
             public bool shortTapLightLongHoldHeavyCheck;
             public bool shieldBreakWithHeavyAttackCheck;
             public bool chapter1RosterAndDemoPreservedCheck;
+            public bool cameraFollowsPastX150AndReturnsCheck;
+            public bool comboAndWeaponWaveCheck;
+            public bool spikeSafeRespawnCheck;
             public float singleJumpPeakY;
             public float doubleJumpPeakY;
             public float enemyHpFillAfterHit;
@@ -283,6 +286,32 @@ namespace GothicRunner.Core
             // 16. StartMenu + Font
             res.startMenuPresentCheck = saveMenuUi != null && saveMgr != null && Resources.Load<Font>("Fonts/NotoSansSC-Regular") != null;
 
+            // 17. Camera follows past X=150 and returns cleanly
+            var cam = Camera.main;
+            player.transform.position = new Vector3(280f, 2.05f, 0f);
+            rb.linearVelocity = Vector2.zero;
+            yield return new WaitForSeconds(0.65f);
+            bool reached280 = cam != null && cam.transform.position.x > 260f;
+            player.transform.position = new Vector3(40f, 2.05f, 0f);
+            rb.linearVelocity = Vector2.zero;
+            yield return new WaitForSeconds(0.65f);
+            bool returned40 = cam != null && cam.transform.position.x < 55f;
+            res.cameraFollowsPastX150AndReturnsCheck = reached280 && returned40;
+
+            // 18. Combo & Weapon Crimson Wave check
+            yield return new WaitForSeconds(0.55f); // ensure heavy cooldown ready
+            VirtualInput.HeavyAttackPressed = true;
+            yield return new WaitForSeconds(0.24f);
+            res.comboAndWeaponWaveCheck = FindFirstObjectByType<PlayerSlashWave>() != null && combat != null && combat.ComboCount >= 1;
+
+            // 19. Spike Hazard Safe Respawn check (warps back to LastSafeGroundPos)
+            player.transform.position = new Vector3(40f, 2.05f, 0f);
+            rb.linearVelocity = Vector2.zero;
+            yield return new WaitForSeconds(0.20f);
+            player.transform.position = new Vector3(55.5f, 0.25f, 0f);
+            yield return new WaitForSeconds(0.20f);
+            res.spikeSafeRespawnCheck = player.transform.position.x < 45f && player.transform.position.y >= 1.5f;
+
             string projRoot = Path.GetFullPath(Path.Combine(Application.dataPath, "../.."));
             string shotDir = Path.Combine(projRoot, "Screenshots");
             Directory.CreateDirectory(shotDir);
@@ -328,7 +357,8 @@ namespace GothicRunner.Core
                          res.saveAndLoadCheck && res.startMenuPresentCheck && res.bgmAudioPlayingCheck &&
                          res.postHitAttackRecoveryCheck && res.shortTapLightLongHoldHeavyCheck &&
                          res.shieldBreakWithHeavyAttackCheck && res.chapter1RosterAndDemoPreservedCheck &&
-                         res.playerLevel >= 2;
+                         res.cameraFollowsPastX150AndReturnsCheck && res.comboAndWeaponWaveCheck &&
+                         res.spikeSafeRespawnCheck && res.playerLevel >= 2;
 
             WriteAndQuit(res, res.passed ? "" : "One or more smoke checks failed");
         }

@@ -14,19 +14,46 @@ namespace GothicRunner.AI
         public Sprite[] hitFrames;
         public Sprite[] deathFrames;
         public Sprite waveSprite;
+        public Collider2D entranceLockWall;
         public Collider2D exitLockWall;
 
         private enum State { Dormant, Approach, WindupA, WindupB, Recover }
         private State _state = State.Dormant;
         private float _timer;
+        private Vector3 _spawnPos;
 
         protected override void Awake()
         {
             maxHp = 320;
             expReward = 140;
             enemyTitle = "墓穴守墓人（精英）";
-            aggroRange = 14f;
+            aggroRange = 12f;
             base.Awake();
+            _spawnPos = transform.position;
+        }
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            GameEvents.OnPlayerRespawned += HandlePlayerRespawn;
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            GameEvents.OnPlayerRespawned -= HandlePlayerRespawn;
+        }
+
+        private void HandlePlayerRespawn()
+        {
+            if (IsDead) return;
+            _state = State.Dormant;
+            CurrentHp = maxHp;
+            transform.position = _spawnPos;
+            if (Rb != null) Rb.linearVelocity = Vector2.zero;
+            if (entranceLockWall != null) entranceLockWall.enabled = false;
+            if (exitLockWall != null) exitLockWall.enabled = false;
+            ShowTelegraph(false);
         }
 
         protected override float GetKnockbackScale() => 0.25f;
@@ -35,6 +62,7 @@ namespace GothicRunner.AI
         {
             if (_state != State.Dormant || IsDead) return;
             _state = State.Approach;
+            if (entranceLockWall != null) entranceLockWall.enabled = true;
             if (exitLockWall != null) exitLockWall.enabled = true;
             GameEvents.RaiseBannerMessage("精英遭遇战：墓穴守墓人");
         }
@@ -154,6 +182,7 @@ namespace GothicRunner.AI
         protected override void Die()
         {
             base.Die();
+            if (entranceLockWall != null) entranceLockWall.enabled = false;
             if (exitLockWall != null) exitLockWall.enabled = false;
             Object.FindFirstObjectByType<QuestManager>()?.MarkHiddenChestOpened();
             GameEvents.RaiseBannerMessage("墓穴守墓人已伏诛！墓穴闸门开启");

@@ -20,6 +20,7 @@ namespace GothicRunner.Core
         public static event Action<float> OnScreenShakeRequested;
         public static event Action<GameObject> OnParrySucceeded;
         public static event Action<GameObject, int> OnEntityKilled;
+        public static event Action<int, string> OnComboChanged;
 
         // Health & Progression
         public static event Action<int, int> OnPlayerHealthChanged;
@@ -54,6 +55,7 @@ namespace GothicRunner.Core
             OnScreenShakeRequested = null;
             OnParrySucceeded = null;
             OnEntityKilled = null;
+            OnComboChanged = null;
             OnPlayerHealthChanged = null;
             OnExpGained = null;
             OnLevelUp = null;
@@ -80,6 +82,7 @@ namespace GothicRunner.Core
         public static void RaiseScreenShakeRequested(float trauma) => OnScreenShakeRequested?.Invoke(trauma);
         public static void RaiseParrySucceeded(GameObject attacker) => OnParrySucceeded?.Invoke(attacker);
         public static void RaiseEntityKilled(GameObject entity, int expReward) => OnEntityKilled?.Invoke(entity, expReward);
+        public static void RaiseComboChanged(int combo, string rank) => OnComboChanged?.Invoke(combo, rank);
         public static void RaisePlayerHealthChanged(int current, int max) => OnPlayerHealthChanged?.Invoke(current, max);
         public static void RaiseExpGained(int currentExp, int nextExp, int level) => OnExpGained?.Invoke(currentExp, nextExp, level);
         public static void RaiseLevelUp(int newLevel, int skillPoints) => OnLevelUp?.Invoke(newLevel, skillPoints);

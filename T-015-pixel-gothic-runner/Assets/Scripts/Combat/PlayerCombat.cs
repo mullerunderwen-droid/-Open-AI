@@ -27,9 +27,16 @@ namespace GothicRunner.Combat
         private PlayerMotor2D _motor;
         private PlayerHealth _health;
         private PlayerProgression _progression;
+        private InventoryEquipmentManager _inventory;
         private SpriteSheetAnimator _anim;
+        private SpriteRenderer _sr;
         private SpriteRimAndFlash _rim;
         private Rigidbody2D _rb;
+
+        private int _comboCount;
+        private float _comboMomentumTimer;
+        private bool _nextHitGuaranteedCrit;
+        public int ComboCount => _comboCount;
 
         public const float HeavyHoldThreshold = 0.26f;
 
@@ -94,6 +101,7 @@ namespace GothicRunner.Combat
             _motor = GetComponent<PlayerMotor2D>();
             _health = GetComponent<PlayerHealth>();
             _progression = GetComponent<PlayerProgression>();
+            _inventory = GetComponent<InventoryEquipmentManager>();
             _anim = GetComponent<SpriteSheetAnimator>();
             _rim = GetComponent<SpriteRimAndFlash>();
             _rb = GetComponent<Rigidbody2D>();
@@ -102,9 +110,83 @@ namespace GothicRunner.Combat
                 enemyMask = LayerMask.GetMask("Enemy", "Projectile");
         }
 
+        private void OnEnable()
+        {
+            GameEvents.OnPlayerDashed += HandlePlayerDashed;
+        }
+
+        private void OnDisable()
+        {
+            GameEvents.OnPlayerDashed -= HandlePlayerDashed;
+        }
+
+        public void RegisterExternalComboHit() => AddCombo(1);
+        public void GrantPerfectCritBuff() { _nextHitGuaranteedCrit = true; _rim?.TriggerTemporaryRim(new Color(1f, 0.88f, 0.25f, 1f), 0.6f); }
+
+        private void HandlePlayerDashed()
+        {
+            Collider2D[] near = Physics2D.OverlapCircleAll(transform.position + Vector3.up * 0.8f, 2.75f, enemyMask);
+            if (near != null && near.Length > 0)
+            {
+                _motor?.RefundDashCooldown(0.38f);
+                _nextHitGuaranteedCrit = true;
+                AddCombo(3);
+                _rim?.TriggerTemporaryRim(new Color(0.35f, 0.95f, 1f, 1f), 0.45f);
+                GameEvents.RaiseHitstopRequested(0.055f);
+                GameEvents.RaiseBannerMessage("极限闪避！冷却缩短 + 下击必暴击");
+            }
+        }
+
+        private void AddCombo(int amount)
+        {
+            _comboCount += amount;
+            _comboMomentumTimer = 4.5f;
+            if (_comboCount % 10 == 0)
+                _health?.Heal(8);
+            GameEvents.RaiseComboChanged(_comboCount, GetComboRankLabel());
+        }
+
+        public void ResetCombo()
+        {
+            if (_comboCount == 0) return;
+            _comboCount = 0;
+            _comboMomentumTimer = 0f;
+            GameEvents.RaiseComboChanged(0, "");
+        }
+
+        private string GetComboRankLabel()
+        {
+            if (_comboCount >= 20) return "S · 嗜血狂热 (+42%伤)";
+            if (_comboCount >= 10) return "A · 处决节奏 (+28%伤)";
+            if (_comboCount >= 5) return "B · 剑势如虹 (+15%伤)";
+            return _comboCount > 0 ? "C · 连击" : "";
+        }
+
+        private float GetComboMultiplier()
+        {
+            if (_comboCount >= 20) return 1.42f;
+            if (_comboCount >= 10) return 1.28f;
+            if (_comboCount >= 5) return 1.15f;
+            return 1.0f;
+        }
+
+        private string GetWeaponArchetype()
+        {
+            var w = _inventory != null ? _inventory.GetEquipped(EquipSlot.Weapon) : null;
+            if (w == null) return "Cleaver";
+            if (w.itemId.Contains("Katana") || w.itemId.Contains("Dagger")) return "FastBlade";
+            if (w.itemId.Contains("Staff") || w.itemId.Contains("Crossbow")) return "ArcaneRanged";
+            return "Cleaver";
+        }
+
         private void Update()
         {
             float dt = Time.deltaTime;
+            if (_comboMomentumTimer > 0f)
+            {
+                _comboMomentumTimer -= dt;
+                if (_comboMomentumTimer <= 0f) ResetCombo();
+            }
             if (_comboResetTimer > 0f)
             {
                 _comboResetTimer -= dt;
@@ -252,6 +334,10 @@ namespace GothicRunner.Combat
             _parryCooldownTimer = 0.08f; // refund cooldown on success
             _motor?.GrantInvulnerability(0.45f);
             _rim?.TriggerTemporaryRim(new Color(1f, 0.92f, 0.35f, 1f), 0.35f);
+            AddCombo(2);
+            float waveDmg = (_progression != null ? _progression.Stats.attack : 20) * 1.8f;
+            PlayerSlashWave.Spawn(transform.position + new Vector3(_motor.FacingDir * 0.8f, 0.9f, 0f),
+                new Vector2(_motor.FacingDir, 0f), 14f, waveDmg, 0.35f, new Color(1f, 0.90f, 0.30f, 0.95f), gameObject, true, true, new Vector2(1.4f, 1.3f));
             GameEvents.RaiseParrySucceeded(info.attacker);
             GameEvents.RaiseHitstopRequested(0.09f);
             GameEvents.RaiseScreenShakeRequested(0.28f);
@@ -273,12 +359,13 @@ namespace GothicRunner.Combat
             _comboStep = (_comboStep % 3) + 1;
             _comboResetTimer = 0.65f;
 
+            string arch = GetWeaponArchetype();
             Sprite[] frames = _comboStep == 1 ? attack1Frames : (_comboStep == 2 ? attack2Frames : attack3Frames);
             float mult = _comboStep == 1 ? 1.0f : (_comboStep == 2 ? 1.18f : 1.45f);
-            float fps = _comboStep == 3 ? 15f : 16f;
+            float fps = (_comboStep == 3 ? 15f : 16f) * (arch == "FastBlade" ? 1.25f : 1.0f);
 
             if (_motor.IsGrounded && _rb != null)
-                _rb.linearVelocity = new Vector2(_motor.FacingDir * 3.8f, _rb.linearVelocity.y);
+                _rb.linearVelocity = new Vector2(_motor.FacingDir * (arch == "FastBlade" ? 5.2f : 3.8f), _rb.linearVelocity.y);
 
             GameEvents.RaiseSfxRequested(SfxId.SlashLight);
 
@@ -286,7 +373,15 @@ namespace GothicRunner.Combat
                 frameIdx =>
                 {
                     if (frameIdx == 1)
+                    {
                         PerformOverlapHit(mult, false, new Vector2(_motor.FacingDir * 4.2f, 2.5f));
+                        if (arch == "ArcaneRanged")
+                        {
+                            float boltDmg = (_progression != null ? _progression.Stats.attack : 20) * 0.85f * GetComboMultiplier();
+                            PlayerSlashWave.Spawn(transform.position + new Vector3(_motor.FacingDir * 0.8f, 0.95f, 0f),
+                                new Vector2(_motor.FacingDir, 0f), 16f, boltDmg, 0.55f, new Color(0.68f, 0.45f, 1f, 0.95f), gameObject, false, false, new Vector2(0.85f, 0.35f));
+                        }
+                    }
                 },
                 () =>
                 {
@@ -315,15 +410,29 @@ namespace GothicRunner.Combat
                 return;
             }
 
-            _motor.LockMovementForAttack(0.36f);
+            string arch = GetWeaponArchetype();
+            if (arch == "FastBlade" && _rb != null)
+            {
+                _motor.GrantInvulnerability(0.24f);
+                _rb.linearVelocity = new Vector2(_motor.FacingDir * 17.5f, _rb.linearVelocity.y);
+            }
+            _motor.LockMovementForAttack(0.32f);
             GameEvents.RaiseSfxRequested(SfxId.SlashHeavy);
 
             float mult = _progression != null ? _progression.Stats.heavyMultiplier : 1.85f;
-            _anim.Play(heavyAttackFrames, 12f, false,
+            _anim.Play(heavyAttackFrames, arch == "FastBlade" ? 15f : 12f, false,
                 frameIdx =>
                 {
                     if (frameIdx == 2)
+                    {
                         PerformOverlapHit(mult, true, new Vector2(_motor.FacingDir * 8.2f, 4.2f));
+                        if (arch == "Cleaver")
+                        {
+                            float wDmg = (_progression != null ? _progression.Stats.attack : 24) * 1.15f * GetComboMultiplier();
+                            PlayerSlashWave.Spawn(transform.position + new Vector3(_motor.FacingDir * 0.9f, 0.9f, 0f),
+                                new Vector2(_motor.FacingDir, 0f), 14.5f, wDmg, 0.55f, new Color(0.95f, 0.22f, 0.30f, 0.95f), gameObject, true, true, new Vector2(0.75f, 1.45f));
+                        }
+                    }
                 },
                 () =>
                 {
@@ -360,8 +469,9 @@ namespace GothicRunner.Combat
                     continue;
 
                 RuntimeStats stats = _progression != null ? _progression.Stats : new RuntimeStats { attack = 24, critChance = 0.1f, bossDamageMultiplier = 1f };
-                bool crit = Random.value < stats.critChance;
-                float dmg = stats.attack * multiplier * (crit ? 1.5f : 1f);
+                bool crit = _nextHitGuaranteedCrit || Random.value < stats.critChance;
+                _nextHitGuaranteedCrit = false;
+                float dmg = stats.attack * multiplier * GetComboMultiplier() * (crit ? 1.5f : 1f);
                 if (col.GetComponentInParent<GothicRunner.AI.ExecutionerBossAI>() != null)
                     dmg *= stats.bossDamageMultiplier;
 
@@ -379,6 +489,7 @@ namespace GothicRunner.Combat
                 if (dmgTarget.TakeDamage(info))
                 {
                     landedAny = true;
+                    AddCombo(1);
                     if (stats.lifestealOnHit > 0)
                         _health?.Heal(stats.lifestealOnHit);
                 }

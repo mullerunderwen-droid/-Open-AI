@@ -84,6 +84,7 @@ namespace GothicRunner.Player
         public bool IsGrounded => _isGrounded;
         public bool IsDashing => _isDashing;
         public bool IsInvulnerable => _iframeTimer > 0f;
+        public Vector3 LastSafeGroundPos => _lastSafeGroundPos;
         public float DashCooldownRemaining => Mathf.Max(0f, _dashCooldownTimer);
         public float DashCooldownRatio => dashCooldown > 0.01f ? Mathf.Clamp01(_dashCooldownTimer / dashCooldown) : 0f;
         public int FacingDir => transform.localScale.x >= 0f ? 1 : -1;
@@ -157,6 +158,11 @@ namespace GothicRunner.Player
         public void GrantInvulnerability(float duration)
         {
             _iframeTimer = Mathf.Max(_iframeTimer, duration);
+        }
+
+        public void RefundDashCooldown(float amount)
+        {
+            _dashCooldownTimer = Mathf.Max(0f, _dashCooldownTimer - amount);
         }
 
         private void Update()

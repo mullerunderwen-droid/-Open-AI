@@ -46,6 +46,7 @@ namespace GothicRunner.EditorTools
             var uac = camGo.AddComponent<UniversalAdditionalCameraData>();
             uac.renderPostProcessing = true;
             var camCtrl = camGo.AddComponent<CameraController2D>();
+            camCtrl.SetWorldBounds(new Vector2(8f, 3.5f), new Vector2(148f, 16f));
 
             var volGo = new GameObject("GlobalPostProcessVolume");
             var vol = volGo.AddComponent<Volume>();
