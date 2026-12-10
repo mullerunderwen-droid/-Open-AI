@@ -45,6 +45,11 @@ namespace GothicRunner.Core
             public bool cameraFollowsPastX150AndReturnsCheck;
             public bool comboAndWeaponWaveCheck;
             public bool spikeSafeRespawnCheck;
+            public bool chapter1PortalPresentCheck;
+            public bool chapter2LoadCarryOverAndRosterCheck;
+            public bool chapter2CameraBoundsCheck;
+            public bool chapter3LoadCarryOverAndRosterCheck;
+            public bool chapter3BossPhasesAndCameraCheck;
             public float singleJumpPeakY;
             public float doubleJumpPeakY;
             public float enemyHpFillAfterHit;
@@ -342,13 +347,124 @@ namespace GothicRunner.Core
             ScreenCapture.CaptureScreenshot(res.catacombEliteScreenshot);
             yield return new WaitForSeconds(0.2f);
 
-            // Capture SaveMenu (showing Demo switch button!)
+            // Capture SaveMenu (showing 4-mode switch!)
             if (saveMenuUi != null) saveMenuUi.SetOpen(true);
             res.saveMenuScreenshot = Path.Combine(shotDir, "TrialRun_Ch1_SaveMenu.png");
             yield return new WaitForEndOfFrame();
             ScreenCapture.CaptureScreenshot(res.saveMenuScreenshot);
             yield return new WaitForSecondsRealtime(0.25f);
+            if (saveMenuUi != null) saveMenuUi.SetOpen(false);
             Time.timeScale = 1f;
+
+            // 22. Chapter 1 Transition Portal
+            res.chapter1PortalPresentCheck = FindFirstObjectByType<ChapterTransitionPortal>() != null;
+
+            // 23-24. Chapter 2 Carry-Over, Roster, Hazards & Camera Bounds
+            if (saveMgr != null)
+                saveMgr.TransitionToChapterWithCarryOver("Chapter2Scene");
+            float waitCh2 = 0f;
+            while (SceneManager.GetActiveScene().name != "Chapter2Scene" && waitCh2 < 6f)
+            {
+                waitCh2 += Time.deltaTime;
+                yield return null;
+            }
+            yield return new WaitForSeconds(0.65f);
+
+            var ch2Player = GameObject.FindGameObjectWithTag("Player");
+            var ch2Prog = ch2Player != null ? ch2Player.GetComponent<PlayerProgression>() : null;
+            var ch2Rb = ch2Player != null ? ch2Player.GetComponent<Rigidbody2D>() : null;
+            bool ch2Grounded = true;
+            foreach (var e in FindObjectsByType<EnemyBase>(FindObjectsSortMode.None))
+            {
+                if (e is FlyingGargoyleAI || e is AbyssWraithAI) continue;
+                var erb = e.GetComponent<Rigidbody2D>();
+                if (erb != null && Mathf.Abs(erb.linearVelocity.y) > 0.6f) { ch2Grounded = false; break; }
+            }
+            res.chapter2LoadCarryOverAndRosterCheck =
+                SceneManager.GetActiveScene().name == "Chapter2Scene" &&
+                ch2Prog != null && ch2Prog.Level >= 2 && ch2Grounded &&
+                FindFirstObjectByType<AssassinCultistAI>() != null &&
+                FindFirstObjectByType<PlagueAlchemistAI>() != null &&
+                FindFirstObjectByType<CrimsonArchbishopBossAI>() != null &&
+                FindFirstObjectByType<PendulumBladeHazard2D>() != null &&
+                FindFirstObjectByType<CrumblingPlatform2D>() != null &&
+                FindFirstObjectByType<MiasmaHazardZone2D>() != null;
+
+            if (ch2Player != null)
+            {
+                ch2Player.transform.position = new Vector3(62f, 4.5f, 0f);
+                if (ch2Rb != null) ch2Rb.linearVelocity = Vector2.zero;
+                yield return new WaitForSeconds(0.35f);
+                yield return new WaitForEndOfFrame();
+                ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, "TrialRun_Ch2_Sewers.png"));
+                yield return new WaitForSeconds(0.2f);
+
+                ch2Player.transform.position = new Vector3(440f, 2.05f, 0f);
+                if (ch2Rb != null) ch2Rb.linearVelocity = Vector2.zero;
+                yield return new WaitForSeconds(0.65f);
+                res.chapter2CameraBoundsCheck = Camera.main != null && Camera.main.transform.position.x > 410f;
+                yield return new WaitForEndOfFrame();
+                ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, "TrialRun_Ch2_Boss.png"));
+                yield return new WaitForSeconds(0.2f);
+            }
+
+            // 25-26. Chapter 3 Carry-Over, Roster, 3-Phase Final Boss & Camera Bounds
+            var ch2SaveMgr = FindFirstObjectByType<SaveLoadManager>();
+            if (ch2SaveMgr != null)
+                ch2SaveMgr.TransitionToChapterWithCarryOver("Chapter3Scene");
+            float waitCh3 = 0f;
+            while (SceneManager.GetActiveScene().name != "Chapter3Scene" && waitCh3 < 6f)
+            {
+                waitCh3 += Time.deltaTime;
+                yield return null;
+            }
+            yield return new WaitForSeconds(0.65f);
+
+            var ch3Player = GameObject.FindGameObjectWithTag("Player");
+            var ch3Prog = ch3Player != null ? ch3Player.GetComponent<PlayerProgression>() : null;
+            var ch3Rb = ch3Player != null ? ch3Player.GetComponent<Rigidbody2D>() : null;
+            bool ch3Grounded = true;
+            foreach (var e in FindObjectsByType<EnemyBase>(FindObjectsSortMode.None))
+            {
+                if (e is FlyingGargoyleAI || e is AbyssWraithAI) continue;
+                var erb = e.GetComponent<Rigidbody2D>();
+                if (erb != null && Mathf.Abs(erb.linearVelocity.y) > 0.6f) { ch3Grounded = false; break; }
+            }
+            var archon = FindFirstObjectByType<EclipseArchonBossAI>();
+            res.chapter3LoadCarryOverAndRosterCheck =
+                SceneManager.GetActiveScene().name == "Chapter3Scene" &&
+                ch3Prog != null && ch3Prog.Level >= 2 && ch3Grounded &&
+                FindFirstObjectByType<AbyssWraithAI>() != null &&
+                archon != null;
+
+            if (ch3Player != null)
+            {
+                ch3Player.transform.position = new Vector3(66f, 4.5f, 0f);
+                if (ch3Rb != null) ch3Rb.linearVelocity = Vector2.zero;
+                yield return new WaitForSeconds(0.35f);
+                yield return new WaitForEndOfFrame();
+                ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, "TrialRun_Ch3_AstralBridge.png"));
+                yield return new WaitForSeconds(0.2f);
+
+                ch3Player.transform.position = new Vector3(458f, 2.05f, 0f);
+                if (ch3Rb != null) ch3Rb.linearVelocity = Vector2.zero;
+                yield return new WaitForSeconds(0.65f);
+                bool ch3CamOk = Camera.main != null && Camera.main.transform.position.x > 430f;
+
+                if (archon != null)
+                {
+                    archon.BeginEncounter();
+                    float stepDmg = archon.maxHp * 0.42f;
+                    archon.TakeDamage(new DamageInfo { amount = stepDmg, attacker = ch3Player, isHeavy = true });
+                    yield return new WaitForSeconds(0.15f);
+                    archon.TakeDamage(new DamageInfo { amount = stepDmg, attacker = ch3Player, isHeavy = true });
+                    yield return new WaitForSeconds(0.15f);
+                }
+                res.chapter3BossPhasesAndCameraCheck = ch3CamOk && archon != null && !archon.IsDeadState && archon.CurrentHealth < archon.maxHp * 0.30f;
+                yield return new WaitForEndOfFrame();
+                ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, "TrialRun_Ch3_FinalBoss.png"));
+                yield return new WaitForSeconds(0.2f);
+            }
 
             res.passed = res.groundedCheck && res.allEnemiesGrounded && res.oneWayStandAndDrop &&
                          res.doubleJumpReachesUpperPlatform && res.singleJumpCalibratedNotTooHigh &&
@@ -358,7 +474,10 @@ namespace GothicRunner.Core
                          res.postHitAttackRecoveryCheck && res.shortTapLightLongHoldHeavyCheck &&
                          res.shieldBreakWithHeavyAttackCheck && res.chapter1RosterAndDemoPreservedCheck &&
                          res.cameraFollowsPastX150AndReturnsCheck && res.comboAndWeaponWaveCheck &&
-                         res.spikeSafeRespawnCheck && res.playerLevel >= 2;
+                         res.spikeSafeRespawnCheck && res.chapter1PortalPresentCheck &&
+                         res.chapter2LoadCarryOverAndRosterCheck && res.chapter2CameraBoundsCheck &&
+                         res.chapter3LoadCarryOverAndRosterCheck && res.chapter3BossPhasesAndCameraCheck &&
+                         res.playerLevel >= 2;
 
             WriteAndQuit(res, res.passed ? "" : "One or more smoke checks failed");
         }

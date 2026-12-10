@@ -9,10 +9,13 @@ namespace GothicRunner.EditorTools
     public static class Chapter1AssetImporter
     {
         public const string ArtFolder = "Assets/Art/Chapter1";
+        public const string Chapter2ArtFolder = "Assets/Art/Chapter2";
+        public const string Chapter3ArtFolder = "Assets/Art/Chapter3";
         public const float Ppu = 48f;
 
         public static void ImportAll()
         {
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             ConfigureSingle("Backgrounds/BG_Far.png", FilterMode.Bilinear, TextureWrapMode.Repeat, 2048, 32f);
             ConfigureSingle("Backgrounds/BG_Mid.png", FilterMode.Bilinear, TextureWrapMode.Repeat, 2048, 32f);
             ConfigureSingle("Backgrounds/BG_Near.png", FilterMode.Bilinear, TextureWrapMode.Repeat, 2048, 32f);
@@ -60,12 +63,57 @@ namespace GothicRunner.EditorTools
             foreach (var zone in new[] { "Courtyard", "Belltower", "Catacomb", "Cathedral" })
                 ConfigureTileset($"Tiles/Tileset_{zone}.png");
 
+            ImportChapterFolder(
+                Chapter2ArtFolder,
+                new[] { "Enemies/Enemy_PlagueAlchemist.png", "Enemies/Enemy_ShadowAssassin.png" },
+                "Bosses/Elite_BloodInquisitor.png",
+                "Bosses/Boss_CrimsonArchbishop.png",
+                new[] { "Sewers", "Foundry", "BloodPrison", "PlagueSanctum" });
+
+            ImportChapterFolder(
+                Chapter3ArtFolder,
+                new[] { "Enemies/Enemy_AbyssWraith.png", "Enemies/Enemy_EclipseTemplar.png" },
+                "Bosses/Elite_EclipseTribunal.png",
+                "Bosses/Boss_EclipseArchon.png",
+                new[] { "AstralBridge", "VoidSpire", "AbyssRift", "EclipseThrone" });
+
             AssetDatabase.Refresh();
         }
 
-        private static void ConfigureSingle(string relPath, FilterMode filter, TextureWrapMode wrap, int maxSize, float ppu)
+        public static void ImportChapterFolder(string artFolder, string[] enemyPaths, string elitePath, string bossPath, string[] tileZones)
         {
-            string path = $"{ArtFolder}/{relPath}";
+            ConfigureSingleFrom(artFolder, "Backgrounds/BG_Far.png", FilterMode.Bilinear, TextureWrapMode.Repeat, 1024, 32f, TextureImporterCompression.CompressedHQ);
+            ConfigureSingleFrom(artFolder, "Backgrounds/BG_Mid.png", FilterMode.Bilinear, TextureWrapMode.Repeat, 1024, 32f, TextureImporterCompression.CompressedHQ);
+            ConfigureSingleFrom(artFolder, "Backgrounds/BG_Near.png", FilterMode.Bilinear, TextureWrapMode.Repeat, 1024, 32f, TextureImporterCompression.CompressedHQ);
+
+            foreach (var e in enemyPaths)
+            {
+                ConfigureGridFrom(artFolder, e, 96, 96, 4, 5,
+                    new[] { 4, 4, 4, 2, 4 },
+                    new[] { "Idle", "Move", "Attack", "Hit", "Death" },
+                    new Vector2(0.5f, 4f / 96f));
+            }
+
+            ConfigureGridFrom(artFolder, elitePath, 128, 128, 4, 6,
+                new[] { 4, 4, 4, 4, 2, 4 },
+                new[] { "Idle", "Move", "AttackA", "AttackB", "Hit", "Death" },
+                new Vector2(0.5f, 4f / 128f));
+
+            ConfigureGridFrom(artFolder, bossPath, 192, 192, 4, 6,
+                new[] { 4, 4, 4, 4, 2, 4 },
+                new[] { "Idle", "Move", "AttackA", "AttackB", "Hit", "Death" },
+                new Vector2(0.5f, 4f / 192f));
+
+            foreach (var zone in tileZones)
+                ConfigureTilesetFrom(artFolder, $"Tiles/Tileset_{zone}.png");
+        }
+
+        private static void ConfigureSingle(string relPath, FilterMode filter, TextureWrapMode wrap, int maxSize, float ppu)
+            => ConfigureSingleFrom(ArtFolder, relPath, filter, wrap, maxSize, ppu, TextureImporterCompression.Uncompressed);
+
+        private static void ConfigureSingleFrom(string artFolder, string relPath, FilterMode filter, TextureWrapMode wrap, int maxSize, float ppu, TextureImporterCompression compression)
+        {
+            string path = $"{artFolder}/{relPath}";
             var imp = AssetImporter.GetAtPath(path) as TextureImporter;
             if (imp == null) return;
             imp.textureType = TextureImporterType.Sprite;
@@ -73,16 +121,18 @@ namespace GothicRunner.EditorTools
             imp.spritePixelsPerUnit = ppu;
             imp.filterMode = filter;
             imp.wrapMode = wrap;
-            imp.textureCompression = TextureImporterCompression.Uncompressed;
+            imp.textureCompression = compression;
             imp.alphaIsTransparency = true;
             imp.mipmapEnabled = false;
             imp.maxTextureSize = maxSize;
             imp.SaveAndReimport();
         }
 
-        private static void ConfigureTileset(string relPath)
+        private static void ConfigureTileset(string relPath) => ConfigureTilesetFrom(ArtFolder, relPath);
+
+        private static void ConfigureTilesetFrom(string artFolder, string relPath)
         {
-            string path = $"{ArtFolder}/{relPath}";
+            string path = $"{artFolder}/{relPath}";
             var imp = PrepMultipleImporter(path);
             if (imp == null) return;
 
@@ -108,8 +158,11 @@ namespace GothicRunner.EditorTools
         }
 
         private static void ConfigureGrid(string relPath, int cellW, int cellH, int cols, int rows, int[] countsPerRow, string[] rowNames, Vector2 pivot)
+            => ConfigureGridFrom(ArtFolder, relPath, cellW, cellH, cols, rows, countsPerRow, rowNames, pivot);
+
+        private static void ConfigureGridFrom(string artFolder, string relPath, int cellW, int cellH, int cols, int rows, int[] countsPerRow, string[] rowNames, Vector2 pivot)
         {
-            string path = $"{ArtFolder}/{relPath}";
+            string path = $"{artFolder}/{relPath}";
             var imp = PrepMultipleImporter(path);
             if (imp == null) return;
 
@@ -174,21 +227,47 @@ namespace GothicRunner.EditorTools
             imp.SaveAndReimport();
         }
 
-        public static Dictionary<string, Sprite> LoadSpritesByName(string relPath)
+        public static Dictionary<string, Sprite> LoadSpritesByName(string relPath) => LoadSpritesByNameFrom(ArtFolder, relPath);
+
+        public static Dictionary<string, Sprite> LoadSpritesByNameFrom(string artFolder, string relPath)
         {
-            string path = $"{ArtFolder}/{relPath}";
+            string path = $"{artFolder}/{relPath}";
             var all = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>();
             var dict = new Dictionary<string, Sprite>();
             foreach (var s in all) dict[s.name] = s;
             return dict;
         }
 
-        public static Sprite[] LoadRow(string relPath, string prefix, int count)
+        public static Sprite[] LoadRow(string relPath, string prefix, int count) => LoadRowFrom(ArtFolder, relPath, prefix, count);
+
+        public static Sprite[] LoadRowFrom(string artFolder, string relPath, string prefix, int count)
         {
-            var map = LoadSpritesByName(relPath);
+            var map = LoadSpritesByNameFrom(artFolder, relPath);
             var arr = new Sprite[count];
             for (int i = 0; i < count; i++) map.TryGetValue($"{prefix}_{i}", out arr[i]);
             return arr;
+        }
+
+        public static Dictionary<string, UnityEngine.Tilemaps.Tile> CreateZoneTilesFrom(string artFolder, string tilesDir, string zoneName)
+        {
+            if (!System.IO.Directory.Exists(tilesDir)) System.IO.Directory.CreateDirectory(tilesDir);
+            var sprites = LoadSpritesByNameFrom(artFolder, $"Tiles/Tileset_{zoneName}.png");
+            var result = new Dictionary<string, UnityEngine.Tilemaps.Tile>();
+            foreach (var kv in sprites)
+            {
+                string assetPath = $"{tilesDir}/{zoneName}_{kv.Key}.asset";
+                var tile = AssetDatabase.LoadAssetAtPath<UnityEngine.Tilemaps.Tile>(assetPath);
+                if (tile == null)
+                {
+                    tile = ScriptableObject.CreateInstance<UnityEngine.Tilemaps.Tile>();
+                    AssetDatabase.CreateAsset(tile, assetPath);
+                }
+                tile.sprite = kv.Value;
+                tile.colliderType = UnityEngine.Tilemaps.Tile.ColliderType.None;
+                EditorUtility.SetDirty(tile);
+                result[kv.Key] = tile;
+            }
+            return result;
         }
     }
 }

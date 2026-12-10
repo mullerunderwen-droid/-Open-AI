@@ -49,7 +49,7 @@ namespace GothicRunner.EditorTools.Tests
         public void ItemDatabase_All12ItemsHaveIconsAndValidStats()
         {
             var guids = AssetDatabase.FindAssets("t:EquipmentItemSO", new[] { ItemDatabaseCreator.ItemsDir });
-            Assert.AreEqual(12, guids.Length, "Expected 12 EquipmentItemSO assets");
+            Assert.AreEqual(20, guids.Length, "Expected 20 EquipmentItemSO assets");
             foreach (var g in guids)
             {
                 var item = AssetDatabase.LoadAssetAtPath<EquipmentItemSO>(AssetDatabase.GUIDToAssetPath(g));

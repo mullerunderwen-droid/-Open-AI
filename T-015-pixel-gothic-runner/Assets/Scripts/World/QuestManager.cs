@@ -54,7 +54,32 @@ namespace GothicRunner.World
 
         public QuestStateSnapshot GetSnapshot()
         {
-            bool isCh1 = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "Chapter1Scene";
+            string s = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            if (s == "Chapter2Scene")
+            {
+                return new QuestStateSnapshot
+                {
+                    mainCompleted = _mainCompleted,
+                    scholarRescued = _scholarRescued,
+                    hiddenChestOpened = _hiddenChestOpened,
+                    mainObjectiveText = _mainCompleted ? "[✓] 击败猩红疫病大主教" : "[ ] 穿越疫病水道击败猩红大主教",
+                    branch1Text = _scholarRescued ? "[✓] 支线：攀登熔炉竖井解救炼金学者" : "[ ] 支线：攀登熔炉竖井解救学者",
+                    branch2Text = _hiddenChestOpened ? "[✓] 支线：讨伐血狱典狱官" : "[ ] 支线：讨伐血狱典狱官（精英）"
+                };
+            }
+            if (s == "Chapter3Scene")
+            {
+                return new QuestStateSnapshot
+                {
+                    mainCompleted = _mainCompleted,
+                    scholarRescued = _scholarRescued,
+                    hiddenChestOpened = _hiddenChestOpened,
+                    mainObjectiveText = _mainCompleted ? "[✓] 击败蚀月堕天圣主 · 三部曲终局" : "[ ] 登临蚀月王座击败堕天圣主",
+                    branch1Text = _scholarRescued ? "[✓] 支线：跨越虚空双塔解救星象先知" : "[ ] 支线：跨越虚空双塔解救先知",
+                    branch2Text = _hiddenChestOpened ? "[✓] 支线：讨伐蚀月审判长" : "[ ] 支线：讨伐蚀月审判长（精英）"
+                };
+            }
+            bool isCh1 = s == "Chapter1Scene";
             return new QuestStateSnapshot
             {
                 mainCompleted = _mainCompleted,

@@ -143,14 +143,21 @@ namespace GothicRunner.UI
             panel.transform.SetParent(backdrop.transform, false);
             var pRt = panel.AddComponent<RectTransform>();
             pRt.anchorMin = new Vector2(0.5f, 0.5f); pRt.anchorMax = new Vector2(0.5f, 0.5f);
-            pRt.sizeDelta = new Vector2(860f, 540f);
+            pRt.sizeDelta = new Vector2(880f, 590f);
             var pImg = panel.AddComponent<Image>();
             pImg.sprite = GothicUiTheme.GetPanelSprite();
             pImg.type = Image.Type.Sliced;
             pImg.color = new Color(0.07f, 0.06f, 0.11f, 0.97f);
 
-            bool isDemo = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "DemoScene";
-            string modeLabel = isDemo ? "《哥特像素跑酷 · 经典 Demo》" : "《哥特像素跑酷 · 正式版 第一章》";
+            string activeScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            bool isDemo = activeScene == "DemoScene";
+            string modeLabel = activeScene switch
+            {
+                "Chapter2Scene" => "《哥特像素跑酷 · 第二章：猩红钟渊》",
+                "Chapter3Scene" => "《哥特像素跑酷 · 第三章：蚀月深渊》",
+                "DemoScene" => "《哥特像素跑酷 · 经典 Demo》",
+                _ => "《哥特像素跑酷 · 第一章：灰烬大教堂》"
+            };
             var title = UiFontProvider.CreateText(panel.transform, "Title", modeLabel, 25, new Color(1f, 0.85f, 0.42f), TextAnchor.MiddleCenter);
             title.fontStyle = FontStyle.Bold;
             var tRt = title.GetComponent<RectTransform>();
@@ -192,16 +199,28 @@ namespace GothicRunner.UI
                     new Color(0.22f, 0.36f, 0.58f, 1f), 16, () => _saveMgr?.LoadFromSlot(slotIdx), new Vector2(0.5f, 0.5f));
             }
 
-            _resumeBtn = CreateBtn(panel.transform, "ResumeBtn", "▶ 返回游戏", new Vector2(0.5f, 0f), new Vector2(-220f, 48f), new Vector2(180f, 46f),
+            _resumeBtn = CreateBtn(panel.transform, "ResumeBtn", "▶ 返回游戏", new Vector2(0.5f, 0f), new Vector2(-140f, 92f), new Vector2(210f, 42f),
                 new Color(0.20f, 0.45f, 0.32f, 1f), 17, () => SetOpen(false), new Vector2(0.5f, 0.5f)).gameObject;
 
-            string switchTxt = isDemo ? "⚔ 切换：正式版第一章" : "📜 切换：经典 Demo";
-            string switchTarget = isDemo ? "Chapter1Scene" : "DemoScene";
-            CreateBtn(panel.transform, "SwitchModeBtn", switchTxt, new Vector2(0.5f, 0f), new Vector2(0f, 48f), new Vector2(220f, 46f),
-                new Color(0.24f, 0.20f, 0.42f, 1f), 16, () => _saveMgr?.SwitchModeScene(switchTarget), new Vector2(0.5f, 0.5f));
-
-            CreateBtn(panel.transform, "QuitBtn", "✕ 退出游戏", new Vector2(0.5f, 0f), new Vector2(220f, 48f), new Vector2(180f, 46f),
+            CreateBtn(panel.transform, "QuitBtn", "✕ 退出游戏", new Vector2(0.5f, 0f), new Vector2(140f, 92f), new Vector2(210f, 42f),
                 new Color(0.38f, 0.14f, 0.18f, 1f), 17, () => Application.Quit(), new Vector2(0.5f, 0.5f));
+
+            var chBtns = new (string scene, string label, float x)[]
+            {
+                ("Chapter1Scene", "第一章", -300f),
+                ("Chapter2Scene", "第二章", -100f),
+                ("Chapter3Scene", "第三章", 100f),
+                ("DemoScene", "经典 Demo", 300f)
+            };
+            foreach (var cb in chBtns)
+            {
+                bool current = activeScene == cb.scene;
+                var b = CreateBtn(panel.transform, $"Switch_{cb.scene}", current ? $"★ {cb.label}" : cb.label,
+                    new Vector2(0.5f, 0f), new Vector2(cb.x, 40f), new Vector2(180f, 40f),
+                    current ? new Color(0.32f, 0.28f, 0.52f, 1f) : new Color(0.18f, 0.20f, 0.34f, 1f),
+                    15, () => _saveMgr?.SwitchModeScene(cb.scene), new Vector2(0.5f, 0.5f));
+                b.interactable = !current;
+            }
 
             _menuRoot.SetActive(false);
         }

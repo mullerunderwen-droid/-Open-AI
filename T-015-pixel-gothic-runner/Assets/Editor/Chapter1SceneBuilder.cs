@@ -199,6 +199,26 @@ namespace GothicRunner.EditorTools
             CreateCheckpoint(worldRoot, "Shrine_Cathedral", new Vector3(407f, 2.0f, 0f), dSprites.GetValueOrDefault("Prop_Shrine"), litMat);
             CreateZoneTrigger(worldRoot, "Zone_BossArena", new Vector2(434f, 6f), new Vector2(42f, 16f), ZoneType.BossArena, "断罪大教堂 · 终局祭坛", BgmTrack.Boss);
 
+            var portalGo = new GameObject("Chapter2TransitionPortal");
+            portalGo.transform.SetParent(worldRoot, false);
+            portalGo.transform.position = new Vector3(449f, 2.0f, 0f);
+            var pSr = portalGo.AddComponent<SpriteRenderer>();
+            pSr.sprite = dSprites.GetValueOrDefault("Prop_Shrine");
+            pSr.sortingLayerName = "World"; pSr.sortingOrder = 5;
+            if (litMat != null) pSr.sharedMaterial = litMat;
+            var pCol = portalGo.AddComponent<BoxCollider2D>();
+            pCol.isTrigger = true; pCol.size = new Vector2(1.8f, 2.6f); pCol.offset = new Vector2(0f, 1.2f);
+            var pLightGo = new GameObject("PortalLight");
+            pLightGo.transform.SetParent(portalGo.transform, false);
+            pLightGo.transform.localPosition = new Vector3(0f, 1.3f, 0f);
+            var pLight = pLightGo.AddComponent<Light2D>();
+            pLight.lightType = Light2D.LightType.Point;
+            pLight.color = new Color(0.45f, 0.78f, 1f, 1f);
+            pLight.pointLightOuterRadius = 5.5f;
+            var portal = portalGo.AddComponent<ChapterTransitionPortal>();
+            portal.targetSceneName = "Chapter2Scene";
+            portal.portalTitle = "第二章：猩红钟渊与疫病水道";
+
             // Torches across all 5 zones
             for (int tx = 6; tx <= 450; tx += 18)
             {
@@ -376,6 +396,7 @@ namespace GothicRunner.EditorTools
 
             var ai = go.AddComponent(aiType) as EnemyBase;
             ai.guaranteedDrop = drop;
+            ai.ApplyDifficultyScaling(1.15f, 1.15f);
             var idle = Chapter1AssetImporter.LoadRow(sheetPath, "Idle", 4);
             var move = Chapter1AssetImporter.LoadRow(sheetPath, "Move", 4);
             var atk = Chapter1AssetImporter.LoadRow(sheetPath, "Attack", 4);
@@ -418,6 +439,7 @@ namespace GothicRunner.EditorTools
             ai.waveSprite = Chapter1AssetImporter.LoadRow("FX/Projectiles.png", "Proj", 4)[2];
             ai.guaranteedDrop = drop;
             ai.exitLockWall = exitWall;
+            ai.ApplyDifficultyScaling(1.15f, 1.15f);
             sr.sprite = ai.idleFrames[0];
             return go;
         }
@@ -447,6 +469,7 @@ namespace GothicRunner.EditorTools
             ai.deathFrames = Chapter1AssetImporter.LoadRow("Bosses/Boss_ExecutionerKnight.png", "Death", 4);
             ai.shockwaveSprite = Chapter1AssetImporter.LoadRow("FX/Projectiles.png", "Proj", 4)[3];
             ai.guaranteedDrop = drop;
+            ai.ApplyDifficultyScaling(1.15f, 1.15f);
             sr.sprite = ai.idleFrames[0];
             return go;
         }

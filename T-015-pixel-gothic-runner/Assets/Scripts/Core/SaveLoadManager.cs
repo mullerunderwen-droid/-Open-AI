@@ -59,6 +59,7 @@ namespace GothicRunner.Core
 
         public static bool BypassTitleOnNextLoad { get; set; }
         private static SaveSlotData _pendingLoadSlot;
+        private static SaveSlotData _carryOverState;
 
         private SaveFileContainer _container = new SaveFileContainer();
         private readonly Dictionary<string, EquipmentItemSO> _catalogMap = new Dictionary<string, EquipmentItemSO>();
@@ -85,6 +86,29 @@ namespace GothicRunner.Core
                 _pendingLoadSlot = null;
                 StartCoroutine(ApplySlotAfterStart(slot));
             }
+            else if (_carryOverState != null && _carryOverState.hasData)
+            {
+                var carry = _carryOverState;
+                _carryOverState = null;
+                StartCoroutine(ApplyCarryOverAfterStart(carry));
+            }
+            else
+            {
+                StartCoroutine(ApplyBaselineIfDirectChapterRoutine());
+            }
+        }
+
+        private IEnumerator ApplyCarryOverAfterStart(SaveSlotData carry)
+        {
+            yield return null;
+            ApplyCarryOverImmediate(carry);
+            GameEvents.RaiseBannerMessage($"已继承 Lv.{carry.level} 等级与装备进入新章节！");
+        }
+
+        private IEnumerator ApplyBaselineIfDirectChapterRoutine()
+        {
+            yield return null;
+            ApplyChapterBaselineLoadout(SceneManager.GetActiveScene().name);
         }
 
         private IEnumerator ApplySlotAfterStart(SaveSlotData slot)
@@ -177,7 +201,15 @@ namespace GothicRunner.Core
         {
             if (!HasSlotData(index)) return "空存档";
             var s = _container.slots[index];
-            return $"Lv.{s.level} | HP {s.currentHp}/{s.maxHp} | {s.timestamp}";
+            string prefix = s.sceneName switch
+            {
+                "Chapter1Scene" => "[第一章]",
+                "Chapter2Scene" => "[第二章]",
+                "Chapter3Scene" => "[第三章]",
+                "DemoScene" => "[Demo]",
+                _ => "[存档]"
+            };
+            return $"{prefix} Lv.{s.level} | HP {s.currentHp}/{s.maxHp} | {s.timestamp}";
         }
 
         public bool SaveToSlot(int index)
@@ -254,9 +286,120 @@ namespace GothicRunner.Core
             return true;
         }
 
+        public void TransitionToChapterWithCarryOver(string nextSceneName)
+        {
+            var player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null)
+            {
+                var prog = player.GetComponent<PlayerProgression>();
+                var inv = player.GetComponent<InventoryEquipmentManager>();
+                var carry = new SaveSlotData
+                {
+                    hasData = true,
+                    level = prog != null ? prog.Level : 1,
+                    currentExp = prog != null ? prog.CurrentExp : 0,
+                    skillPoints = prog != null ? prog.SkillPoints : 0,
+                    mightPoints = prog != null ? prog.MightPoints : 0,
+                    vitalityPoints = prog != null ? prog.VitalityPoints : 0,
+                    agilityPoints = prog != null ? prog.AgilityPoints : 0,
+                    scholarBlessing = prog != null && prog.HasScholarBlessing,
+                    weaponId = inv != null ? inv.GetEquipped(EquipSlot.Weapon)?.itemId ?? "" : "",
+                    armorId = inv != null ? inv.GetEquipped(EquipSlot.Armor)?.itemId ?? "" : "",
+                    accessoryId = inv != null ? inv.GetEquipped(EquipSlot.Accessory)?.itemId ?? "" : ""
+                };
+                if (inv != null)
+                {
+                    foreach (var slot in inv.Slots)
+                        if (slot != null && slot.item != null && slot.count > 0)
+                            carry.inventory.Add(new SavedInventoryEntry { itemId = slot.item.itemId, count = slot.count });
+                }
+                _carryOverState = carry;
+            }
+            _pendingLoadSlot = null;
+            BypassTitleOnNextLoad = true;
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(nextSceneName);
+        }
+
+        private void ApplyCarryOverImmediate(SaveSlotData data)
+        {
+            var player = GameObject.FindGameObjectWithTag("Player");
+            if (player == null || data == null) return;
+            var inv = player.GetComponent<InventoryEquipmentManager>();
+            var prog = player.GetComponent<PlayerProgression>();
+            var ph = player.GetComponent<PlayerHealth>();
+            ApplyInventoryFromSave(inv, data);
+            prog?.ApplySavedState(data.level, data.currentExp, data.skillPoints, data.mightPoints, data.vitalityPoints, data.agilityPoints, data.scholarBlessing);
+            ph?.Heal(9999);
+        }
+
+        private void ApplyChapterBaselineLoadout(string sceneName)
+        {
+            if (sceneName != "Chapter2Scene" && sceneName != "Chapter3Scene") return;
+            var player = GameObject.FindGameObjectWithTag("Player");
+            if (player == null) return;
+            var prog = player.GetComponent<PlayerProgression>();
+            var inv = player.GetComponent<InventoryEquipmentManager>();
+            var ph = player.GetComponent<PlayerHealth>();
+            if (prog == null || prog.Level > 1) return;
+
+            if (sceneName == "Chapter2Scene")
+            {
+                prog.ApplySavedState(4, 0, 3, 2, 1, 0, false);
+                if (inv != null)
+                {
+                    _catalogMap.TryGetValue("Item_Katana", out var w);
+                    _catalogMap.TryGetValue("Item_IronHelmet", out var a);
+                    _catalogMap.TryGetValue("Item_HealthPotion", out var pot);
+                    var list = new List<InventorySlot>();
+                    if (w != null) list.Add(new InventorySlot { item = w, count = 1 });
+                    if (a != null) list.Add(new InventorySlot { item = a, count = 1 });
+                    if (pot != null) list.Add(new InventorySlot { item = pot, count = 3 });
+                    inv.ApplySavedState(w, a, null, list);
+                }
+            }
+            else if (sceneName == "Chapter3Scene")
+            {
+                prog.ApplySavedState(8, 0, 6, 3, 2, 1, true);
+                if (inv != null)
+                {
+                    _catalogMap.TryGetValue("Item_PlagueCleaver", out var w);
+                    _catalogMap.TryGetValue("Item_WardenPlate", out var a);
+                    _catalogMap.TryGetValue("Item_RubyRing", out var acc);
+                    _catalogMap.TryGetValue("Item_EclipseElixir", out var pot);
+                    var list = new List<InventorySlot>();
+                    if (w != null) list.Add(new InventorySlot { item = w, count = 1 });
+                    if (a != null) list.Add(new InventorySlot { item = a, count = 1 });
+                    if (acc != null) list.Add(new InventorySlot { item = acc, count = 1 });
+                    if (pot != null) list.Add(new InventorySlot { item = pot, count = 3 });
+                    inv.ApplySavedState(w, a, acc, list);
+                }
+            }
+            ph?.Heal(9999);
+        }
+
+        private void ApplyInventoryFromSave(InventoryEquipmentManager inv, SaveSlotData data)
+        {
+            if (inv == null) return;
+            _catalogMap.TryGetValue(data.weaponId ?? "", out var w);
+            _catalogMap.TryGetValue(data.armorId ?? "", out var a);
+            _catalogMap.TryGetValue(data.accessoryId ?? "", out var acc);
+            var list = new List<InventorySlot>();
+            if (data.inventory != null)
+            {
+                foreach (var e in data.inventory)
+                {
+                    if (e != null && _catalogMap.TryGetValue(e.itemId ?? "", out var so))
+                        list.Add(new InventorySlot { item = so, count = e.count });
+                }
+            }
+            inv.ApplySavedState(w, a, acc, list);
+        }
+
         public void SwitchModeScene(string targetScene)
         {
             _pendingLoadSlot = null;
+            _carryOverState = null;
             BypassTitleOnNextLoad = true;
             Time.timeScale = 1f;
             SceneManager.LoadScene(targetScene);
@@ -325,8 +468,10 @@ namespace GothicRunner.Core
 
             if (data.mainQuestCompleted)
             {
-                var boss = FindFirstObjectByType<ExecutionerBossAI>();
-                if (boss != null) boss.MarkDefeatedFromSave();
+                foreach (var b in FindObjectsByType<EnemyBase>(FindObjectsSortMode.None))
+                    if (b.isChapterFinalBoss) b.MarkDefeatedFromSave();
+                foreach (var p in FindObjectsByType<ChapterTransitionPortal>(FindObjectsSortMode.None))
+                    p.SetVisualState(true);
             }
 
             if (Camera.main != null)

@@ -16,6 +16,11 @@ namespace GothicRunner.AI
         public EquipmentItemSO guaranteedDrop;
         public float aggroRange = 11f;
 
+        [Header("Difficulty Scaling")]
+        public float hpMultiplier = 1f;
+        public float damageMultiplier = 1f;
+        public bool isChapterFinalBoss;
+
         protected int CurrentHp;
         protected Rigidbody2D Rb;
         protected SpriteSheetAnimator Anim;
@@ -43,11 +48,25 @@ namespace GothicRunner.AI
             Rb = GetComponent<Rigidbody2D>();
             Anim = GetComponent<SpriteSheetAnimator>();
             Rim = GetComponent<SpriteRimAndFlash>();
+            maxHp = Mathf.Max(1, Mathf.RoundToInt(maxHp * hpMultiplier));
             CurrentHp = maxHp;
             _initialSpawnPos = transform.position;
             CreateWorldHealthBar();
             CreateTelegraphBadge();
         }
+
+        public void ApplyDifficultyScaling(float hpMul, float dmgMul)
+        {
+            hpMultiplier = Mathf.Max(0.5f, hpMul);
+            damageMultiplier = Mathf.Max(0.5f, dmgMul);
+            maxHp = Mathf.Max(1, Mathf.RoundToInt(maxHp * hpMultiplier));
+            CurrentHp = maxHp;
+            UpdateHealthBar();
+        }
+
+        public virtual void BeginEncounter() { }
+        public virtual void ResetEncounter() { }
+        public virtual void MarkDefeatedFromSave() { }
 
         protected virtual void Start()
         {

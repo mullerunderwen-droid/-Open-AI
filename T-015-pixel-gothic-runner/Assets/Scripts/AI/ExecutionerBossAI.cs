@@ -32,6 +32,7 @@ namespace GothicRunner.AI
 
         protected override void Awake()
         {
+            isChapterFinalBoss = true;
             maxHp = isChapter1FullBoss ? 680 : 480;
             expReward = isChapter1FullBoss ? 360 : 220;
             enemyTitle = isChapter1FullBoss ? "断罪处刑骑士 · 第一章终局" : "处决者·断罪骑士";
@@ -41,7 +42,7 @@ namespace GothicRunner.AI
             HideWorldHealthBar(); // Boss uses the dedicated HUD bar
         }
 
-        public void ResetEncounter()
+        public override void ResetEncounter()
         {
             if (IsDead) return;
             _encounterStarted = false;
@@ -57,7 +58,7 @@ namespace GothicRunner.AI
             GameEvents.RaiseBgmRequested(BgmTrack.Exploration);
         }
 
-        public void MarkDefeatedFromSave()
+        public override void MarkDefeatedFromSave()
         {
             IsDead = true;
             _encounterStarted = true;
@@ -70,7 +71,7 @@ namespace GothicRunner.AI
 
         protected override float GetKnockbackScale() => 0.15f;
 
-        public void BeginEncounter()
+        public override void BeginEncounter()
         {
             if (_encounterStarted || IsDead) return;
             _encounterStarted = true;
@@ -246,7 +247,7 @@ namespace GothicRunner.AI
                 Anim.Play(new[] { attackBFrames[2], attackBFrames[3] }, 9f, false, null, null, true);
 
             GameEvents.RaiseSfxRequested(SfxId.SlashLight);
-            TryMeleeHit(22, attackRange + 0.8f, true);
+            TryMeleeHit(22f * damageMultiplier, attackRange + 0.8f, true);
         }
 
         private void TryMeleeHit(float damage, float range, bool parryable)

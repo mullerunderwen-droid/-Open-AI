@@ -15,9 +15,13 @@ namespace GothicRunner.EditorTools
             ProceduralAudioGenerator.GenerateAll();
             DemoSceneBuilder.BuildSceneAndPrefabs();
             Chapter1SceneBuilder.BuildChapter1Scene();
+            Chapter2SceneBuilder.BuildChapter2Scene();
+            Chapter3SceneBuilder.BuildChapter3Scene();
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(Chapter1SceneBuilder.ScenePath, true),
+                new EditorBuildSettingsScene(Chapter2SceneBuilder.ScenePath, true),
+                new EditorBuildSettingsScene(Chapter3SceneBuilder.ScenePath, true),
                 new EditorBuildSettingsScene(DemoSceneBuilder.ScenePath, true)
             };
             AssetDatabase.SaveAssets();

@@ -16,7 +16,7 @@ namespace GothicRunner.EditorTools
 
             PlayerSettings.companyName = "OpusSandbox";
             PlayerSettings.productName = "PixelGothicRunner";
-            PlayerSettings.bundleVersion = "2.0.0";
+            PlayerSettings.bundleVersion = "3.0.0";
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 1600;
             PlayerSettings.defaultScreenHeight = 900;
@@ -29,7 +29,7 @@ namespace GothicRunner.EditorTools
 
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { Chapter1SceneBuilder.ScenePath, DemoSceneBuilder.ScenePath },
+                scenes = new[] { Chapter1SceneBuilder.ScenePath, Chapter2SceneBuilder.ScenePath, Chapter3SceneBuilder.ScenePath, DemoSceneBuilder.ScenePath },
                 locationPathName = exePath,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None
@@ -57,7 +57,7 @@ namespace GothicRunner.EditorTools
 
             PlayerSettings.companyName = "OpusSandbox";
             PlayerSettings.productName = "PixelGothicRunner";
-            PlayerSettings.bundleVersion = "2.0.0";
+            PlayerSettings.bundleVersion = "3.0.0";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.opussandbox.pixelgothicrunner");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.Android, Il2CppCodeGeneration.OptimizeSize);
@@ -67,7 +67,7 @@ namespace GothicRunner.EditorTools
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)34;
-            PlayerSettings.Android.bundleVersionCode = 200;
+            PlayerSettings.Android.bundleVersionCode = 300;
             PlayerSettings.Android.useCustomKeystore = false;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
@@ -95,7 +95,7 @@ namespace GothicRunner.EditorTools
 
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { Chapter1SceneBuilder.ScenePath, DemoSceneBuilder.ScenePath },
+                scenes = new[] { Chapter1SceneBuilder.ScenePath, Chapter2SceneBuilder.ScenePath, Chapter3SceneBuilder.ScenePath, DemoSceneBuilder.ScenePath },
                 locationPathName = apkPath,
                 target = BuildTarget.Android,
                 options = BuildOptions.None

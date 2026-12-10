@@ -210,6 +210,9 @@ MonoBehaviour:
   expReward: 35
   guaranteedDrop: {fileID: 11400000, guid: 4d30e982f3734ff47b191214201f11e2, type: 2}
   aggroRange: 11
+  hpMultiplier: 1
+  damageMultiplier: 1
+  isChapterFinalBoss: 0
   idleFrames:
   - {fileID: 1002576717, guid: dba7c5887e818464f872019774fa49e4, type: 3}
   - {fileID: 1557721984, guid: dba7c5887e818464f872019774fa49e4, type: 3}

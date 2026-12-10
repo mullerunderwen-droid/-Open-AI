@@ -6,7 +6,7 @@ namespace GothicRunner.World
 {
     public class BossArenaGate : MonoBehaviour
     {
-        public ExecutionerBossAI boss;
+        public EnemyBase boss;
         public Collider2D leftLockWall;
         public Vector2 arenaCameraCenter = new Vector2(138f, 5.8f);
         private bool _triggered;

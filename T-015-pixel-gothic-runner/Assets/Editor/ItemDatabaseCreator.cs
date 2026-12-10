@@ -59,6 +59,32 @@ namespace GothicRunner.EditorTools
                 icons.GetValueOrDefault("Icon_ManaPotion"), atk: 0, hp: 0, def: 0, crit: 0f, spd: 0f, heavy: 0f, steal: 0,
                 "恢复 80 点生命值。", heal: 80);
 
+            // 8 Tier-2 & Tier-3 Items (Chapters 2 & 3)
+            result["PlagueCleaver"] = Upsert("Item_PlagueCleaver.asset", "疫医锯刃", EquipSlot.Weapon, ItemRarity.Epic,
+                icons.GetValueOrDefault("Icon_BattleAxe"), atk: 28, hp: 20, def: 2, crit: 0.12f, spd: 0.2f, heavy: 0.35f, steal: 4,
+                "钟渊秘宝锯刃，重击释放吸血猩红波。");
+            result["CrimsonKatana"] = Upsert("Item_CrimsonKatana.asset", "绯红双刃·太刀", EquipSlot.Weapon, ItemRarity.Epic,
+                icons.GetValueOrDefault("Icon_Katana"), atk: 26, hp: 10, def: 1, crit: 0.22f, spd: 1.25f, heavy: 0.15f, steal: 3,
+                "熔炉学者锻造的极速妖刀，暴击率极高。");
+            result["AbyssalStaff"] = Upsert("Item_AbyssalStaff.asset", "深渊蚀月杖", EquipSlot.Weapon, ItemRarity.Legendary,
+                icons.GetValueOrDefault("Icon_MagicStaff"), atk: 34, hp: 35, def: 2, crit: 0.15f, spd: 0.5f, heavy: 0.40f, steal: 5,
+                "大主教秘藏法杖，轻击发射高伤蚀月弹幕。");
+            result["EclipseGreatsword"] = Upsert("Item_EclipseGreatsword.asset", "蚀日裁决巨剑", EquipSlot.Weapon, ItemRarity.Legendary,
+                icons.GetValueOrDefault("Icon_Longsword"), atk: 44, hp: 50, def: 5, crit: 0.18f, spd: 0.4f, heavy: 0.55f, steal: 4,
+                "堕天圣主佩剑，三部曲至高裁决神兵。");
+            result["WardenPlate"] = Upsert("Item_WardenPlate.asset", "血狱典狱铠", EquipSlot.Armor, ItemRarity.Epic,
+                icons.GetValueOrDefault("Icon_ChestArmor"), atk: 5, hp: 95, def: 10, crit: 0f, spd: 0f, heavy: 0f, steal: 0,
+                "血狱重装板甲，大幅提升生命与护甲。");
+            result["EclipseAegis"] = Upsert("Item_EclipseAegis.asset", "蚀月神圣战铠", EquipSlot.Armor, ItemRarity.Legendary,
+                icons.GetValueOrDefault("Icon_IronHelmet"), atk: 9, hp: 145, def: 15, crit: 0.05f, spd: 0.5f, heavy: 0.15f, steal: 0,
+                "虚空双塔秘宝神铠，攻防一体。");
+            result["BloodchaliceRing"] = Upsert("Item_BloodchaliceRing.asset", "鲜血圣杯戒", EquipSlot.Accessory, ItemRarity.Legendary,
+                icons.GetValueOrDefault("Icon_RubyRing"), atk: 12, hp: 50, def: 3, crit: 0.14f, spd: 0.6f, heavy: 0.20f, steal: 7,
+                "先知赐福圣戒，每次命中吸取 7 点生命。");
+            result["EclipseElixir"] = Upsert("Item_EclipseElixir.asset", "蚀月圣血酿", EquipSlot.Consumable, ItemRarity.Epic,
+                icons.GetValueOrDefault("Icon_HealthPotion"), atk: 0, hp: 0, def: 0, crit: 0f, spd: 0f, heavy: 0f, steal: 0,
+                "立即恢复 135 点生命值。", heal: 135);
+
             AssetDatabase.SaveAssets();
             return result;
         }

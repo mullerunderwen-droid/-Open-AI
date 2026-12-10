@@ -12,6 +12,7 @@ namespace GothicRunner.Combat
         private GameObject _owner;
         private SpriteRenderer _sr;
 
+        public bool isParryable = true;
         public bool ReflectedByPlayer { get; private set; }
 
         private void Awake()
@@ -76,8 +77,8 @@ namespace GothicRunner.Combat
                         knockback = new Vector2(Mathf.Sign(_velocity.x) * 4.5f, 3f),
                         hitPoint = transform.position,
                         attacker = gameObject,
-                        isHeavy = false,
-                        isParryable = true,
+                        isHeavy = !isParryable,
+                        isParryable = isParryable,
                         isCrit = false
                     };
                     bool hit = dmgTarget.TakeDamage(info);
