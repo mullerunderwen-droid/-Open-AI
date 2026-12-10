@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e399a06476ab8dc4dbea4438f5ec290e, type: 3}
+  m_Name: Item_EmeraldAmulet
+  m_EditorClassIdentifier: 
+  itemId: Item_EmeraldAmulet
+  itemName: "\u7FE1\u7FE0\u62A4\u7B26"
+  slot: 2
+  rarity: 3
+  icon: {fileID: -1704314033, guid: 7427b35443c193b4d9470918451391fd, type: 3}
+  bonusAttack: 3
+  bonusMaxHp: 16
+  bonusDefense: 2
+  bonusCritChance: 0.08
+  bonusMoveSpeed: 0.7
+  heavyDamageBonus: 0.08
+  lifestealOnHit: 1
+  healAmount: 0
+  description: "\u949F\u697C\u4F20\u8BF4\u5B9D\u85CF\uFF0C\u5168\u9762\u5F3A\u5316\u8DD1\u9177\u4E0E\u6218\u6597\u3002"

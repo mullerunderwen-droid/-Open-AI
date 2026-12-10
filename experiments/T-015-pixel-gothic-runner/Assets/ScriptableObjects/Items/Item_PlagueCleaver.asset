@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e399a06476ab8dc4dbea4438f5ec290e, type: 3}
+  m_Name: Item_PlagueCleaver
+  m_EditorClassIdentifier: 
+  itemId: Item_PlagueCleaver
+  itemName: "\u75AB\u533B\u952F\u5203"
+  slot: 0
+  rarity: 2
+  icon: {fileID: -2003522144, guid: 7427b35443c193b4d9470918451391fd, type: 3}
+  bonusAttack: 14
+  bonusMaxHp: 12
+  bonusDefense: 1
+  bonusCritChance: 0.1
+  bonusMoveSpeed: 0.15
+  heavyDamageBonus: 0.18
+  lifestealOnHit: 1
+  healAmount: 0
+  description: "\u949F\u6E0A\u79D8\u5B9D\u952F\u5203\uFF0C\u84C4\u529B\u91CD\u51FB\u91CA\u653E\u7329\u7EA2\u6CE2\u3002"

@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e399a06476ab8dc4dbea4438f5ec290e, type: 3}
+  m_Name: Item_WardenPlate
+  m_EditorClassIdentifier: 
+  itemId: Item_WardenPlate
+  itemName: "\u8840\u72F1\u5178\u72F1\u94E0"
+  slot: 1
+  rarity: 2
+  icon: {fileID: 644116590, guid: 7427b35443c193b4d9470918451391fd, type: 3}
+  bonusAttack: 3
+  bonusMaxHp: 42
+  bonusDefense: 6
+  bonusCritChance: 0
+  bonusMoveSpeed: 0
+  heavyDamageBonus: 0
+  lifestealOnHit: 0
+  healAmount: 0
+  description: "\u8840\u72F1\u91CD\u88C5\u677F\u7532\uFF0C\u5927\u5E45\u63D0\u5347\u751F\u547D\u4E0E\u62A4\u7532\u3002"

@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!78 &1
+TagManager:
+  serializedVersion: 3
+  tags: []
+  layers:
+  - Default
+  - TransparentFX
+  - Ignore Raycast
+  - 
+  - Water
+  - UI
+  - Ground
+  - OneWayPlatform
+  - Player
+  - Enemy
+  - Projectile
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  - 
+  m_SortingLayers:
+  - name: Default
+    uniqueID: 0
+    locked: 0
+  - name: BackgroundFar
+    uniqueID: 101
+    locked: 0
+  - name: BackgroundMid
+    uniqueID: 102
+    locked: 0
+  - name: World
+    uniqueID: 103
+    locked: 0
+  - name: Actors
+    uniqueID: 104
+    locked: 0
+  - name: Foreground
+    uniqueID: 105
+    locked: 0
+  - name: ParallaxNear
+    uniqueID: 106
+    locked: 0
+  m_RenderingLayers:
+  - Default

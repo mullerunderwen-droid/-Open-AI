@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e399a06476ab8dc4dbea4438f5ec290e, type: 3}
+  m_Name: Item_EclipseGreatsword
+  m_EditorClassIdentifier: 
+  itemId: Item_EclipseGreatsword
+  itemName: "\u8680\u65E5\u88C1\u51B3\u5DE8\u5251"
+  slot: 0
+  rarity: 3
+  icon: {fileID: -1211748142, guid: 7427b35443c193b4d9470918451391fd, type: 3}
+  bonusAttack: 22
+  bonusMaxHp: 25
+  bonusDefense: 3
+  bonusCritChance: 0.15
+  bonusMoveSpeed: 0.35
+  heavyDamageBonus: 0.25
+  lifestealOnHit: 2
+  healAmount: 0
+  description: "\u5815\u5929\u5723\u4E3B\u4F69\u5251\uFF0C\u4E09\u90E8\u66F2\u81F3\u9AD8\u88C1\u51B3\u795E\u5175\u3002"
