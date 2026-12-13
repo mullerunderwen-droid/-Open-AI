@@ -199,8 +199,9 @@ namespace GothicRunner.EditorTools
             CreateMovingPlatform(worldRoot, "Cathedral_Chandelier2", new Vector3(386f, 4.2f, 0f), new Vector3(393f, 3.0f, 0f), 2.9f, dSprites.GetValueOrDefault("Platform_Wood"), litMat);
             FillGroundSurface(ground, colRoot, mat, tCath, 395, 455, 0, 1);
             FillOneWay(plat, colRoot, tCath["Platform_Stone"], 398, 405, 4);
-            CreateChest(worldRoot, "Ch1_Chest_CathedralSupply", new Vector3(401.5f, 5.0f, 0f), dSprites.GetValueOrDefault("Prop_Chest"), items["CurseStaff"], false, litMat);
-            CreateChest(worldRoot, "Ch1_Chest_Potions", new Vector3(409f, 2.0f, 0f), dSprites.GetValueOrDefault("Prop_Chest"), items["ManaPotion"], false, litMat);
+            // Balance v4.3: CurseStaff moved to Ch2 Elite reward (no free epic staff in Ch1!)
+            CreateChest(worldRoot, "Ch1_Chest_CathedralSupply", new Vector3(401.5f, 5.0f, 0f), dSprites.GetValueOrDefault("Prop_Chest"), items["ManaPotion"], false, litMat);
+            CreateChest(worldRoot, "Ch1_Chest_Potions", new Vector3(409f, 2.0f, 0f), dSprites.GetValueOrDefault("Prop_Chest"), items["HealthPotion"], false, litMat);
             CreateCheckpoint(worldRoot, "Shrine_Cathedral", new Vector3(407f, 2.0f, 0f), dSprites.GetValueOrDefault("Prop_Shrine"), litMat);
             CreateZoneTrigger(worldRoot, "Zone_BossArena", new Vector2(434f, 6f), new Vector2(42f, 16f), ZoneType.BossArena, "断罪大教堂 · 终局祭坛", BgmTrack.Boss);
 
@@ -266,26 +267,36 @@ namespace GothicRunner.EditorTools
             CreateCrusherPillar(worldRoot, new Vector3(373f, 6.4f, 0f), 3.3f, 26, 0.4f, dSprites.GetValueOrDefault("Wall_Stone"), litMat);
             CreateFlameGeyser(worldRoot, new Vector3(399f, 2.0f, 0f), 22, 0.5f, dSprites.GetValueOrDefault("Prop_Spike"), new Color(1f, 0.35f, 0.14f, 0.90f), litMat);
 
-            // === GOTHIC ARCHITECTURAL DEPTH (Non-colliding DecorTilemap across all 5 zones) ===
-            GothicTerrainDecorator.PaintColonnade(decor, tCourt, 2, 30, 7, 2, 8, true);
+            // === GOTHIC ARCHITECTURAL DEPTH + WALKABLE HIGH-ROAD PARKOUR FREEDOM ===
+            GothicTerrainDecorator.PaintWalkableColonnade(decor, plat, colRoot, tCourt, 2, 30, 7, 2, 7, true);
             GothicTerrainDecorator.PaintSteppedRuins(decor, tCourt, 34, 51, 2, 5);
-            GothicTerrainDecorator.PaintGothicArch(decor, tCourt, 60, 68, 2, 8);
-            GothicTerrainDecorator.PaintGothicArch(decor, tCourt, 74, 84, 2, 9);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tCourt["Platform_Wood"], 35, 38, 3);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tCourt["Platform_Stone"], 47, 51, 5);
+            GothicTerrainDecorator.PaintWalkableArch(decor, plat, colRoot, tCourt, 60, 68, 2, 7);
+            GothicTerrainDecorator.PaintWalkableArch(decor, plat, colRoot, tCourt, 74, 84, 2, 7);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tCourt["Platform_Wood"], 86, 91, 4);
             GothicTerrainDecorator.PaintSteppedRuins(decor, tCourt, 108, 126, 2, 6);
-            // Belltower Masonry Shaft & Upper Wind-Gallery Colonnade
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tCourt["Platform_Stone"], 108, 113, 3);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tCourt["Platform_Wood"], 122, 127, 5);
+            // Belltower Masonry Shaft & Upper Wind-Gallery Colonnade (walkable high beams!)
             GothicTerrainDecorator.PaintBackWall(decor, tBell, 142, 148, 2, 18, true);
-            GothicTerrainDecorator.PaintColonnade(decor, tBell, 151, 186, 7, 19, 24, true);
+            GothicTerrainDecorator.PaintWalkableColonnade(decor, plat, colRoot, tBell, 151, 186, 7, 19, 23, true);
             GothicTerrainDecorator.PaintAqueductPiers(decor, tBell, 150, 188, 2, 16, 8);
-            GothicTerrainDecorator.PaintColonnade(decor, tBell, 207, 224, 6, 19, 24, true);
-            // Catacombs Crypt Alcoves & Bone Press Vaults
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tBell["Platform_Wood"], 162, 174, 4);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tBell["Platform_Stone"], 182, 196, 4);
+            GothicTerrainDecorator.PaintWalkableColonnade(decor, plat, colRoot, tBell, 207, 224, 6, 19, 23, true);
+            // Catacombs Crypt Alcoves & High-Road Rafters above Bone Press
             GothicTerrainDecorator.PaintBackWall(decor, tCata, 228, 259, 2, 7, true);
-            GothicTerrainDecorator.PaintColonnade(decor, tCata, 228, 258, 6, 2, 7, false);
-            GothicTerrainDecorator.PaintColonnade(decor, tCata, 276, 342, 8, 2, 9, true);
-            // Cathedral Grand Nave & Boss Arena Colonnade
+            GothicTerrainDecorator.PaintWalkableColonnade(decor, plat, colRoot, tCata, 228, 258, 6, 2, 7, true);
+            GothicTerrainDecorator.PaintWalkableColonnade(decor, plat, colRoot, tCata, 276, 306, 8, 2, 7, true);
+            GothicTerrainDecorator.PaintColonnade(decor, tCata, 308, 342, 8, 2, 9, true);
+            // Cathedral Grand Nave (walkable rafters & tactical Boss Arena balcony perches!)
             GothicTerrainDecorator.PaintBackWall(decor, tCath, 348, 375, 2, 9, true);
-            GothicTerrainDecorator.PaintColonnade(decor, tCath, 348, 374, 6, 2, 10, true);
+            GothicTerrainDecorator.PaintWalkableColonnade(decor, plat, colRoot, tCath, 348, 374, 6, 2, 7, true);
             GothicTerrainDecorator.PaintBackWall(decor, tCath, 412, 454, 2, 11, true);
             GothicTerrainDecorator.PaintColonnade(decor, tCath, 412, 452, 8, 2, 12, true);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tCath["Platform_Stone"], 424, 429, 3);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tCath["Platform_Stone"], 443, 448, 3);
         }
 
         private static void SpawnChapter1Enemies(Transform worldRoot, Dictionary<string, EquipmentItemSO> items, Material litMat, Material rimMat)

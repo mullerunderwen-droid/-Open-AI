@@ -59,6 +59,7 @@ namespace GothicRunner.Core
             public bool heroWeaponVisualAnd6ClassesCheck;
             public bool ch2AndCh3ClimbingReachableCheck;
             public bool decorTerrainPresentAcrossChaptersCheck;
+            public bool potionCapAt3Check;
             public float singleJumpPeakY;
             public float doubleJumpPeakY;
             public float enemyHpFillAfterHit;
@@ -190,7 +191,8 @@ namespace GothicRunner.Core
                 res.enemyHpFillAfterHit = ghoul.GetHpBarFillAmount();
                 res.enemyHpBarFillShrinksOnHitCheck = res.enemyHpFillAfterHit > 0.01f && res.enemyHpFillAfterHit < 0.96f;
 
-                // Perform 4 more light hits to complete a 5-hit combo and earn D-rank ABCD rating!
+                // Parry-stagger or evade the Ghoul's poise windup, then complete a 5-hit combo to earn D-rank ABCD rating!
+                ghoul.ApplyParryStagger(2.4f);
                 for (int s = 0; s < 4; s++)
                 {
                     if (ghoul == null || ghoul.IsDeadState) break;
@@ -201,17 +203,29 @@ namespace GothicRunner.Core
                 }
                 res.noOneShotAndFiveHitComboAbcdCheck = survivedFirstHit && combat.CompletedComboChains >= 1 && combat.CurrentComboGrade == "D";
 
-                // Post-hit mid-swing recovery
-                VirtualInput.LightAttackPressed = true;
-                yield return new WaitForSeconds(0.04f);
-                health.TakeDamage(new DamageInfo { amount = 6f, isParryable = false, attacker = ghoul.gameObject });
-                yield return new WaitForSeconds(0.38f);
-                int hpBeforePost = ghoul.CurrentHealth;
-                player.transform.position = ghoul.transform.position + new Vector3(-1.1f, 0f, 0f);
-                rb.linearVelocity = Vector2.zero;
-                VirtualInput.LightAttackPressed = true;
-                yield return new WaitForSeconds(0.38f);
-                res.postHitAttackRecoveryCheck = !combat.IsAttacking && ghoul.CurrentHealth < hpBeforePost;
+                // Post-hit mid-swing recovery (pick a living Ghoul in case the 5-hit riposte killed the first one)
+                var postTarget = ghoul;
+                if (postTarget == null || postTarget.IsDeadState)
+                {
+                    foreach (var cand in FindObjectsByType<MeleeGhoulAI>(FindObjectsSortMode.None))
+                        if (cand != null && !cand.IsDeadState) { postTarget = cand; break; }
+                }
+                if (postTarget != null && !postTarget.IsDeadState)
+                {
+                    VirtualInput.LightAttackPressed = true;
+                    yield return new WaitForSeconds(0.04f);
+                    health.TakeDamage(new DamageInfo { amount = 6f, isParryable = false, attacker = postTarget.gameObject });
+                    yield return new WaitForSeconds(0.38f);
+                    int hpBeforePost = postTarget.CurrentHealth;
+                    player.transform.position = postTarget.transform.position + new Vector3(-1.1f, 0f, 0f);
+                    rb.linearVelocity = Vector2.zero;
+                    VirtualInput.HorizontalAxis = 1f;
+                    yield return new WaitForSeconds(0.05f);
+                    VirtualInput.HorizontalAxis = 0f;
+                    VirtualInput.LightAttackPressed = true;
+                    yield return new WaitForSeconds(0.38f);
+                    res.postHitAttackRecoveryCheck = !combat.IsAttacking && postTarget.CurrentHealth < hpBeforePost;
+                }
             }
 
             // 9. Short-Press Light & Long-Press Heavy (in safe Camp Sanctuary away from ghoul)
@@ -348,6 +362,8 @@ namespace GothicRunner.Core
                 foreach (var it in cat)
                     if (it != null) invMgr.AddItem(it, 1);
 
+                res.potionCapAt3Check = invMgr.GetPotionCount() <= InventoryEquipmentManager.MaxTotalPotions;
+
                 invUi.Toggle(true);
                 yield return null;
                 res.scrollableInventoryOver12Check = invUi.HasScrollRect && invUi.RenderedCellCount >= 18;
@@ -483,6 +499,8 @@ namespace GothicRunner.Core
             if (ch2Player != null)
             {
                 // Verify Chapter 2 Furnace consecutive upward jumps (Y=2 -> 4 -> 6 -> 8 -> 10)
+                ch2Player.GetComponent<PlayerHealth>()?.Heal(999);
+                ch2Player.GetComponent<PlayerMotor2D>()?.GrantInvulnerability(5f);
                 ch2Player.transform.position = new Vector3(154f, 2.05f, 0f);
                 if (ch2Rb != null) ch2Rb.linearVelocity = Vector2.zero;
                 yield return new WaitForSeconds(0.20f);
@@ -557,6 +575,8 @@ namespace GothicRunner.Core
             if (ch3Player != null)
             {
                 // Verify Chapter 3 West Tower consecutive upward jumps (Y=7 -> 9 -> 11 -> 13)
+                ch3Player.GetComponent<PlayerHealth>()?.Heal(999);
+                ch3Player.GetComponent<PlayerMotor2D>()?.GrantInvulnerability(5f);
                 ch3Player.transform.position = new Vector3(162f, 7.05f, 0f);
                 if (ch3Rb != null) ch3Rb.linearVelocity = Vector2.zero;
                 yield return new WaitForSeconds(0.20f);
@@ -615,6 +635,7 @@ namespace GothicRunner.Core
                          res.newTrapsAcrossChaptersCheck &&
                          res.scrollableInventoryOver12Check && res.heroWeaponVisualAnd6ClassesCheck &&
                          res.ch2AndCh3ClimbingReachableCheck && res.decorTerrainPresentAcrossChaptersCheck &&
+                         res.potionCapAt3Check &&
                          res.playerLevel >= 2;
 
             WriteAndQuit(res, res.passed ? "" : "One or more smoke checks failed");

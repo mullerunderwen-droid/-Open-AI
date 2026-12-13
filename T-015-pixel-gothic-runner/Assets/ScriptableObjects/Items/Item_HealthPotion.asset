@@ -24,5 +24,5 @@ MonoBehaviour:
   bonusMoveSpeed: 0
   heavyDamageBonus: 0
   lifestealOnHit: 0
-  healAmount: 38
-  description: "\u7ACB\u5373\u6062\u590D 38 \u70B9\u751F\u547D\u503C\u3002"
+  healAmount: 28
+  description: "\u7ACB\u5373\u6062\u590D 28 \u70B9\u751F\u547D\u503C\uFF08\u6700\u591A\u643A\u5E263\u74F6\uFF0C\u51B7\u53742\u79D2\uFF09\u3002"

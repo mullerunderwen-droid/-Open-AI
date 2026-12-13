@@ -134,5 +134,56 @@ namespace GothicRunner.EditorTools
                     decor.SetTile(new Vector3Int(x, y, 0), (y == yBase + h - 1 && x % 3 == 0) ? pillar : stone);
             }
         }
+
+        /// <summary>
+        /// Places a real standable OneWay platform collider + stone trim along a horizontal ledge so
+        /// players can freely jump onto gothic arch lintels, colonnade roofs, and upper parkour beams!
+        /// </summary>
+        public static void AddWalkableLedge(Tilemap plat, Transform colRoot, Tile tile, int x0, int x1, int y)
+        {
+            if (plat == null || colRoot == null || x1 < x0) return;
+            for (int x = x0; x <= x1; x++) plat.SetTile(new Vector3Int(x, y, 0), tile);
+            var go = new GameObject($"ArchLedge_{x0}_{x1}_Y{y}");
+            go.transform.SetParent(colRoot, false);
+            go.layer = LayerMask.NameToLayer("OneWayPlatform");
+            go.transform.position = new Vector3((x0 + x1 + 1) * 0.5f, y + 0.84f, 0f);
+            var col = go.AddComponent<BoxCollider2D>();
+            col.size = new Vector2(x1 - x0 + 1, 0.32f);
+            col.usedByEffector = true;
+            var eff = go.AddComponent<PlatformEffector2D>();
+            eff.useOneWay = true;
+            eff.surfaceArc = 160f;
+        }
+
+        public static void PaintWalkableArch(Tilemap decor, Tilemap plat, Transform colRoot, Dictionary<string, Tile> t, int xLeft, int xRight, int yBase, int yTop)
+        {
+            PaintGothicArch(decor, t, xLeft, xRight, yBase, yTop);
+            Tile platTile = t.GetValueOrDefault("Platform_Stone") ?? t["Wall_Stone"];
+            AddWalkableLedge(plat, colRoot, platTile, xLeft, xRight, yTop);
+            // Add an accessible mid-step ledge on taller arches so players can freely climb up
+            if (yTop - yBase >= 5)
+            {
+                int midY = yBase + 2;
+                int midR = Mathf.Min(xRight - 1, xLeft + 3);
+                AddWalkableLedge(plat, colRoot, t.GetValueOrDefault("Platform_Wood") ?? platTile, xLeft, midR, midY);
+            }
+        }
+
+        public static void PaintWalkableColonnade(Tilemap decor, Tilemap plat, Transform colRoot, Dictionary<string, Tile> t, int xStart, int xEnd, int spacing, int yBase, int yTop, bool withStepUps = true)
+        {
+            PaintColonnade(decor, t, xStart, xEnd, spacing, yBase, yTop, true);
+            Tile stonePlat = t.GetValueOrDefault("Platform_Stone") ?? t["Wall_Stone"];
+            Tile woodPlat = t.GetValueOrDefault("Platform_Wood") ?? stonePlat;
+            // Make the entire upper colonnade roof beam walkable for high-road parkour & flanking!
+            AddWalkableLedge(plat, colRoot, stonePlat, xStart, xEnd, yTop);
+            if (withStepUps && yTop - yBase >= 4)
+            {
+                int stepY1 = yBase + 2;
+                int stepY2 = yBase + 4;
+                AddWalkableLedge(plat, colRoot, woodPlat, xStart, Mathf.Min(xEnd, xStart + 4), stepY1);
+                if (yTop - yBase >= 6)
+                    AddWalkableLedge(plat, colRoot, woodPlat, Mathf.Min(xEnd, xStart + 3), Mathf.Min(xEnd, xStart + 7), stepY2);
+            }
+        }
     }
 }

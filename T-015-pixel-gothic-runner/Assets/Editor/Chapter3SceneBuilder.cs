@@ -235,33 +235,40 @@ namespace GothicRunner.EditorTools
                 CreateBreakableUrn(worldRoot, new Vector3(ux, uy, 0f), sp.GetValueOrDefault("Prop_Chest"), litMat);
             }
 
-            // === CHAPTER 3 FLOATING ARCHIPELAGO ROCK ROOTS & ASTRAL ARCHITECTURE (DecorTilemap) ===
-            // Outpost Cliff + All 7 Zone 2 Sky-Islands get tapered gothic stalactite undersides!
+            // === CHAPTER 3 FLOATING ARCHIPELAGO ROCK ROOTS + WALKABLE ASTRAL HIGH-ROADS ===
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tBridge, 0, 34, 1, 7);
-            GothicTerrainDecorator.PaintColonnade(decor, tBridge, 2, 32, 7, 4, 10, true);
+            GothicTerrainDecorator.PaintWalkableColonnade(decor, plat, colRoot, tBridge, 2, 32, 7, 4, 9, true);
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tBridge, 38, 49, 2, 6);
-            GothicTerrainDecorator.PaintGothicArch(decor, tBridge, 40, 47, 5, 10);
+            GothicTerrainDecorator.PaintWalkableArch(decor, plat, colRoot, tBridge, 40, 47, 5, 9);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tBridge["Platform_Wood"], 50, 56, 9);
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tBridge, 54, 68, 4, 6);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tBridge["Platform_Stone"], 58, 66, 9);
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tBridge, 73, 87, 2, 6);
-            GothicTerrainDecorator.PaintGothicArch(decor, tBridge, 77, 84, 5, 10);
+            GothicTerrainDecorator.PaintWalkableArch(decor, plat, colRoot, tBridge, 77, 84, 5, 9);
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tBridge, 94, 109, 5, 7);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tBridge["Platform_Stone"], 97, 106, 10);
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tBridge, 117, 131, 7, 7);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tBridge["Platform_Wood"], 120, 129, 12);
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tBridge, 135, 152, 4, 6);
-            // Zone 3 Void Twin-Towers Masonry & High Skybridge Arches
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tBridge["Platform_Stone"], 138, 148, 9);
+            // Zone 3 Void Twin-Towers Masonry & High Skybridge Walkable Arches
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tSpire, 154, 176, 4, 6);
             GothicTerrainDecorator.PaintBackWall(decor, tSpire, 156, 175, 7, 19, true);
             GothicTerrainDecorator.PaintPillar(decor, tSpire, 155, 7, 21);
             GothicTerrainDecorator.PaintPillar(decor, tSpire, 176, 7, 21);
-            GothicTerrainDecorator.PaintColonnade(decor, tSpire, 178, 224, 7, 21, 27, true);
+            GothicTerrainDecorator.PaintWalkableColonnade(decor, plat, colRoot, tSpire, 178, 224, 7, 21, 26, true);
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tSpire, 179, 223, 18, 6);
             GothicTerrainDecorator.PaintBackWall(decor, tSpire, 227, 240, 6, 19, true);
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tSpire, 232, 256, 3, 6);
-            // Zone 4 Sky-Step Tribunal Undersides & Pillars
+            // Zone 4 Sky-Step Tribunal Undersides & Walkable Rafters
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tRift, 260, 274, 3, 5);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tRift["Platform_Wood"], 262, 272, 8);
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tRift, 278, 294, 4, 5);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tRift["Platform_Stone"], 281, 292, 9);
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tRift, 298, 324, 5, 6);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tRift["Platform_Wood"], 302, 318, 10);
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tRift, 325, 374, 6, 8);
-            GothicTerrainDecorator.PaintColonnade(decor, tRift, 327, 372, 9, 9, 16, true);
+            GothicTerrainDecorator.PaintWalkableColonnade(decor, plat, colRoot, tRift, 327, 372, 9, 9, 14, true);
             // Zone 5 Grand Stairway & Eclipse Throne Monumental Colonnade
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tThrone, 378, 392, 7, 6);
             GothicTerrainDecorator.PaintFloatingIslandRoot(decor, tThrone, 396, 412, 8, 6);

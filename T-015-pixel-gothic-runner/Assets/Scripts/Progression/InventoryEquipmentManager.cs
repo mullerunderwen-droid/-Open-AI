@@ -19,10 +19,16 @@ namespace GothicRunner.Progression
         [SerializeField] private EquipmentItemSO starterPotion;
         [SerializeField] private List<InventorySlot> slots = new List<InventorySlot>();
 
+        public const int MaxTotalPotions = 3;
+        public const float PotionCooldownDuration = 2.0f;
+
         private readonly Dictionary<EquipSlot, EquipmentItemSO> _equipped = new Dictionary<EquipSlot, EquipmentItemSO>();
         private PlayerHealth _health;
+        private float _potionCooldownTimer;
 
         public IReadOnlyList<InventorySlot> Slots => slots;
+        public float PotionCooldownRemaining => Mathf.Max(0f, _potionCooldownTimer);
+        public bool CanCarryMorePotions() => GetPotionCount() < MaxTotalPotions;
 
         private void Awake()
         {
@@ -41,6 +47,8 @@ namespace GothicRunner.Progression
 
         private void Update()
         {
+            if (_potionCooldownTimer > 0f)
+                _potionCooldownTimer = Mathf.Max(0f, _potionCooldownTimer - Time.deltaTime);
             if (Input.GetKeyDown(KeyCode.H) || VirtualInput.ConsumePotionPressed())
                 UseQuickPotion();
         }
@@ -95,6 +103,9 @@ namespace GothicRunner.Progression
 
             if (item.slot == EquipSlot.Consumable)
             {
+                int room = MaxTotalPotions - GetPotionCount();
+                if (room <= 0) return;
+                count = Mathf.Min(count, room);
                 foreach (var s in slots)
                 {
                     if (s.item == item)
@@ -122,6 +133,12 @@ namespace GothicRunner.Progression
             EquipmentItemSO item = entry.item;
             if (item.slot == EquipSlot.Consumable)
             {
+                if (_potionCooldownTimer > 0f)
+                {
+                    GameEvents.RaiseBannerMessage($"药水调息中 ({_potionCooldownTimer:0.1}s)");
+                    return false;
+                }
+                _potionCooldownTimer = PotionCooldownDuration;
                 _health?.Heal(item.healAmount);
                 entry.count--;
                 if (entry.count <= 0)
@@ -149,6 +166,11 @@ namespace GothicRunner.Progression
                     return EquipOrUse(i);
             }
             return false;
+        }
+        public void RefillMinimumPotionAtShrine()
+        {
+            if (starterPotion != null && GetPotionCount() < 1)
+                AddItem(starterPotion, 1);
         }
     }
 }

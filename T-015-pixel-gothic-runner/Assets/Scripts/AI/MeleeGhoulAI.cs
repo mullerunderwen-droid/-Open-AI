@@ -13,11 +13,11 @@ namespace GothicRunner.AI
         public Sprite[] deathFrames;
 
         [Header("Tuning")]
-        [SerializeField] private float moveSpeed = 3.8f;
-        [SerializeField] private float attackRange = 1.6f;
-        [SerializeField] private int attackDamage = 22;
-        [SerializeField] private float windupDuration = 0.48f;
-        [SerializeField] private float recoverDuration = 0.65f;
+        [SerializeField] private float moveSpeed = 4.1f;
+        [SerializeField] private float attackRange = 1.65f;
+        [SerializeField] private int attackDamage = 26;
+        [SerializeField] private float windupDuration = 0.44f;
+        [SerializeField] private float recoverDuration = 0.50f;
 
         private enum State { Patrol, Chase, Windup, Recover }
         private State _state = State.Patrol;
@@ -131,6 +131,9 @@ namespace GothicRunner.AI
 
         protected override void OnDamaged(DamageInfo info)
         {
+            // Attack Commitment Poise: light attacks do NOT cancel an active windup — must Dodge, Jump, Parry, or Heavy-break!
+            if (_state == State.Windup && !info.isHeavy)
+                return;
             _state = State.Recover;
             _stateTimer = 0.25f;
             ShowTelegraph(false);

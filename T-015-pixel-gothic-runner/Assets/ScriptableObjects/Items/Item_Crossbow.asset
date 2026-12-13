@@ -19,10 +19,10 @@ MonoBehaviour:
   icon: {fileID: -299846264, guid: 7427b35443c193b4d9470918451391fd, type: 3}
   bonusAttack: 6
   bonusMaxHp: 0
-  bonusDefense: 1
+  bonusDefense: 0
   bonusCritChance: 0.1
-  bonusMoveSpeed: 0.4
+  bonusMoveSpeed: 0.35
   heavyDamageBonus: 0.08
   lifestealOnHit: 0
   healAmount: 0
-  description: "\u7834\u7532\u91CD\u5F29\u6539\u5236\u7684\u8FD1\u6218\u950B\u5203\u3002"
+  description: "\u30104\u53D1\u5F39\u5323\u72D9\u51FB\u3011\u9AD8\u901F\u5F29\u7BAD\u4E0D\u53EF\u53CD\u5F39\u5B50\u5F39\uFF0C4\u53D1\u540E0.85s\u5FEB\u88C5(\u95EA\u907F/\u5F39\u53CD\u77AC\u6EE1)\uFF0C\u91CD\u51FB\u7A7F\u7532\u7834\u76FE\u3002"

@@ -17,6 +17,7 @@ namespace GothicRunner.Combat
         private float _lifetime = 0.65f;
         private bool _piercing;
         private bool _isHeavy;
+        private bool _canReflectProjectiles;
         private GameObject _owner;
         private bool _homing;
         private float _homingTurnRate;
@@ -36,7 +37,8 @@ namespace GothicRunner.Combat
             bool piercing,
             bool isHeavy,
             Vector2 scale,
-            Sprite overrideSprite = null)
+            Sprite overrideSprite = null,
+            bool canReflectProjectiles = false)
         {
             var go = new GameObject("PlayerSlashWave");
             go.transform.position = pos;
@@ -76,6 +78,7 @@ namespace GothicRunner.Combat
             wave._lifetime = lifetime;
             wave._piercing = piercing;
             wave._isHeavy = isHeavy;
+            wave._canReflectProjectiles = canReflectProjectiles;
             wave._owner = owner;
             return wave;
         }
@@ -176,7 +179,8 @@ namespace GothicRunner.Combat
             var proj = other.GetComponent<CursedProjectile>();
             if (proj != null && !proj.ReflectedByPlayer)
             {
-                proj.ReflectFromPlayer(_owner);
+                if (_canReflectProjectiles)
+                    proj.ReflectFromPlayer(_owner);
                 return;
             }
 

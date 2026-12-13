@@ -8,8 +8,8 @@ namespace GothicRunner.World
 {
     public class BreakableLootProp : MonoBehaviour, IDamageable
     {
-        public int expValue = 18;
-        public int healAmount = 10;
+        public int expValue = 16;
+        public int healAmount = 4;
         private bool _broken;
 
         public bool TakeDamage(DamageInfo info)

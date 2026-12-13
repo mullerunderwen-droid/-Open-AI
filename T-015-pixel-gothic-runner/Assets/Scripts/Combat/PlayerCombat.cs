@@ -67,6 +67,13 @@ namespace GothicRunner.Combat
         private bool _isPlunging;
         private bool _step5HitLanded;
 
+        // Ranged weapon cadence & resource mechanics (prevents Staff/Crossbow spam)
+        private int _staffHeatCasts;
+        private float _staffOverloadTimer;
+        private int _crossbowAmmo = 4;
+        private float _crossbowReloadTimer;
+        private float _rangedToastTimer;
+
         private bool _trackingHold;
         private float _holdTimer;
         private bool _heavyTriggeredThisHold;
@@ -84,7 +91,10 @@ namespace GothicRunner.Combat
 
         public bool IsAttacking => _isAttacking;
         public bool IsHeavyAttacking => _isAttacking && _isCurrentSwingHeavy;
+        public bool HasAxeHyperArmor => _isAttacking && GetWeaponClass() == WeaponClass.Axe;
         public bool IsParrying => _parryActiveTimer > 0f;
+        public int CrossbowAmmo => _crossbowAmmo;
+        public bool IsStaffOverloaded => _staffOverloadTimer > 0f;
         public float ParryCooldownRemaining => Mathf.Max(0f, _parryCooldownTimer);
         public float ParryCooldownRatio => Mathf.Clamp01(_parryCooldownTimer / 0.55f);
         public float HeavyCooldownRemaining => Mathf.Max(0f, _heavyCooldownTimer);
@@ -210,10 +220,14 @@ namespace GothicRunner.Combat
             {
                 _motor?.RefundDashCooldown(0.35f);
                 _nextHitGuaranteedCrit = true;
+                _staffHeatCasts = 0;
+                _staffOverloadTimer = 0f;
+                _crossbowAmmo = 4;
+                _crossbowReloadTimer = 0f;
                 AddCombo(2);
                 _rim?.TriggerTemporaryRim(new Color(0.35f, 0.95f, 1f, 1f), 0.45f);
                 GameEvents.RaiseHitstopRequested(0.055f);
-                GameEvents.RaiseBannerMessage("极限闪避！下击必暴击");
+                GameEvents.RaiseBannerMessage("极限闪避！下击必暴击 + 重置远程冷却");
             }
         }
 
@@ -290,6 +304,10 @@ namespace GothicRunner.Combat
         public void ForceLightAttackForSmoke()
         {
             CancelAttackState();
+            _staffHeatCasts = 0;
+            _staffOverloadTimer = 0f;
+            _crossbowAmmo = 4;
+            _crossbowReloadTimer = 0f;
             StartLightAttack();
         }
 
@@ -318,6 +336,17 @@ namespace GothicRunner.Combat
             if (_parryCooldownTimer > 0f) _parryCooldownTimer -= dt;
             if (_heavyCooldownTimer > 0f) _heavyCooldownTimer = Mathf.Max(0f, _heavyCooldownTimer - dt);
             if (_cdToastCooldown > 0f) _cdToastCooldown -= dt;
+            if (_rangedToastTimer > 0f) _rangedToastTimer -= dt;
+            if (_staffOverloadTimer > 0f)
+            {
+                _staffOverloadTimer = Mathf.Max(0f, _staffOverloadTimer - dt);
+                if (_staffOverloadTimer <= 0f) _staffHeatCasts = 0;
+            }
+            if (_crossbowReloadTimer > 0f)
+            {
+                _crossbowReloadTimer = Mathf.Max(0f, _crossbowReloadTimer - dt);
+                if (_crossbowReloadTimer <= 0f) _crossbowAmmo = 4;
+            }
             VirtualInput.HeavyCooldownProgress = HeavyCooldownRatio;
 
             if (_isAttacking)
@@ -357,8 +386,9 @@ namespace GothicRunner.Combat
 
             bool allowMouse = IsMouseAttackAllowed();
 
-            if ((Input.GetKeyDown(KeyCode.L) || Input.GetKeyDown(KeyCode.Q) || VirtualInput.ConsumeParryPressed()) && _parryCooldownTimer <= 0f && !_isAttacking)
+            if ((Input.GetKeyDown(KeyCode.L) || Input.GetKeyDown(KeyCode.Q) || VirtualInput.ConsumeParryPressed()) && _parryCooldownTimer <= 0f && (!_isAttacking || GetWeaponClass() == WeaponClass.Sword))
             {
+                if (_isAttacking && GetWeaponClass() == WeaponClass.Sword) CancelAttackState();
                 StartParry();
                 return;
             }
@@ -417,16 +447,17 @@ namespace GothicRunner.Combat
             {
                 _holdTimer += dt;
                 bool canChargeHeavy = _heavyCooldownTimer <= 0f;
+                float holdNeeded = GetWeaponClass() == WeaponClass.Katana ? 0.46f : HeavyHoldThreshold;
                 if (canChargeHeavy)
                 {
-                    float prog = Mathf.Clamp01(_holdTimer / HeavyHoldThreshold);
+                    float prog = Mathf.Clamp01(_holdTimer / holdNeeded);
                     VirtualInput.AttackChargeProgress = prog;
                     bool showBar = _holdTimer > 0.10f;
                     UpdateWorldChargeBar(prog, showBar);
                     if (showBar)
                         _rim?.TriggerTemporaryRim(new Color(1f, 0.72f, 0.18f, 0.7f), 0.08f);
 
-                    if (_holdTimer >= HeavyHoldThreshold && !_heavyTriggeredThisHold)
+                    if (_holdTimer >= holdNeeded && !_heavyTriggeredThisHold)
                     {
                         _heavyTriggeredThisHold = true;
                         _trackingHold = false;
@@ -473,9 +504,11 @@ namespace GothicRunner.Combat
 
         private void StartParry()
         {
-            _parryActiveTimer = 0.25f;
-            _parryCooldownTimer = 0.55f;
-            _rim?.TriggerTemporaryRim(new Color(1f, 0.85f, 0.28f, 0.95f), 0.25f);
+            // Sword Passive: +45% wider parry window (0.36s vs 0.24s)
+            bool isSword = GetWeaponClass() == WeaponClass.Sword;
+            _parryActiveTimer = isSword ? 0.36f : 0.24f;
+            _parryCooldownTimer = isSword ? 0.48f : 0.58f;
+            _rim?.TriggerTemporaryRim(new Color(1f, 0.85f, 0.28f, 0.95f), _parryActiveTimer);
             GameEvents.RaiseSfxRequested(SfxId.SlashLight);
         }
 
@@ -484,20 +517,25 @@ namespace GothicRunner.Combat
             if (_parryActiveTimer <= 0f || !info.isParryable)
                 return false;
 
+            bool isSword = GetWeaponClass() == WeaponClass.Sword;
             _parryActiveTimer = 0f;
             _parryCooldownTimer = 0.06f;
-            _heavyCooldownTimer = Mathf.Max(0f, _heavyCooldownTimer - 1.5f);
+            _heavyCooldownTimer = Mathf.Max(0f, _heavyCooldownTimer - (isSword ? 2.4f : 1.5f));
+            _crossbowAmmo = 4;
+            _crossbowReloadTimer = 0f;
+            _staffHeatCasts = 0;
+            _staffOverloadTimer = 0f;
             _motor?.GrantInvulnerability(0.60f);
             _rim?.TriggerTemporaryRim(new Color(1f, 0.92f, 0.35f, 1f), 0.45f);
             AddCombo(5);
-            float waveDmg = (_progression != null ? _progression.Stats.attack : 12) * 2.4f;
+            float waveDmg = (_progression != null ? _progression.Stats.attack : 12) * (isSword ? 3.35f : 2.35f);
             PlayerSlashWave.Spawn(transform.position + new Vector3(_motor.FacingDir * 0.8f, 0.9f, 0f),
-                new Vector2(_motor.FacingDir, 0f), 15.5f, waveDmg, 0.40f, new Color(1f, 0.90f, 0.30f, 0.95f), gameObject, true, true, new Vector2(1.6f, 1.4f));
+                new Vector2(_motor.FacingDir, 0f), 15.5f, waveDmg, 0.42f, new Color(1f, 0.90f, 0.30f, 0.95f), gameObject, true, true, new Vector2(1.65f, 1.45f), null, true);
             GameEvents.RaiseParrySucceeded(info.attacker);
             GameEvents.RaiseHitstopRequested(0.11f);
             GameEvents.RaiseScreenShakeRequested(0.32f);
             GameEvents.RaiseSfxRequested(SfxId.ParrySuccess);
-            GameEvents.RaiseBannerMessage("完美弹反！敌人破防易伤 (+35%伤)");
+            GameEvents.RaiseBannerMessage(isSword ? "剑士完美弹反！+40%反击波 + 敌人易伤" : "完美弹反！敌人破防易伤 (+35%伤)");
             return true;
         }
 
@@ -559,6 +597,28 @@ namespace GothicRunner.Combat
 
         private void StartLightAttack()
         {
+            WeaponClass cls = GetWeaponClass();
+
+            // Staff Arcane Overload & Crossbow Magazine Reload gates
+            if (cls == WeaponClass.Staff && _staffOverloadTimer > 0f)
+            {
+                if (_rangedToastTimer <= 0f)
+                {
+                    _rangedToastTimer = 0.65f;
+                    GameEvents.RaiseBannerMessage($"灵能过载回气中 ({_staffOverloadTimer:0.1}s · 闪避可瞬清)");
+                }
+                return;
+            }
+            if (cls == WeaponClass.Crossbow && _crossbowReloadTimer > 0f)
+            {
+                if (_rangedToastTimer <= 0f)
+                {
+                    _rangedToastTimer = 0.65f;
+                    GameEvents.RaiseBannerMessage($"手弩换弹中 ({_crossbowReloadTimer:0.1}s · 闪避可瞬满)");
+                }
+                return;
+            }
+
             _isAttacking = true;
             _isCurrentSwingHeavy = false;
             _attackWatchdog = 0f;
@@ -571,15 +631,14 @@ namespace GothicRunner.Combat
             _step5HitLanded = false;
             int stepCaptured = _comboStep;
 
-            WeaponClass cls = GetWeaponClass();
             float lockDur = cls switch
             {
-                WeaponClass.Dagger => 0.11f,
+                WeaponClass.Dagger => 0.10f,
                 WeaponClass.Katana => 0.14f,
-                WeaponClass.Axe => 0.24f,
-                WeaponClass.Crossbow => 0.14f,
-                WeaponClass.Staff => 0.16f,
-                _ => 0.18f
+                WeaponClass.Axe => 0.28f,
+                WeaponClass.Crossbow => 0.22f,
+                WeaponClass.Staff => 0.34f, // Deliberate cast commitment!
+                _ => 0.16f
             };
             _motor.LockMovementForAttack(lockDur);
             _weaponVisual?.TriggerAttackMotion(cls, stepCaptured, false);
@@ -612,60 +671,67 @@ namespace GothicRunner.Combat
             float fps = (stepCaptured == 5 ? 15f : 17f) * GetComboSpeedBonus();
             float bonusCrit = 0f;
 
-            // Per-weapon-class kinematics & frame tuning
+            // Per-weapon-class kinematics & distinct tactical feel
             switch (cls)
             {
                 case WeaponClass.Axe:
-                    fps *= 0.86f;
-                    mult *= 1.18f;
-                    box = new Vector2(box.x * 1.25f, box.y * 1.18f);
-                    lungeSpeed *= 0.78f;
+                    fps *= 0.78f;
+                    mult *= 1.24f;
+                    box = new Vector2(box.x * 1.28f, box.y * 1.20f);
+                    lungeSpeed *= 0.72f;
                     break;
                 case WeaponClass.Katana:
-                    fps *= 1.22f;
-                    box = new Vector2(Mathf.Max(box.x, 2.95f), 1.65f);
-                    centerOffsetX = 0.88f;
-                    lungeSpeed = stepCaptured == 5 ? 13.5f : lungeSpeed * 1.20f;
-                    if (stepCaptured == 5) _motor.GrantInvulnerability(0.15f);
+                    fps *= 1.20f;
+                    mult *= 0.88f; // Lower per-hit base, massive burst on Step 5 Iaido Mark detonation!
+                    box = new Vector2(Mathf.Max(box.x, 3.10f), 1.65f);
+                    centerOffsetX = 0.92f;
+                    lungeSpeed = stepCaptured == 5 ? 15.0f : lungeSpeed * 1.18f;
+                    if (stepCaptured == 5) _motor.GrantInvulnerability(0.22f);
                     break;
                 case WeaponClass.Dagger:
                     fps *= 1.45f;
-                    box = new Vector2(1.85f, 1.45f);
-                    centerOffsetX = 0.52f;
-                    lungeSpeed *= 1.18f;
-                    bonusCrit = 0.12f;
+                    box = new Vector2(1.75f, 1.40f); // Short range -> rewards backstab footwork!
+                    centerOffsetX = 0.48f;
+                    lungeSpeed *= 1.22f;
+                    bonusCrit = 0.14f;
                     break;
                 case WeaponClass.Staff:
-                    fps *= 1.04f;
-                    lungeSpeed = 1.2f;
+                    fps *= 0.56f; // Deliberate 0.56s cast cadence (nerfed from 0.25s spam!)
+                    lungeSpeed = 0.5f;
+                    _staffHeatCasts++;
+                    if (_staffHeatCasts >= 4)
+                        _staffOverloadTimer = 0.90f;
                     break;
                 case WeaponClass.Crossbow:
-                    fps *= 1.12f;
-                    lungeSpeed = stepCaptured == 5 ? -2.8f : -1.0f;
+                    fps *= 0.74f; // Crisp 0.38s tactical shot cadence
+                    lungeSpeed = stepCaptured == 5 ? -2.8f : -1.2f;
+                    _crossbowAmmo--;
+                    if (_crossbowAmmo <= 0)
+                        _crossbowReloadTimer = 0.85f;
                     break;
             }
 
             if (_motor.IsGrounded && _rb != null)
                 _rb.linearVelocity = new Vector2(_motor.FacingDir * lungeSpeed, _rb.linearVelocity.y);
 
-            GameEvents.RaiseSfxRequested(cls == WeaponClass.Axe && stepCaptured == 5 ? SfxId.SlashHeavy : SfxId.SlashLight);
+            GameEvents.RaiseSfxRequested(cls == WeaponClass.Axe && (stepCaptured == 3 || stepCaptured == 5) ? SfxId.SlashHeavy : SfxId.SlashLight);
 
             _anim.Play(frames, fps, false,
                 frameIdx =>
                 {
-                    // Dagger performs a signature double-hit flurry on BOTH frame 1 and frame 2!
+                    // Dagger: blazing double-hit flurry on BOTH frame 1 & 2, applies Bleed, backstab 100% crit, refunds Dash CD!
                     if (cls == WeaponClass.Dagger && (frameIdx == 1 || frameIdx == 2))
                     {
                         if (frameIdx == 2) _hitThisSwing.Clear();
                         CombatVfxSpawner.SpawnWeaponSwingVfx(transform.position, cls, stepCaptured, _motor.FacingDir);
-                        bool landedDagger = PerformOverlapHit(mult * 0.62f, false, new Vector2(_motor.FacingDir * 2.8f, 1.8f), box, centerOffsetX, bonusCrit);
+                        bool landedDagger = PerformOverlapHit(mult * 0.56f, false, new Vector2(_motor.FacingDir * 2.4f, 1.6f), box, centerOffsetX, bonusCrit, cls, stepCaptured);
                         if (stepCaptured == 5 && frameIdx == 1)
                         {
                             float baseAtk = (_progression != null ? _progression.Stats.attack : 12) * GetComboMultiplier();
                             Sprite dagSp = GetVfxSprite(WeaponClass.Dagger, 0);
                             Vector3 origin = transform.position + new Vector3(_motor.FacingDir * 0.75f, 0.92f, 0f);
-                            PlayerSlashWave.Spawn(origin, RotateVec(new Vector2(_motor.FacingDir, 0f), 7f), 19f, baseAtk * 0.55f, 0.36f, new Color(0.28f, 1f, 0.72f, 0.95f), gameObject, true, false, new Vector2(0.85f, 0.85f), dagSp);
-                            PlayerSlashWave.Spawn(origin, RotateVec(new Vector2(_motor.FacingDir, 0f), -7f), 19f, baseAtk * 0.55f, 0.36f, new Color(0.68f, 0.35f, 1f, 0.95f), gameObject, true, false, new Vector2(0.85f, 0.85f), dagSp);
+                            PlayerSlashWave.Spawn(origin, RotateVec(new Vector2(_motor.FacingDir, 0f), 7f), 19f, baseAtk * 0.48f, 0.34f, new Color(0.28f, 1f, 0.72f, 0.95f), gameObject, true, false, new Vector2(0.80f, 0.80f), dagSp, false);
+                            PlayerSlashWave.Spawn(origin, RotateVec(new Vector2(_motor.FacingDir, 0f), -7f), 19f, baseAtk * 0.48f, 0.34f, new Color(0.68f, 0.35f, 1f, 0.95f), gameObject, true, false, new Vector2(0.80f, 0.80f), dagSp, false);
                         }
                         if (stepCaptured == 5 && landedDagger && !_step5HitLanded)
                         {
@@ -685,89 +751,89 @@ namespace GothicRunner.Combat
                     switch (cls)
                     {
                         case WeaponClass.Sword:
-                            landed = PerformOverlapHit(mult, false, new Vector2(_motor.FacingDir * (stepCaptured == 5 ? 5.8f : 3.8f), 2.4f), box, centerOffsetX);
+                            landed = PerformOverlapHit(mult, false, new Vector2(_motor.FacingDir * (stepCaptured == 5 ? 5.8f : 3.8f), 2.4f), box, centerOffsetX, 0f, cls, stepCaptured);
                             if (stepCaptured == 5)
                             {
-                                PlayerSlashWave.Spawn(spawnPos, new Vector2(_motor.FacingDir, 0f), 14.5f, atk * 0.68f, 0.34f,
-                                    new Color(1f, 0.45f, 0.22f, 0.95f), gameObject, true, false, new Vector2(1.05f, 1.35f), GetVfxSprite(WeaponClass.Sword, 2));
+                                PlayerSlashWave.Spawn(spawnPos, new Vector2(_motor.FacingDir, 0f), 14.5f, atk * 0.65f, 0.34f,
+                                    new Color(1f, 0.45f, 0.22f, 0.95f), gameObject, true, false, new Vector2(1.05f, 1.35f), GetVfxSprite(WeaponClass.Sword, 2), true);
                             }
                             break;
 
                         case WeaponClass.Axe:
-                            bool axeBreak = stepCaptured == 5;
-                            landed = PerformOverlapHit(mult, axeBreak, new Vector2(_motor.FacingDir * (axeBreak ? 7.4f : 4.8f), 3.0f), box, centerOffsetX);
-                            if (axeBreak)
+                            // Axe Step 3 & Step 5 are guard-breaking / poise-breaking heavy blows!
+                            bool axeBreak = stepCaptured == 3 || stepCaptured == 5;
+                            landed = PerformOverlapHit(mult, axeBreak, new Vector2(_motor.FacingDir * (axeBreak ? 7.6f : 4.8f), 3.1f), box, centerOffsetX, 0f, cls, stepCaptured);
+                            if (stepCaptured == 5)
                             {
-                                GameEvents.RaiseScreenShakeRequested(0.24f);
-                                PlayerSlashWave.Spawn(spawnPos + Vector3.down * 0.15f, new Vector2(_motor.FacingDir, 0f), 11.5f, atk * 0.82f, 0.36f,
-                                    new Color(1f, 0.48f, 0.12f, 0.96f), gameObject, true, true, new Vector2(1.25f, 1.45f), GetVfxSprite(WeaponClass.Axe, 2));
+                                GameEvents.RaiseScreenShakeRequested(0.26f);
+                                PlayerSlashWave.Spawn(spawnPos + Vector3.down * 0.15f, new Vector2(_motor.FacingDir, 0f), 11.5f, atk * 0.78f, 0.36f,
+                                    new Color(1f, 0.48f, 0.12f, 0.96f), gameObject, true, true, new Vector2(1.25f, 1.45f), GetVfxSprite(WeaponClass.Axe, 2), false);
                             }
                             break;
 
                         case WeaponClass.Katana:
-                            landed = PerformOverlapHit(mult * 1.04f, false, new Vector2(_motor.FacingDir * (stepCaptured == 5 ? 5.2f : 3.4f), 2.2f), box, centerOffsetX, 0.08f);
+                            landed = PerformOverlapHit(mult, false, new Vector2(_motor.FacingDir * (stepCaptured == 5 ? 4.4f : 3.2f), 2.0f), box, centerOffsetX, 0.08f, cls, stepCaptured);
                             if (stepCaptured == 5)
                             {
-                                PlayerSlashWave.Spawn(spawnPos, new Vector2(_motor.FacingDir, 0f), 18.5f, atk * 0.78f, 0.32f,
-                                    new Color(0.55f, 0.95f, 1f, 0.96f), gameObject, true, false, new Vector2(1.25f, 1.25f), GetVfxSprite(WeaponClass.Katana, 2));
+                                PlayerSlashWave.Spawn(spawnPos, new Vector2(_motor.FacingDir, 0f), 18.5f, atk * 0.68f, 0.30f,
+                                    new Color(0.55f, 0.95f, 1f, 0.96f), gameObject, true, false, new Vector2(1.25f, 1.25f), GetVfxSprite(WeaponClass.Katana, 2), true);
                             }
                             break;
 
                         case WeaponClass.Staff:
-                            // Distinct Arcane Spellcasting 5-hit progression!
-                            landed = PerformOverlapHit(mult * 0.45f, false, new Vector2(_motor.FacingDir * 2.5f, 1.8f), new Vector2(1.75f, 1.45f), 0.5f);
+                            // Balanced Arcane Spellcasting: NO bullet reflection, gentler homing, lower orb damage, 4-cast overload!
+                            landed = PerformOverlapHit(mult * 0.35f, false, new Vector2(_motor.FacingDir * 2.2f, 1.5f), new Vector2(1.65f, 1.40f), 0.5f, 0f, cls, stepCaptured);
                             if (stepCaptured == 1 || stepCaptured == 2)
                             {
-                                var orb = PlayerSlashWave.Spawn(spawnPos, new Vector2(_motor.FacingDir, stepCaptured == 2 ? 0.08f : 0f),
-                                    13.5f, atk * (stepCaptured == 1 ? 0.78f : 0.86f), 0.78f,
-                                    new Color(0.72f, 0.42f, 1f, 0.96f), gameObject, false, false, new Vector2(0.95f, 0.95f), GetVfxSprite(WeaponClass.Staff, 1));
-                                orb.EnableHoming(8.5f);
+                                var orb = PlayerSlashWave.Spawn(spawnPos, new Vector2(_motor.FacingDir, stepCaptured == 2 ? 0.06f : 0f),
+                                    12.5f, atk * (stepCaptured == 1 ? 0.52f : 0.58f), 0.72f,
+                                    new Color(0.72f, 0.42f, 1f, 0.96f), gameObject, false, false, new Vector2(0.88f, 0.88f), GetVfxSprite(WeaponClass.Staff, 1), false);
+                                orb.EnableHoming(2.6f);
                             }
                             else if (stepCaptured == 3)
                             {
                                 Sprite orbSp = GetVfxSprite(WeaponClass.Staff, 1);
-                                PlayerSlashWave.Spawn(spawnPos, RotateVec(new Vector2(_motor.FacingDir, 0f), 14f), 13.5f, atk * 0.62f, 0.78f,
-                                    new Color(0.78f, 0.48f, 1f, 0.96f), gameObject, false, false, new Vector2(0.85f, 0.85f), orbSp).EnableHoming(9.5f);
-                                PlayerSlashWave.Spawn(spawnPos, RotateVec(new Vector2(_motor.FacingDir, 0f), -14f), 13.5f, atk * 0.62f, 0.78f,
-                                    new Color(0.52f, 0.78f, 1f, 0.96f), gameObject, false, false, new Vector2(0.85f, 0.85f), orbSp).EnableHoming(9.5f);
+                                PlayerSlashWave.Spawn(spawnPos, RotateVec(new Vector2(_motor.FacingDir, 0f), 14f), 12.5f, atk * 0.36f, 0.72f,
+                                    new Color(0.78f, 0.48f, 1f, 0.96f), gameObject, false, false, new Vector2(0.78f, 0.78f), orbSp, false).EnableHoming(2.6f);
+                                PlayerSlashWave.Spawn(spawnPos, RotateVec(new Vector2(_motor.FacingDir, 0f), -14f), 12.5f, atk * 0.36f, 0.72f,
+                                    new Color(0.52f, 0.78f, 1f, 0.96f), gameObject, false, false, new Vector2(0.78f, 0.78f), orbSp, false).EnableHoming(2.6f);
                             }
                             else if (stepCaptured == 4)
                             {
-                                // 360-degree Arcane Pushback Nova
                                 CombatVfxSpawner.SpawnMagicCircle(transform.position + Vector3.up * 0.45f, new Color(0.75f, 0.42f, 1f, 0.95f), 0.35f);
-                                landed |= PerformRadialNovaHit(3.4f, 1.15f, 6.2f);
+                                landed |= PerformRadialNovaHit(3.3f, 0.72f, 6.6f);
                             }
-                            else // Step 5: Piercing Eclipse Starburst Beam
+                            else // Step 5: Piercing Eclipse Starburst Beam (NO bullet reflect)
                             {
-                                PlayerSlashWave.Spawn(spawnPos, new Vector2(_motor.FacingDir, 0f), 17.5f, atk * 1.25f, 0.55f,
-                                    new Color(0.90f, 0.52f, 1f, 0.98f), gameObject, true, false, new Vector2(1.55f, 1.35f), GetVfxSprite(WeaponClass.Staff, 3));
+                                PlayerSlashWave.Spawn(spawnPos, new Vector2(_motor.FacingDir, 0f), 16.5f, atk * 0.85f, 0.50f,
+                                    new Color(0.90f, 0.52f, 1f, 0.98f), gameObject, true, false, new Vector2(1.40f, 1.25f), GetVfxSprite(WeaponClass.Staff, 2), false);
                                 CompleteFiveHitCombo();
                                 _step5HitLanded = true;
                             }
                             break;
 
                         case WeaponClass.Crossbow:
-                            // High-velocity mechanical bolt salvo using clean drawn comet-bolt sprite tinted metallic gold-steel!
+                            // Mechanical 4-bolt magazine salvo (NO bullet reflect)
                             Sprite boltSp = GetVfxSprite(WeaponClass.Crossbow, 1);
                             if (stepCaptured == 3)
                             {
-                                StartCoroutine(CrossbowDoubleShotRoutine(atk * 0.66f, boltSp));
+                                StartCoroutine(CrossbowDoubleShotRoutine(atk * 0.54f, boltSp));
                             }
                             else if (stepCaptured == 5)
                             {
                                 foreach (float deg in new[] { -10f, 0f, 10f })
                                 {
                                     PlayerSlashWave.Spawn(spawnPos, RotateVec(new Vector2(_motor.FacingDir, 0f), deg),
-                                        24f, atk * 0.72f, 0.55f, new Color(1f, 0.92f, 0.62f, 0.98f), gameObject, false, false, new Vector2(1.05f, 0.42f), boltSp);
+                                        24f, atk * 0.58f, 0.52f, new Color(1f, 0.92f, 0.62f, 0.98f), gameObject, false, false, new Vector2(1.05f, 0.42f), boltSp, false);
                                 }
                                 CompleteFiveHitCombo();
                                 _step5HitLanded = true;
                             }
                             else
                             {
-                                float boltMult = stepCaptured == 4 ? 1.05f : (stepCaptured == 2 ? 0.92f : 0.82f);
+                                float boltMult = stepCaptured == 4 ? 0.88f : (stepCaptured == 2 ? 0.78f : 0.72f);
                                 PlayerSlashWave.Spawn(spawnPos, new Vector2(_motor.FacingDir, 0f),
-                                    23f, atk * boltMult, 0.55f, new Color(1f, 0.92f, 0.62f, 0.98f), gameObject, false, false, new Vector2(1.05f, 0.42f), boltSp);
+                                    24f, atk * boltMult, 0.52f, new Color(1f, 0.92f, 0.62f, 0.98f), gameObject, false, false, new Vector2(1.05f, 0.42f), boltSp, false);
                             }
                             break;
                     }
@@ -868,7 +934,7 @@ namespace GothicRunner.Combat
                 return;
             }
 
-            _heavyCooldownTimer = HeavyCooldownDuration;
+            _heavyCooldownTimer = cls == WeaponClass.Staff ? 5.5f : HeavyCooldownDuration;
             _motor.LockMovementForAttack(cls == WeaponClass.Katana ? 0.26f : 0.32f);
             GameEvents.RaiseSfxRequested(SfxId.SlashHeavy);
 
@@ -944,17 +1010,17 @@ namespace GothicRunner.Combat
                             break;
 
                         case WeaponClass.Staff:
-                            // 星穹陨落法阵: Summons magic circle ahead + drops 3 angled exploding sky-meteors
+                            // 星穹陨落法阵: Summons magic circle ahead + drops 3 angled exploding sky-meteors (NO bullet reflect)
                             Vector3 targetZone = transform.position + new Vector3(_motor.FacingDir * 3.8f, 0.35f, 0f);
                             CombatVfxSpawner.SpawnMagicCircle(targetZone, new Color(0.80f, 0.42f, 1f, 0.96f), 1.15f);
-                            StartCoroutine(StaffMeteorStormRoutine(targetZone, baseAtk * 0.95f, _motor.FacingDir));
+                            StartCoroutine(StaffMeteorStormRoutine(targetZone, baseAtk * 0.62f, _motor.FacingDir));
                             break;
 
                         case WeaponClass.Crossbow:
-                            // 猎魔穿甲狙击: High-caliber 30u/s piercing golden-steel rail-bolt (guard-breaks at range!)
+                            // 猎魔穿甲狙击: High-caliber 30u/s piercing golden-steel rail-bolt (guard-breaks at range, NO bullet reflect!)
                             GameEvents.RaiseScreenShakeRequested(0.30f);
-                            PlayerSlashWave.Spawn(origin, new Vector2(_motor.FacingDir, 0f), 30f, baseAtk * 1.75f, 0.65f,
-                                new Color(1f, 0.92f, 0.48f, 0.98f), gameObject, true, true, new Vector2(1.65f, 0.55f), GetVfxSprite(WeaponClass.Crossbow, 1));
+                            PlayerSlashWave.Spawn(origin, new Vector2(_motor.FacingDir, 0f), 30f, baseAtk * 1.55f, 0.62f,
+                                new Color(1f, 0.92f, 0.48f, 0.98f), gameObject, true, true, new Vector2(1.65f, 0.55f), GetVfxSprite(WeaponClass.Crossbow, 1), false);
                             break;
                     }
                 },
@@ -995,7 +1061,7 @@ namespace GothicRunner.Combat
             }
         }
 
-        private bool PerformOverlapHit(float multiplier, bool isHeavy, Vector2 knockback, Vector2 boxSize, float centerOffsetFactor, float bonusCritChance = 0f)
+        private bool PerformOverlapHit(float multiplier, bool isHeavy, Vector2 knockback, Vector2 boxSize, float centerOffsetFactor, float bonusCritChance = 0f, WeaponClass cls = WeaponClass.Sword, int comboStep = 1)
         {
             Vector2 center = (Vector2)transform.position + new Vector2(_motor.FacingDir * (attackRange * centerOffsetFactor), 0.9f);
             Collider2D[] hits = Physics2D.OverlapBoxAll(center, boxSize, 0f, enemyMask);
@@ -1010,8 +1076,12 @@ namespace GothicRunner.Combat
                 var proj = col.GetComponent<CursedProjectile>();
                 if (proj != null && !proj.ReflectedByPlayer)
                 {
-                    proj.ReflectFromPlayer(gameObject);
-                    landedAny = true;
+                    // ONLY Melee swings can deflect bullets — Staff & Crossbow cannot auto-reflect!
+                    if (cls != WeaponClass.Staff && cls != WeaponClass.Crossbow)
+                    {
+                        proj.ReflectFromPlayer(gameObject);
+                        landedAny = true;
+                    }
                     continue;
                 }
 
@@ -1019,10 +1089,35 @@ namespace GothicRunner.Combat
                 if (dmgTarget == null || col.CompareTag("Player"))
                     continue;
 
+                var enemy = col.GetComponentInParent<GothicRunner.AI.EnemyBase>();
                 RuntimeStats stats = _progression != null ? _progression.Stats : new RuntimeStats { attack = 12, critChance = 0.08f, bossDamageMultiplier = 1f };
-                bool crit = _nextHitGuaranteedCrit || Random.value < (stats.critChance + bonusCritChance);
+
+                // Dagger Backstab Passive: 100% Crit (1.70x) when striking behind an enemy!
+                bool isBackstab = cls == WeaponClass.Dagger && enemy != null && enemy.IsAttackingFromBehind(transform.position);
+                bool crit = isBackstab || _nextHitGuaranteedCrit || Random.value < (stats.critChance + bonusCritChance);
                 _nextHitGuaranteedCrit = false;
-                float dmg = stats.attack * multiplier * GetComboMultiplier() * (crit ? 1.45f : 1f);
+                float critMul = isBackstab ? 1.70f : (crit ? 1.45f : 1f);
+                float dmg = stats.attack * multiplier * GetComboMultiplier() * critMul;
+
+                // Katana Iaido Mark Detonation on Step 5!
+                if (cls == WeaponClass.Katana && enemy != null)
+                {
+                    if (comboStep == 5)
+                    {
+                        int marks = enemy.ConsumeIaidoMarks();
+                        if (marks > 0)
+                        {
+                            dmg += stats.attack * (0.55f * marks);
+                            CombatVfxSpawner.SpawnBurst(enemy.transform.position + Vector3.up * 0.9f, new Color(0.55f, 0.95f, 1f, 1f), 10, 1);
+                            GameEvents.RaiseBannerMessage($"居合引爆！{marks}层印记斩杀");
+                        }
+                    }
+                    else
+                    {
+                        enemy.AddIaidoMark(1);
+                    }
+                }
+
                 if (col.GetComponentInParent<GothicRunner.AI.ExecutionerBossAI>() != null)
                     dmg *= stats.bossDamageMultiplier;
 
@@ -1041,7 +1136,20 @@ namespace GothicRunner.Combat
                 {
                     landedAny = true;
                     AddCombo(1);
-                    if (stats.lifestealOnHit > 0)
+
+                    // Distinct Melee Class Post-Hit Passives!
+                    if (cls == WeaponClass.Dagger && enemy != null)
+                    {
+                        enemy.ApplyBleed(1, 3.5f);
+                        _motor?.RefundDashCooldown(0.14f);
+                        if (isBackstab) GameEvents.RaiseBannerMessage("暗影背刺！100%暴击 + 叠毒流血");
+                    }
+                    else if (cls == WeaponClass.Axe && enemy != null)
+                    {
+                        enemy.ApplyArmorSunder(4.5f);
+                    }
+
+                    if (stats.lifestealOnHit > 0 && cls != WeaponClass.Staff && cls != WeaponClass.Crossbow)
                         _health?.Heal(stats.lifestealOnHit);
                 }
             }

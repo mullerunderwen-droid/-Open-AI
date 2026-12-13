@@ -8,7 +8,7 @@ namespace GothicRunner.Player
 {
     public class PlayerHealth : MonoBehaviour, IDamageable
     {
-        [SerializeField] private int currentHp = 82;
+        [SerializeField] private int currentHp = 72;
         [SerializeField] private Vector3 checkpointPosition = new Vector3(4f, 2f, 0f);
 
         private PlayerMotor2D _motor;
@@ -16,10 +16,10 @@ namespace GothicRunner.Player
         private PlayerProgression _progression;
         private SpriteRimAndFlash _rim;
         private Rigidbody2D _rb;
-        private int _lastMaxHp = 82;
+        private int _lastMaxHp = 72;
 
         public int CurrentHp => currentHp;
-        public int MaxHp => _progression != null ? _progression.Stats.maxHp : 82;
+        public int MaxHp => _progression != null ? _progression.Stats.maxHp : 72;
         public Vector3 CheckpointPosition => checkpointPosition;
 
         public void ApplySavedState(int hp, Vector3 pos, Vector3 checkpoint)
@@ -81,18 +81,26 @@ namespace GothicRunner.Player
                 return false;
 
             int def = _progression != null ? _progression.Stats.defense : 0;
-            float raw = Mathf.Max(4f, info.amount - def * 0.55f);
+            bool axeHyperArmor = _combat != null && _combat.HasAxeHyperArmor;
+            float raw = Mathf.Max(5f, info.amount - def * 0.50f);
+            if (axeHyperArmor) raw *= 0.65f; // Berserker hyper-armor: 35% DR + uninterruptible swing!
             int dmg = Mathf.RoundToInt(raw);
 
             currentHp = Mathf.Max(0, currentHp - dmg);
-            _combat?.CancelAttackState();
-            _combat?.ResetCombo();
-            _motor?.GrantInvulnerability(0.65f);
-            _motor?.TriggerHitStagger(0.24f);
+            if (!axeHyperArmor)
+            {
+                _combat?.CancelAttackState();
+                _combat?.ResetCombo();
+                _motor?.TriggerHitStagger(0.24f);
+                if (_rb != null && info.knockback.sqrMagnitude > 0.01f)
+                    _rb.linearVelocity = new Vector2(info.knockback.x, Mathf.Max(3.5f, info.knockback.y));
+            }
+            else
+            {
+                GameEvents.RaiseBannerMessage("重斧霸体硬扛！减伤 35%");
+            }
+            _motor?.GrantInvulnerability(0.50f);
             _rim?.TriggerHitFlash(0.11f);
-
-            if (_rb != null && info.knockback.sqrMagnitude > 0.01f)
-                _rb.linearVelocity = new Vector2(info.knockback.x, Mathf.Max(3.5f, info.knockback.y));
 
             info.amount = dmg;
             GameEvents.RaiseDamageDealt(info, gameObject);

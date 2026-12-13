@@ -38,9 +38,17 @@ namespace GothicRunner.AI
         private GameObject _telegraphGo;
         private bool _combatTracked;
         private float _parryVulnerableTimer;
+        private float _armorSunderTimer;
+        private int _iaidoMarks;
+        private int _bleedStacks;
+        private float _bleedTimer;
+        private float _bleedTickAccum;
 
         public int CurrentHealth => CurrentHp;
         public bool IsDeadState => IsDead;
+        public int IaidoMarks => _iaidoMarks;
+        public int BleedStacks => _bleedStacks;
+        public bool IsArmorSundered => _armorSunderTimer > 0f;
         public float GetHpBarFillAmount() => _hpFill != null ? _hpFill.fillAmount : -1f;
         private Vector3 _initialSpawnPos;
 
@@ -116,6 +124,31 @@ namespace GothicRunner.AI
 
             if (_parryVulnerableTimer > 0f)
                 _parryVulnerableTimer -= Time.deltaTime;
+            if (_armorSunderTimer > 0f)
+                _armorSunderTimer -= Time.deltaTime;
+
+            if (_bleedTimer > 0f && _bleedStacks > 0)
+            {
+                _bleedTimer -= Time.deltaTime;
+                _bleedTickAccum += Time.deltaTime;
+                if (_bleedTickAccum >= 0.55f)
+                {
+                    _bleedTickAccum = 0f;
+                    int bleedDmg = Mathf.Max(2, _bleedStacks * 3);
+                    CurrentHp = Mathf.Max(0, CurrentHp - bleedDmg);
+                    UpdateHealthBar();
+                    Rim?.TriggerHitFlash(0.05f);
+                    GameEvents.RaiseDamageDealt(new DamageInfo
+                    {
+                        amount = bleedDmg,
+                        hitPoint = transform.position + Vector3.up * 1.1f,
+                        isCrit = false,
+                        isHeavy = false
+                    }, gameObject);
+                    if (CurrentHp <= 0) { Die(); return; }
+                }
+                if (_bleedTimer <= 0f) _bleedStacks = 0;
+            }
 
             if (IsStaggered)
             {
@@ -132,7 +165,8 @@ namespace GothicRunner.AI
         {
             if (IsDead) return false;
 
-            float scaledAmount = info.amount * (_parryVulnerableTimer > 0f ? 1.35f : 1f);
+            float vulnMul = (_parryVulnerableTimer > 0f ? 1.35f : 1f) * (_armorSunderTimer > 0f ? 1.22f : 1f);
+            float scaledAmount = info.amount * vulnMul;
             int dmg = Mathf.Max(1, Mathf.RoundToInt(scaledAmount));
             info.amount = dmg;
             CurrentHp = Mathf.Max(0, CurrentHp - dmg);
@@ -157,6 +191,42 @@ namespace GothicRunner.AI
         protected virtual float GetKnockbackScale() => 1f;
         protected virtual void OnDamaged(DamageInfo info) { }
         protected virtual void OnStaggerEnded() { }
+
+        public bool IsAttackingFromBehind(Vector3 attackerPos)
+        {
+            float facing = transform.localScale.x >= 0f ? 1f : -1f;
+            float toAttacker = attackerPos.x - transform.position.x;
+            return toAttacker * facing < -0.15f;
+        }
+
+        public void AddIaidoMark(int count = 1)
+        {
+            if (IsDead) return;
+            _iaidoMarks = Mathf.Min(5, _iaidoMarks + count);
+            Rim?.TriggerTemporaryRim(new Color(0.55f, 0.92f, 1f, 0.85f), 0.25f);
+        }
+
+        public int ConsumeIaidoMarks()
+        {
+            int c = _iaidoMarks;
+            _iaidoMarks = 0;
+            return c;
+        }
+
+        public void ApplyBleed(int addStacks = 1, float duration = 3.5f)
+        {
+            if (IsDead) return;
+            _bleedStacks = Mathf.Min(5, _bleedStacks + addStacks);
+            _bleedTimer = Mathf.Max(_bleedTimer, duration);
+            Rim?.TriggerTemporaryRim(new Color(0.32f, 0.96f, 0.52f, 0.8f), 0.22f);
+        }
+
+        public void ApplyArmorSunder(float duration = 4.5f)
+        {
+            if (IsDead) return;
+            _armorSunderTimer = Mathf.Max(_armorSunderTimer, duration);
+            Rim?.TriggerTemporaryRim(new Color(1f, 0.48f, 0.18f, 0.85f), 0.35f);
+        }
 
         public virtual void ApplyParryStagger(float duration = 2.0f)
         {
@@ -218,8 +288,21 @@ namespace GothicRunner.AI
                 var inv = PlayerTarget.GetComponent<InventoryEquipmentManager>();
                 if (inv != null)
                 {
-                    inv.AddItem(guaranteedDrop, 1);
-                    GameEvents.RaiseBannerMessage($"获得掉落：{guaranteedDrop.itemName} ({guaranteedDrop.GetCompactStatsText()})");
+                    bool isConsumable = guaranteedDrop.slot == EquipSlot.Consumable;
+                    // Stop regular mobs from flooding healing potions: 18% drop chance + hard cap of 3 potions!
+                    if (isConsumable && !isChapterFinalBoss)
+                    {
+                        if (Random.value <= 0.18f && inv.CanCarryMorePotions())
+                        {
+                            inv.AddItem(guaranteedDrop, 1);
+                            GameEvents.RaiseBannerMessage($"获得稀缺补给：{guaranteedDrop.itemName}");
+                        }
+                    }
+                    else
+                    {
+                        inv.AddItem(guaranteedDrop, 1);
+                        GameEvents.RaiseBannerMessage($"获得掉落：{guaranteedDrop.itemName} ({guaranteedDrop.GetCompactStatsText()})");
+                    }
                 }
             }
 

@@ -18,7 +18,7 @@ MonoBehaviour:
   rarity: 0
   icon: {fileID: 199590261, guid: 7427b35443c193b4d9470918451391fd, type: 3}
   bonusAttack: 0
-  bonusMaxHp: 14
+  bonusMaxHp: 10
   bonusDefense: 2
   bonusCritChance: 0
   bonusMoveSpeed: 0

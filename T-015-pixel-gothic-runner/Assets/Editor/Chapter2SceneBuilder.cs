@@ -178,9 +178,10 @@ namespace GothicRunner.EditorTools
 
             // === ZONE 4: TWO-DECK BLOOD PRISON & ELITE ARENA (245..362) ===
             FillGroundSurface(ground, colRoot, mat, tPrison, 245, 362, 0, 1);
-            // Upper torture catwalk with +2.0u entry step (Y=2 -> Y=4 -> Y=6)
+            // Upper torture catwalk with +2.0u entry step (Y=2 -> Y=4 -> Y=6) + High-Road WardenPlate Chest!
             FillOneWay(plat, colRoot, tPrison["Platform_Wood"], 248, 255, 3);
             FillOneWay(plat, colRoot, tPrison["Platform_Wood"], 256, 302, 5);
+            CreateChest(worldRoot, "Ch2_Chest_PrisonCatwalk", new Vector3(278f, 6.0f, 0f), pSprites.GetValueOrDefault("Prop_Chest"), items["WardenPlate"], false, litMat);
             CreatePendulumBlade(worldRoot, new Vector3(268f, 11.2f, 0f), 26, 0.2f, pSprites.GetValueOrDefault("Prop_Spike"), litMat);
             CreatePendulumBlade(worldRoot, new Vector3(288f, 11.2f, 0f), 26, 1.3f, pSprites.GetValueOrDefault("Prop_Spike"), litMat);
             CreateCrusherPillar(worldRoot, new Vector3(262f, 5.2f, 0f), 2.3f, 28, 0.2f, pSprites.GetValueOrDefault("Wall_Stone"), litMat);
@@ -245,21 +246,24 @@ namespace GothicRunner.EditorTools
                 CreateBreakableUrn(worldRoot, new Vector3(ux, 2.0f, 0f), sp.GetValueOrDefault("Prop_Chest"), litMat);
             }
 
-            // === CHAPTER 2 GOTHIC ARCHITECTURAL DEPTH (DecorTilemap) ===
-            // Aqueduct foundation piers under Zone 1 & Sluice terraces
+            // === CHAPTER 2 GOTHIC ARCHITECTURAL DEPTH + WALKABLE HIGH-ROAD FREEDOM ===
+            // Aqueduct foundation piers under Zone 1 & walkable colonnade roof
             GothicTerrainDecorator.PaintAqueductPiers(decor, tSewers, 0, 34, -2, 7, 6);
-            GothicTerrainDecorator.PaintColonnade(decor, tSewers, 2, 32, 6, 10, 16, true);
+            GothicTerrainDecorator.PaintWalkableColonnade(decor, plat, colRoot, tSewers, 2, 32, 6, 10, 15, true);
             GothicTerrainDecorator.PaintAqueductPiers(decor, tSewers, 35, 46, -2, 5, 5);
             GothicTerrainDecorator.PaintAqueductPiers(decor, tSewers, 47, 58, -2, 2, 5);
-            // Cistern vaulted drainage arches
-            GothicTerrainDecorator.PaintColonnade(decor, tSewers, 60, 140, 8, 2, 8, false);
-            // Foundry Furnace massive brickwork back-wall, vertical iron columns & Forge Deck supports
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tSewers["Platform_Wood"], 38, 45, 9);
+            GothicTerrainDecorator.AddWalkableLedge(plat, colRoot, tSewers["Platform_Wood"], 49, 56, 6);
+            // Cistern vaulted drainage arches (walkable upper aqueduct highway!)
+            GothicTerrainDecorator.PaintWalkableColonnade(decor, plat, colRoot, tSewers, 60, 140, 8, 2, 7, true);
+            // Foundry Furnace massive brickwork back-wall, vertical iron columns & walkable Forge Deck arches
             GothicTerrainDecorator.PaintBackWall(decor, tFoundry, 145, 187, 2, 14, true);
             GothicTerrainDecorator.PaintAqueductPiers(decor, tFoundry, 170, 234, 2, 13, 8);
-            GothicTerrainDecorator.PaintColonnade(decor, tFoundry, 172, 232, 8, 16, 22, true);
-            // Blood Prison cellblock colonnade & torture archways
+            GothicTerrainDecorator.PaintWalkableColonnade(decor, plat, colRoot, tFoundry, 172, 232, 8, 16, 21, true);
+            // Blood Prison cellblock colonnade & walkable rafters
             GothicTerrainDecorator.PaintBackWall(decor, tPrison, 248, 304, 2, 10, true);
-            GothicTerrainDecorator.PaintColonnade(decor, tPrison, 248, 356, 7, 2, 10, true);
+            GothicTerrainDecorator.PaintWalkableColonnade(decor, plat, colRoot, tPrison, 248, 308, 7, 2, 9, true);
+            GothicTerrainDecorator.PaintColonnade(decor, tPrison, 310, 356, 7, 2, 10, true);
             // Plague Sanctum cathedral arches & boss nave
             GothicTerrainDecorator.PaintBackWall(decor, tSanctum, 400, 474, 2, 11, true);
             GothicTerrainDecorator.PaintColonnade(decor, tSanctum, 402, 472, 8, 2, 12, true);
@@ -304,7 +308,8 @@ namespace GothicRunner.EditorTools
             eExtGo.transform.position = new Vector3(344f, 7f, 0f);
             var eExtCol = eExtGo.AddComponent<BoxCollider2D>(); eExtCol.size = new Vector2(1f, 14f); eExtCol.enabled = false;
 
-            var elite = BuildElite(ch2, "Bosses/Elite_BloodInquisitor.png", false, items["WardenPlate"], eEntCol, eExtCol, litMat, rimMat);
+            // Balance v4.3: CurseStaff (Purple Staff) is now earned by defeating Ch2 Mid-Boss Elite!
+            var elite = BuildElite(ch2, "Bosses/Elite_BloodInquisitor.png", false, items["CurseStaff"], eEntCol, eExtCol, litMat, rimMat);
             Object.Instantiate(elite, new Vector3(332f, 2.2f, 0f), Quaternion.identity);
 
             // Final Boss + Gate

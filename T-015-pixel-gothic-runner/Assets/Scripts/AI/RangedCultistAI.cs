@@ -111,6 +111,8 @@ namespace GothicRunner.AI
 
         protected override void OnDamaged(DamageInfo info)
         {
+            if (_state == State.Charge && !info.isHeavy)
+                return;
             ShowTelegraph(false);
             _state = State.Cooldown;
             _timer = 0.5f;

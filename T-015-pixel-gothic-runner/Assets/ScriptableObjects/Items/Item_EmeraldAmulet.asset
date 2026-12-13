@@ -18,11 +18,11 @@ MonoBehaviour:
   rarity: 3
   icon: {fileID: -1704314033, guid: 7427b35443c193b4d9470918451391fd, type: 3}
   bonusAttack: 3
-  bonusMaxHp: 16
-  bonusDefense: 2
+  bonusMaxHp: 12
+  bonusDefense: 1
   bonusCritChance: 0.08
-  bonusMoveSpeed: 0.7
+  bonusMoveSpeed: 0.75
   heavyDamageBonus: 0.08
-  lifestealOnHit: 1
+  lifestealOnHit: 0
   healAmount: 0
-  description: "\u949F\u697C\u4F20\u8BF4\u5B9D\u85CF\uFF0C\u5168\u9762\u5F3A\u5316\u8DD1\u9177\u4E0E\u6218\u6597\u3002"
+  description: "\u949F\u697C\u4F20\u8BF4\u5B9D\u85CF\uFF0C\u5927\u5E45\u5F3A\u5316\u8DD1\u9177\u673A\u52A8\u4E0E\u66B4\u51FB\u3002"
