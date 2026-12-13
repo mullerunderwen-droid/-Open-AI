@@ -11,24 +11,35 @@ namespace GothicRunner.EditorTools
 
         public void OnPostGenerateGradleAndroidProject(string basePath)
         {
-            PatchGradleFile(Path.Combine(basePath, "build.gradle"));
+            PatchGradleFile(Path.Combine(basePath, "build.gradle"), false);
 
             DirectoryInfo parent = Directory.GetParent(basePath);
             if (parent != null)
             {
-                PatchGradleFile(Path.Combine(parent.FullName, "launcher", "build.gradle"));
+                string launcherGradle = Path.Combine(parent.FullName, "launcher", "build.gradle");
+                PatchGradleFile(launcherGradle, true);
             }
 
             PatchManifestMinSdk(Path.Combine(basePath, "src", "main", "AndroidManifest.xml"));
-            Debug.Log("[T-015] Forced Android Gradle minSdk = 23 for native v1+v2+v3 ApkVerifier compatibility.");
+            Debug.Log("[T-015] Patched Gradle minSdk = 23 and explicit native enableV1Signing + enableV2Signing + enableV3Signing.");
         }
 
-        private static void PatchGradleFile(string path)
+        private static void PatchGradleFile(string path, bool patchSigningSchemes)
         {
             if (!File.Exists(path)) return;
             string text = File.ReadAllText(path);
             string updated = Regex.Replace(text, @"\bminSdk\s+\d+", "minSdk 23");
             updated = Regex.Replace(updated, @"\bminSdkVersion\s+\d+", "minSdkVersion 23");
+
+            if (patchSigningSchemes && updated.Contains("signingConfigs") && !updated.Contains("enableV1Signing"))
+            {
+                // Explicitly enable V1 + V2 + V3 inside Gradle's native release signingConfig (Signflinger)
+                updated = Regex.Replace(
+                    updated,
+                    @"(keyPassword\s+[^\r\n]+)",
+                    "$1\n            enableV1Signing true\n            enableV2Signing true\n            enableV3Signing true");
+            }
+
             if (updated != text)
             {
                 File.WriteAllText(path, updated);

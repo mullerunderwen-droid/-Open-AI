@@ -10,13 +10,63 @@ namespace GothicRunner.EditorTools
 {
     public static class ReleaseBuilder
     {
+        private static void ConfigureHeroAppIcons()
+        {
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            var fullIcon = LoadIconTexture("Assets/Art/Icons/AppIcon_Hero.png");
+            var fgIcon = LoadIconTexture("Assets/Art/Icons/AppIcon_AdaptiveFg.png");
+            var bgIcon = LoadIconTexture("Assets/Art/Icons/AppIcon_AdaptiveBg.png");
+            if (fullIcon == null)
+            {
+                Debug.LogWarning("[T-015] Hero app icon not found at Assets/Art/Icons/AppIcon_Hero.png");
+                return;
+            }
+
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { fullIcon }, IconKind.Any);
+
+            // Configure Android Legacy, Round, and Adaptive icons using our Hero cover art
+            var legacySlots = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, UnityEditor.Android.AndroidPlatformIconKind.Legacy);
+            foreach (var slot in legacySlots) slot.SetTextures(fullIcon);
+            PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, UnityEditor.Android.AndroidPlatformIconKind.Legacy, legacySlots);
+
+            var roundSlots = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, UnityEditor.Android.AndroidPlatformIconKind.Round);
+            foreach (var slot in roundSlots) slot.SetTextures(fullIcon);
+            PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, UnityEditor.Android.AndroidPlatformIconKind.Round, roundSlots);
+
+            if (bgIcon != null && fgIcon != null)
+            {
+                var adaptiveSlots = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, UnityEditor.Android.AndroidPlatformIconKind.Adaptive);
+                foreach (var slot in adaptiveSlots) slot.SetTextures(bgIcon, fgIcon);
+                PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, UnityEditor.Android.AndroidPlatformIconKind.Adaptive, adaptiveSlots);
+            }
+            Debug.Log("[T-015] Configured Hero APK Cover Icons (Legacy, Round, Adaptive).");
+        }
+
+        private static Texture2D LoadIconTexture(string path)
+        {
+            var imp = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (imp != null)
+            {
+                imp.textureType = TextureImporterType.Default;
+                imp.npotScale = TextureImporterNPOTScale.None;
+                imp.mipmapEnabled = false;
+                imp.isReadable = true;
+                imp.alphaIsTransparency = true;
+                imp.maxTextureSize = 1024;
+                imp.textureCompression = TextureImporterCompression.Uncompressed;
+                imp.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
         public static void BuildWindows64()
         {
             ProjectBootstrap.BuildAll();
+            ConfigureHeroAppIcons();
 
             PlayerSettings.companyName = "OpusSandbox";
             PlayerSettings.productName = "PixelGothicRunner";
-            PlayerSettings.bundleVersion = "4.2.0";
+            PlayerSettings.bundleVersion = "4.2.1";
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 1600;
             PlayerSettings.defaultScreenHeight = 900;
@@ -43,6 +93,7 @@ namespace GothicRunner.EditorTools
         public static void BuildAndroidApk()
         {
             ProjectBootstrap.BuildAll();
+            ConfigureHeroAppIcons();
 
             string tools = Environment.GetEnvironmentVariable("GOTHIC_ANDROID_TOOLS");
             if (string.IsNullOrEmpty(tools))
@@ -55,9 +106,13 @@ namespace GothicRunner.EditorTools
             EditorUserBuildSettings.buildAppBundle = false;
             EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
 
+            string ksPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".android", "gothic_release_2020.jks");
+            if (!File.Exists(ksPath))
+                throw new Exception("Missing release keystore: " + ksPath);
+
             PlayerSettings.companyName = "OpusSandbox";
             PlayerSettings.productName = "PixelGothicRunner";
-            PlayerSettings.bundleVersion = "4.2.0";
+            PlayerSettings.bundleVersion = "4.2.1";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.opussandbox.pixelgothicrunner");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.Android, Il2CppCodeGeneration.OptimizeSize);
@@ -67,8 +122,12 @@ namespace GothicRunner.EditorTools
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)23;
             PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)34;
-            PlayerSettings.Android.bundleVersionCode = 420;
-            PlayerSettings.Android.useCustomKeystore = false;
+            PlayerSettings.Android.bundleVersionCode = 421;
+            PlayerSettings.Android.useCustomKeystore = true;
+            PlayerSettings.Android.keystoreName = ksPath;
+            PlayerSettings.Android.keystorePass = "gothic123456";
+            PlayerSettings.Android.keyaliasName = "gothicrelease";
+            PlayerSettings.Android.keyaliasPass = "gothic123456";
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
@@ -105,17 +164,17 @@ namespace GothicRunner.EditorTools
             if (report.summary.result != BuildResult.Succeeded)
                 throw new Exception("Android APK build failed");
 
-            SignApkV1V2V3(tools, apkPath);
+            VerifyNativeOrOfficialSign(apkPath);
         }
 
-        private static void SignApkV1V2V3(string tools, string apkPath)
+        private static void VerifyNativeOrOfficialSign(string apkPath)
         {
             string projRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-            string scriptPath = Path.Combine(projRoot, "tools", "sign_apk_v1v2v3.ps1");
+            string scriptPath = Path.Combine(projRoot, "tools", "verify_or_official_sign_apk.ps1");
             if (!File.Exists(scriptPath))
-                throw new Exception("Missing sign script: " + scriptPath);
+                throw new Exception("Missing verify/sign script: " + scriptPath);
             string outLog = RunTool("powershell.exe", $"-ExecutionPolicy Bypass -File \"{scriptPath}\" -ApkPath \"{apkPath}\"");
-            Debug.Log("[T-015] Canonical APK v1+v2+v3 signed & verified:\n" + outLog);
+            Debug.Log("[T-015] Native/Official APK v1+v2+v3 verified:\n" + outLog);
         }
 
         private static string RunTool(string exe, string args)

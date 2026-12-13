@@ -2,6 +2,13 @@
 
 2D 横板哥特跑酷动作 RPG（Unity 6 `6000.0.85f2` · 2D URP），现已完整实装 **第一章（灰烬大教堂）、第二章（猩红钟渊与疫病水道）、第三章（深渊圣座与蚀月回廊）** 三部曲全流程与难度升级，同时完整保留经典 `DemoScene`，可在菜单中一键自由切换任意章节或通过关底传送门继承等级与装备连贯推进！
 
+## v4.2.1（原生 Gradle Signflinger 签名彻底修复 + 2020–2061 有效证书 + 主角英雄 APK 封面图标）更新要点
+1. **彻底根治手机端「没有签名文件」报错**：
+   - 废除第三方/自定义二进制 ZIP 重打包（不再在签名后二次改写 APK），改为在 Unity + Android Gradle Plugin (`Signflinger`) 中直接配置 `useCustomKeystore = true` 并在 `launcher/build.gradle` 显式开启 `enableV1Signing = true`、`enableV2Signing = true`、`enableV3Signing = true`，一次性原生输出标准 APK（同时通过零参数 `apksigner verify`、`jarsigner -verify` 与 `zipalign -c -P 16 4` 16KB 页对齐校验）。
+   - 重新签发有效期回溯至 **`2020-01-01 ~ 2061-01-25`** 的正式 RSA-2048 证书，彻底消除开发机与手机时钟偏差导致的证书尚未生效拦截。
+2. **主角英雄专属 APK 应用图标与封面 (`AppIcon_Hero.png` / Adaptive Icon)**：
+   - 以游戏内真实像素骑士主角 + 血月大教堂背景打造 `1024x1024` 哥特金属铆钉边框封面图标，完整写入 Android Legacy / Round / Adaptive 多分辨率桌面图标。
+
 ## v4.2.0（可滚动无限背包 + 第2/3章攀爬修复 + 哥特立体建筑地形 + 手持武器外观同步 + 6 大武器专属轻重击机制与特效）更新要点
 1. **无限可滚动背包 (`InventoryWindowUI.cs`)**：
    - 彻底移除 12 格硬上限，升级为 `ScrollRect + RectMask2D + 3 列 GridLayoutGroup + ContentSizeFitter + 常驻垂直 Scrollbar`，完美支持 **PC 鼠标滚轮** 与 **手机触屏滑动**，任意多件装备皆可顺畅滚到底部并点击穿戴。
@@ -62,4 +69,4 @@
 
 ## 直接运行
 - **Windows**：解压 `Releases/PixelGothicRunner-v4.2.0-Windows-x64.zip` 后双击 [`启动游戏.bat`](启动游戏.bat)。
-- **Android**：下载安装 `Releases/PixelGothicRunner-v4.2.0-signed-arm64.apk`（`com.opussandbox.pixelgothicrunner`，`v4.2.0` / `versionCode 420` / `minSdk 23` / `targetSdk 34` / 零 Data Descriptor `v1+v2+v3` 签名，约 54.7 MB）。若手机曾安装过早期调试签名版，请先卸载旧版再安装。
+- **Android**：下载安装 `Releases/PixelGothicRunner-v4.2.1-signed-arm64.apk`（`com.opussandbox.pixelgothicrunner`，`v4.2.1` / `versionCode 421` / `minSdk 23` / `targetSdk 34` / 原生 Gradle `Signflinger` `v1+v2+v3` 签名 / 证书有效期 `2020-01-01 ~ 2061-01-25`，约 55.3 MB）。若手机曾安装过旧签名版，请先卸载旧版再安装。
