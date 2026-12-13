@@ -435,24 +435,48 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b7b60e18803f77f409cfeb8a473d46dd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  weaponVisuals:
-  - itemId: Item_Longsword
-    sprite: {fileID: 121289956, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
-  - itemId: Item_Katana
-    sprite: {fileID: 1597844656, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
-  - itemId: Item_CrimsonKatana
-    sprite: {fileID: 500397815, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
-  - itemId: Item_Dagger
-    sprite: {fileID: 424356168, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
-  - itemId: Item_BattleAxe
-    sprite: {fileID: 534371532, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
-  - itemId: Item_PlagueCleaver
-    sprite: {fileID: 805155456, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
-  - itemId: Item_EclipseGreatsword
-    sprite: {fileID: 94031260, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
-  - itemId: Item_MagicStaff
-    sprite: {fileID: -1539155750, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
-  - itemId: Item_AbyssalStaff
-    sprite: {fileID: 668130560, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
-  - itemId: Item_Crossbow
-    sprite: {fileID: 972528724, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
+  unarmedIdleFrames:
+  - {fileID: -1003520120, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: 1750936665, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: 1214220588, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: -1512848, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  unarmedRunFrames:
+  - {fileID: -675167226, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: -335670043, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: -777624713, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: -1268540817, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: 1401106194, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: -560258187, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  unarmedJumpFrames:
+  - {fileID: 768194635, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: 300193968, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  unarmedFallFrames:
+  - {fileID: -1646739493, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: -610432116, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  unarmedDashFrames:
+  - {fileID: 307245326, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: 735732613, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: -602016578, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  unarmedHitFrames:
+  - {fileID: 1948800913, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: 2067986780, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  unarmedAttack1Frames:
+  - {fileID: -1563669532, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: 193894824, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: 1815478156, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: 863782845, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  unarmedAttack2Frames:
+  - {fileID: 891282002, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: -2104819104, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: -1562300420, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: -235097745, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  unarmedAttack3Frames:
+  - {fileID: -1939178394, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: -209197767, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: 1558720268, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: -1764864678, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  unarmedHeavyAttackFrames:
+  - {fileID: 665921364, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: 1571421446, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: 566512821, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}
+  - {fileID: 194537863, guid: 2ab4ea639b9c1f343af2a2e41f291fdb, type: 3}

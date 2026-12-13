@@ -2,6 +2,12 @@
 
 2D 横板哥特跑酷动作 RPG（Unity 6 `6000.0.85f2` · 2D URP），现已完整实装 **第一章（灰烬大教堂）、第二章（猩红钟渊与疫病水道）、第三章（深渊圣座与蚀月回廊）** 三部曲全流程与难度升级，同时完整保留经典 `DemoScene`，可在菜单中一键自由切换任意章节或通过关底传送门继承等级与装备连贯推进！
 
+## v4.2.2（全面换回 Claude Opus 现成武器贴图 + 去除主角默认重叠武器 + 清除丑陋程序特效 + 双端同步更新）更新要点
+1. **手持武器全部改用 Claude Opus 现成背包贴图 (`OpusAssets/Icons_Sheet.png`)**：彻底删除自绘程序武器图集 `HeroWeapons_Sheet.png`，穿戴任意武器后角色手部 100% 渲染背包中看到的精致原版武器贴图，按 6 大武器派系校准握持角度（重弩水平前指、长剑/太刀/巨斧/法杖/匕首自然持握）。
+2. **彻底消除双贴图重叠 (`Player_Sheet_Unarmed.png`)**：制作无武器主角序列帧（全 10 套动作共 35 帧干净去除原模型自带的灰色长剑与白色剑痕），装备武器时自动切换无武器本体，确保手中严格只呈现当前穿戴的那一把武器。
+3. **移除生硬程序特效**：将 `WeaponVFX_Sheet.png` 恢复为原本精致的 4 行手绘像素特效，匕首飞刃直接投掷 Opus 原版匕首贴图，重弩使用简洁精致的金属流光弹道。
+4. **双端完整同步更新与原生签名**：Windows x64（33/33 项冒烟测试全绿）与 Android ARM64 APK（`v4.2.2` / `versionCode=422` / 主角英雄封面图标 / 原生 Gradle `Signflinger` `v1+v2+v3` 签名 / `2020–2061` 有效证书 / `zipalign 16KB`）双端同步发布。
+
 ## v4.2.1（原生 Gradle Signflinger 签名彻底修复 + 2020–2061 有效证书 + 主角英雄 APK 封面图标）更新要点
 1. **彻底根治手机端「没有签名文件」报错**：
    - 废除第三方/自定义二进制 ZIP 重打包（不再在签名后二次改写 APK），改为在 Unity + Android Gradle Plugin (`Signflinger`) 中直接配置 `useCustomKeystore = true` 并在 `launcher/build.gradle` 显式开启 `enableV1Signing = true`、`enableV2Signing = true`、`enableV3Signing = true`，一次性原生输出标准 APK（同时通过零参数 `apksigner verify`、`jarsigner -verify` 与 `zipalign -c -P 16 4` 16KB 页对齐校验）。
@@ -68,5 +74,5 @@
    - 击败第一章/第二章关底 Boss 后开启传送门，踏入可**完整继承角色等级、技能点、装备与背包**进入下一章；菜单底部新增 `[第一章]` `[第二章]` `[第三章]` `[经典 Demo]` 快捷切换（直跳二/三章自动配发均衡起步等级与神兵）。
 
 ## 直接运行
-- **Windows**：解压 `Releases/PixelGothicRunner-v4.2.0-Windows-x64.zip` 后双击 [`启动游戏.bat`](启动游戏.bat)。
-- **Android**：下载安装 `Releases/PixelGothicRunner-v4.2.1-signed-arm64.apk`（`com.opussandbox.pixelgothicrunner`，`v4.2.1` / `versionCode 421` / `minSdk 23` / `targetSdk 34` / 原生 Gradle `Signflinger` `v1+v2+v3` 签名 / 证书有效期 `2020-01-01 ~ 2061-01-25`，约 55.3 MB）。若手机曾安装过旧签名版，请先卸载旧版再安装。
+- **Windows**：解压 `Releases/PixelGothicRunner-v4.2.2-Windows-x64.zip` 后双击 [`启动游戏.bat`](启动游戏.bat)。
+- **Android**：下载安装 `Releases/PixelGothicRunner-v4.2.2-signed-arm64.apk`（`com.opussandbox.pixelgothicrunner`，`v4.2.2` / `versionCode 422` / `minSdk 23` / `targetSdk 34` / 原生 Gradle `Signflinger` `v1+v2+v3` 签名 / 证书有效期 `2020-01-01 ~ 2061-01-25` / 主角英雄封面，约 55.3 MB）。若手机曾安装过旧签名版，请先卸载旧版再安装。

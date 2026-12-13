@@ -526,17 +526,23 @@ namespace GothicRunner.Combat
             }
         }
 
-        private static Sprite GetVfxSprite(WeaponClass cls, int idx)
+        private Sprite GetVfxSprite(WeaponClass cls, int idx)
         {
             var vfx = CombatVfxSpawner.Instance;
+            if (cls == WeaponClass.Dagger)
+            {
+                // Throw Claude Opus's actual drawn Dagger icon for flying dagger volleys!
+                var eq = _inventory != null ? _inventory.GetEquipped(EquipSlot.Weapon) : null;
+                if (eq != null && eq.icon != null) return eq.icon;
+            }
             if (vfx == null) return null;
             Sprite[] arr = cls switch
             {
-                WeaponClass.Axe => vfx.axeCleaveFrames,
+                WeaponClass.Axe => vfx.swordSlashFrames,
                 WeaponClass.Katana => vfx.katanaSlashFrames,
-                WeaponClass.Dagger => vfx.daggerCrossFrames,
+                WeaponClass.Dagger => vfx.katanaSlashFrames,
                 WeaponClass.Staff => vfx.arcaneCastFrames,
-                WeaponClass.Crossbow => vfx.crossbowBoltFrames,
+                WeaponClass.Crossbow => vfx.arcaneCastFrames,
                 _ => vfx.swordSlashFrames
             };
             if (arr != null && idx >= 0 && idx < arr.Length) return arr[idx];
@@ -741,7 +747,7 @@ namespace GothicRunner.Combat
                             break;
 
                         case WeaponClass.Crossbow:
-                            // High-velocity mechanical bolt salvo!
+                            // High-velocity mechanical bolt salvo using clean drawn comet-bolt sprite tinted metallic gold-steel!
                             Sprite boltSp = GetVfxSprite(WeaponClass.Crossbow, 1);
                             if (stepCaptured == 3)
                             {
@@ -749,11 +755,10 @@ namespace GothicRunner.Combat
                             }
                             else if (stepCaptured == 5)
                             {
-                                // 3-bolt spread salvo
                                 foreach (float deg in new[] { -10f, 0f, 10f })
                                 {
                                     PlayerSlashWave.Spawn(spawnPos, RotateVec(new Vector2(_motor.FacingDir, 0f), deg),
-                                        24f, atk * 0.72f, 0.55f, new Color(1f, 0.86f, 0.45f, 0.96f), gameObject, false, false, new Vector2(1.05f, 0.85f), boltSp);
+                                        24f, atk * 0.72f, 0.55f, new Color(1f, 0.92f, 0.62f, 0.98f), gameObject, false, false, new Vector2(1.05f, 0.42f), boltSp);
                                 }
                                 CompleteFiveHitCombo();
                                 _step5HitLanded = true;
@@ -762,7 +767,7 @@ namespace GothicRunner.Combat
                             {
                                 float boltMult = stepCaptured == 4 ? 1.05f : (stepCaptured == 2 ? 0.92f : 0.82f);
                                 PlayerSlashWave.Spawn(spawnPos, new Vector2(_motor.FacingDir, 0f),
-                                    23f, atk * boltMult, 0.55f, new Color(1f, 0.86f, 0.45f, 0.96f), gameObject, false, false, new Vector2(1.05f, 0.85f), boltSp);
+                                    23f, atk * boltMult, 0.55f, new Color(1f, 0.92f, 0.62f, 0.98f), gameObject, false, false, new Vector2(1.05f, 0.42f), boltSp);
                             }
                             break;
                     }
@@ -788,12 +793,12 @@ namespace GothicRunner.Combat
         {
             int dir = _motor.FacingDir;
             Vector3 p1 = transform.position + new Vector3(dir * 0.92f, 0.95f, 0f);
-            PlayerSlashWave.Spawn(p1, new Vector2(dir, 0f), 24f, dmgPerBolt, 0.52f, new Color(1f, 0.88f, 0.48f, 0.96f), gameObject, false, false, new Vector2(1.0f, 0.82f), boltSp);
+            PlayerSlashWave.Spawn(p1, new Vector2(dir, 0f), 24f, dmgPerBolt, 0.52f, new Color(1f, 0.92f, 0.62f, 0.98f), gameObject, false, false, new Vector2(1.0f, 0.40f), boltSp);
             yield return new WaitForSeconds(0.08f);
             if (this == null) yield break;
             Vector3 p2 = transform.position + new Vector3(dir * 0.92f, 1.03f, 0f);
             GameEvents.RaiseSfxRequested(SfxId.SlashLight);
-            PlayerSlashWave.Spawn(p2, new Vector2(dir, 0f), 25f, dmgPerBolt, 0.52f, new Color(1f, 0.88f, 0.48f, 0.96f), gameObject, false, false, new Vector2(1.0f, 0.82f), boltSp);
+            PlayerSlashWave.Spawn(p2, new Vector2(dir, 0f), 25f, dmgPerBolt, 0.52f, new Color(1f, 0.92f, 0.62f, 0.98f), gameObject, false, false, new Vector2(1.0f, 0.40f), boltSp);
         }
 
         private bool PerformRadialNovaHit(float radius, float multiplier, float pushForce)
@@ -949,7 +954,7 @@ namespace GothicRunner.Combat
                             // 猎魔穿甲狙击: High-caliber 30u/s piercing golden-steel rail-bolt (guard-breaks at range!)
                             GameEvents.RaiseScreenShakeRequested(0.30f);
                             PlayerSlashWave.Spawn(origin, new Vector2(_motor.FacingDir, 0f), 30f, baseAtk * 1.75f, 0.65f,
-                                new Color(1f, 0.90f, 0.32f, 0.98f), gameObject, true, true, new Vector2(1.65f, 1.15f), GetVfxSprite(WeaponClass.Crossbow, 2));
+                                new Color(1f, 0.92f, 0.48f, 0.98f), gameObject, true, true, new Vector2(1.65f, 0.55f), GetVfxSprite(WeaponClass.Crossbow, 1));
                             break;
                     }
                 },

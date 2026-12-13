@@ -10,14 +10,11 @@ namespace GothicRunner.Combat
     {
         public static CombatVfxSpawner Instance { get; private set; }
 
-        [Header("Drawn VFX Sheets")]
+        [Header("Drawn VFX Sheets (4 Clean Hand-Painted Rows Only)")]
         public Sprite[] swordSlashFrames;
         public Sprite[] katanaSlashFrames;
         public Sprite[] arcaneCastFrames;
         public Sprite[] parryCrossFrames;
-        public Sprite[] axeCleaveFrames;
-        public Sprite[] daggerCrossFrames;
-        public Sprite[] crossbowBoltFrames;
         public Sprite[] particleSprites; // 0:HitSpark, 1:CritStar, 2:BloodDrop, 3:DashMote, 4:ParryRing, 5:ArcaneRune, 6:Ember, 7:Miasma
 
         private void Awake()
@@ -83,11 +80,11 @@ namespace GothicRunner.Combat
                 switch (weaponClass)
                 {
                     case WeaponClass.Axe:
-                        frames = inst.axeCleaveFrames != null && inst.axeCleaveFrames.Length > 0 && inst.axeCleaveFrames[0] != null
-                            ? inst.axeCleaveFrames : inst.swordSlashFrames;
-                        scaleMul *= 1.28f;
+                        frames = inst.swordSlashFrames;
+                        scaleMul *= 1.26f;
                         fps = 16f;
                         reachX = 1.05f;
+                        tint = new Color(1f, 0.78f, 0.52f, 1f);
                         burstIdx = 6; // Ember
                         burstCol = new Color(1f, 0.52f, 0.16f, 0.95f);
                         break;
@@ -100,30 +97,30 @@ namespace GothicRunner.Combat
                         burstCol = new Color(0.70f, 0.95f, 1f, 0.95f);
                         break;
                     case WeaponClass.Dagger:
-                        frames = inst.daggerCrossFrames != null && inst.daggerCrossFrames.Length > 0 && inst.daggerCrossFrames[0] != null
-                            ? inst.daggerCrossFrames : inst.katanaSlashFrames;
-                        scaleMul *= 0.88f;
+                        frames = inst.katanaSlashFrames;
+                        scaleMul *= 0.76f;
                         fps = 30f;
                         reachX = 0.72f;
+                        tint = new Color(0.82f, 1f, 0.92f, 1f);
                         burstIdx = 7; // Miasma
                         burstCol = new Color(0.32f, 1f, 0.72f, 0.92f);
                         break;
                     case WeaponClass.Staff:
                         frames = inst.arcaneCastFrames;
-                        scaleMul *= 1.12f;
+                        scaleMul *= 1.08f;
                         fps = 22f;
-                        reachX = 1.08f;
+                        reachX = 1.05f;
                         burstIdx = 5; // ArcaneRune
                         burstCol = new Color(0.76f, 0.48f, 1f, 0.95f);
                         break;
                     case WeaponClass.Crossbow:
-                        frames = inst.crossbowBoltFrames != null && inst.crossbowBoltFrames.Length > 0 && inst.crossbowBoltFrames[0] != null
-                            ? inst.crossbowBoltFrames : inst.parryCrossFrames;
-                        scaleMul *= 0.92f;
-                        fps = 28f;
-                        reachX = 0.98f;
+                        // Crisp subtle golden muzzle spark (NO oversized polygon!)
+                        frames = inst.parryCrossFrames;
+                        scaleMul = 0.58f;
+                        fps = 30f;
+                        reachX = 0.92f;
                         burstIdx = 0; // HitSpark
-                        burstCol = new Color(1f, 0.88f, 0.42f, 0.95f);
+                        burstCol = new Color(1f, 0.90f, 0.50f, 0.95f);
                         break;
                     default: // Sword
                         frames = inst.swordSlashFrames;

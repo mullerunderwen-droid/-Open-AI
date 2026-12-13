@@ -114,7 +114,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 384
+        y: 192
         width: 64
         height: 64
       alignment: 9
@@ -125,7 +125,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fdfa988257ca29847a42c1ce19b9d8f5
+      spriteID: 308e37220d29d504280247b65bfa97a4
       internalID: 2082492977
       vertices: []
       indices: 
@@ -136,7 +136,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 64
-        y: 384
+        y: 192
         width: 64
         height: 64
       alignment: 9
@@ -147,7 +147,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 963b48c7423719f4199c14199667c1f2
+      spriteID: ce95a7c853380724080e132f46485b09
       internalID: 589050620
       vertices: []
       indices: 
@@ -158,7 +158,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 128
-        y: 384
+        y: 192
         width: 64
         height: 64
       alignment: 9
@@ -169,7 +169,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f0d86d75715455141b72ed6e4fc54311
+      spriteID: 84f01b4bbd92b4f479f84a52df4f557c
       internalID: 861589214
       vertices: []
       indices: 
@@ -180,7 +180,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 192
-        y: 384
+        y: 192
         width: 64
         height: 64
       alignment: 9
@@ -191,7 +191,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3c640f4ca21a41741a94bf455bc803d3
+      spriteID: 81005875285121847bf1671cdb015571
       internalID: -541645608
       vertices: []
       indices: 
@@ -202,7 +202,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 320
+        y: 128
         width: 64
         height: 64
       alignment: 9
@@ -213,7 +213,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1e50af9fef559714aab82b07314affca
+      spriteID: 4d9387c3076887444958e412f90bb645
       internalID: 1809447189
       vertices: []
       indices: 
@@ -224,7 +224,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 64
-        y: 320
+        y: 128
         width: 64
         height: 64
       alignment: 9
@@ -235,7 +235,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1b406387b32729345aa0b61132ea704a
+      spriteID: ebd09b85026734c408c78c4560fef78e
       internalID: -725801700
       vertices: []
       indices: 
@@ -246,7 +246,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 128
-        y: 320
+        y: 128
         width: 64
         height: 64
       alignment: 9
@@ -257,7 +257,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e60045a412aaeb4498a2001c0f3de4c5
+      spriteID: c33e696953f80104a886657f62bb4740
       internalID: -850331570
       vertices: []
       indices: 
@@ -268,7 +268,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 192
-        y: 320
+        y: 128
         width: 64
         height: 64
       alignment: 9
@@ -279,7 +279,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ed766ca92cc7fae4a9e3d8b32b5715f8
+      spriteID: d05c299b6f44b0d428d108b432aee9d1
       internalID: 804208226
       vertices: []
       indices: 
@@ -290,7 +290,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 256
+        y: 64
         width: 64
         height: 64
       alignment: 9
@@ -301,7 +301,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8d2ef474b04d36a49baee33e63109f11
+      spriteID: 74a2b76c38a26464eb3c83d7df3df402
       internalID: 1809530317
       vertices: []
       indices: 
@@ -312,7 +312,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 64
-        y: 256
+        y: 64
         width: 64
         height: 64
       alignment: 9
@@ -323,7 +323,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0c2028fdae288474c867f42871dbeeba
+      spriteID: ed1b05aa96c378f448d3af571f21e6a1
       internalID: 2120553241
       vertices: []
       indices: 
@@ -334,7 +334,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 128
-        y: 256
+        y: 64
         width: 64
         height: 64
       alignment: 9
@@ -345,7 +345,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5ec9ccbffc6840a409e8ff337723a943
+      spriteID: 9cc1020e33e59d049b9a625994cfb7bf
       internalID: 1137420691
       vertices: []
       indices: 
@@ -356,7 +356,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 192
-        y: 256
+        y: 64
         width: 64
         height: 64
       alignment: 9
@@ -367,7 +367,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 988dedc941520674296510f8a3d17dc7
+      spriteID: 8e04e2f716542484b9cb151c2468700e
       internalID: 41377934
       vertices: []
       indices: 
@@ -378,7 +378,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 192
+        y: 0
         width: 64
         height: 64
       alignment: 9
@@ -389,7 +389,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: be3c90d17b6ce584986a1d50ba08e59a
+      spriteID: da46afa05cd9bbc4da3662da782bbb63
       internalID: -2018434804
       vertices: []
       indices: 
@@ -400,7 +400,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 64
-        y: 192
+        y: 0
         width: 64
         height: 64
       alignment: 9
@@ -411,7 +411,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0841c93a7ec19524b9f56140cc59bf6f
+      spriteID: 97acd451fdbe6434fbe0e50d61b506cd
       internalID: -909975130
       vertices: []
       indices: 
@@ -422,7 +422,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 128
-        y: 192
+        y: 0
         width: 64
         height: 64
       alignment: 9
@@ -433,7 +433,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 28d3fb53afb74624080183377fb34d35
+      spriteID: 4571caeb6d12fa04ab0e4601d8c24e52
       internalID: 1402616144
       vertices: []
       indices: 
@@ -444,7 +444,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 192
-        y: 192
+        y: 0
         width: 64
         height: 64
       alignment: 9
@@ -455,272 +455,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ff0c87004a28cd145bdd40f454d79ca8
+      spriteID: fd7450a7c192c074fa5adb6e0b634d98
       internalID: 993332519
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: AxeCleave_0
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 128
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a6d01212485921d4cb68af295ed83039
-      internalID: -1060971213
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: AxeCleave_1
-      rect:
-        serializedVersion: 2
-        x: 64
-        y: 128
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a76c82d11d41a04409a69ae337b2270c
-      internalID: 74322657
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: AxeCleave_2
-      rect:
-        serializedVersion: 2
-        x: 128
-        y: 128
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f7eeaa3d355c6a142816d37ae3b33fd9
-      internalID: 323975362
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: AxeCleave_3
-      rect:
-        serializedVersion: 2
-        x: 192
-        y: 128
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: ac038056909ce4d4fbd73141e08b0481
-      internalID: 194259924
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: DaggerCross_0
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 64
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 905786c38b044304db95f43305417252
-      internalID: -1003965582
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: DaggerCross_1
-      rect:
-        serializedVersion: 2
-        x: 64
-        y: 64
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 80578b2c3de67b9428da2e7321012944
-      internalID: -2146417801
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: DaggerCross_2
-      rect:
-        serializedVersion: 2
-        x: 128
-        y: 64
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: ae56a8b9d4ca30b4ab05561b06204178
-      internalID: -1757384713
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: DaggerCross_3
-      rect:
-        serializedVersion: 2
-        x: 192
-        y: 64
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: ce5c81760d73a024ea28df13f68e7103
-      internalID: -832379296
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: CrossbowBolt_0
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4c9a01634a50d674ba45d17f944f8db6
-      internalID: 251172369
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: CrossbowBolt_1
-      rect:
-        serializedVersion: 2
-        x: 64
-        y: 0
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f3db74b99c4a9664c9d71010f477ed8f
-      internalID: -1952846863
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: CrossbowBolt_2
-      rect:
-        serializedVersion: 2
-        x: 128
-        y: 0
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 76fe832d8d06cc34ea24f5fe2c6d7dfa
-      internalID: 776885287
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: CrossbowBolt_3
-      rect:
-        serializedVersion: 2
-        x: 192
-        y: 0
-        width: 64
-        height: 64
-      alignment: 9
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 91e8ca8b5cdb22a45bf2218e3b5f5f08
-      internalID: -1476359807
       vertices: []
       indices: 
       edges: []
@@ -743,18 +479,6 @@ TextureImporter:
       ArcaneCast_1: 2120553241
       ArcaneCast_2: 1137420691
       ArcaneCast_3: 41377934
-      AxeCleave_0: -1060971213
-      AxeCleave_1: 74322657
-      AxeCleave_2: 323975362
-      AxeCleave_3: 194259924
-      CrossbowBolt_0: 251172369
-      CrossbowBolt_1: -1952846863
-      CrossbowBolt_2: 776885287
-      CrossbowBolt_3: -1476359807
-      DaggerCross_0: -1003965582
-      DaggerCross_1: -2146417801
-      DaggerCross_2: -1757384713
-      DaggerCross_3: -832379296
       KatanaSlash_0: 1809447189
       KatanaSlash_1: -725801700
       KatanaSlash_2: -850331570

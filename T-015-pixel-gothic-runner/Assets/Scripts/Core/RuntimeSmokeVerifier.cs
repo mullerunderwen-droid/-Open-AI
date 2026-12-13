@@ -367,7 +367,8 @@ namespace GothicRunner.Core
                     invMgr.EquipOrUse(slotIdx);
                     yield return null;
                     if (combat.GetWeaponClass() != expectedClasses[i]) all6Ok = false;
-                    if (wepVis == null || wepVis.CurrentEquippedWeaponId != testIds[i] || wepVis.CurrentWeaponSprite == null) all6Ok = false;
+                    var eqNow = invMgr.GetEquipped(EquipSlot.Weapon);
+                    if (wepVis == null || !wepVis.IsUsingUnarmedBody || wepVis.CurrentEquippedWeaponId != testIds[i] || wepVis.CurrentWeaponSprite == null || eqNow == null || wepVis.CurrentWeaponSprite != eqNow.icon) all6Ok = false;
                     else seenSprites.Add(wepVis.CurrentWeaponSprite);
 
                     if (expectedClasses[i] == WeaponClass.Staff || expectedClasses[i] == WeaponClass.Crossbow)

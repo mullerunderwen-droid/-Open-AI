@@ -25,6 +25,11 @@ namespace GothicRunner.EditorTools
                 new[] { "Idle", "Run", "Jump", "Fall", "Dash", "Attack1", "Attack2", "Attack3", "HeavyAttack", "Hit" },
                 new Vector2(0.5f, 4f / 96f));
 
+            ConfigureGrid("Characters/Player_Sheet_Unarmed.png", 96, 96, 6, 10,
+                new[] { 4, 6, 2, 2, 3, 4, 4, 4, 4, 2 },
+                new[] { "Idle", "Run", "Jump", "Fall", "Dash", "Attack1", "Attack2", "Attack3", "HeavyAttack", "Hit" },
+                new Vector2(0.5f, 4f / 96f));
+
             string[] enemies =
             {
                 "Enemies/Enemy_GhoulButcher.png",
@@ -60,15 +65,10 @@ namespace GothicRunner.EditorTools
             ConfigureGrid("FX/Projectiles.png", 32, 32, 4, 1,
                 new[] { 4 }, new[] { "Proj" }, new Vector2(0.5f, 0.5f));
 
-            ConfigureGrid("FX/WeaponVFX_Sheet.png", 64, 64, 4, 7,
-                new[] { 4, 4, 4, 4, 4, 4, 4 },
-                new[] { "SwordSlash", "KatanaSlash", "ArcaneCast", "ParryCross", "AxeCleave", "DaggerCross", "CrossbowBolt" },
+            ConfigureGrid("FX/WeaponVFX_Sheet.png", 64, 64, 4, 4,
+                new[] { 4, 4, 4, 4 },
+                new[] { "SwordSlash", "KatanaSlash", "ArcaneCast", "ParryCross" },
                 new Vector2(0.5f, 0.5f));
-
-            ConfigureGrid("FX/HeroWeapons_Sheet.png", 32, 64, 10, 1,
-                new[] { 10 },
-                new[] { "HeroWep" },
-                new Vector2(0.5f, 12f / 64f));
 
             ConfigureGrid("FX/Particles_Sheet.png", 32, 32, 4, 2,
                 new[] { 4, 4 },
@@ -296,9 +296,6 @@ namespace GothicRunner.EditorTools
             vfx.katanaSlashFrames = LoadRow("FX/WeaponVFX_Sheet.png", "KatanaSlash", 4);
             vfx.arcaneCastFrames = LoadRow("FX/WeaponVFX_Sheet.png", "ArcaneCast", 4);
             vfx.parryCrossFrames = LoadRow("FX/WeaponVFX_Sheet.png", "ParryCross", 4);
-            vfx.axeCleaveFrames = LoadRow("FX/WeaponVFX_Sheet.png", "AxeCleave", 4);
-            vfx.daggerCrossFrames = LoadRow("FX/WeaponVFX_Sheet.png", "DaggerCross", 4);
-            vfx.crossbowBoltFrames = LoadRow("FX/WeaponVFX_Sheet.png", "CrossbowBolt", 4);
             var spA = LoadRow("FX/Particles_Sheet.png", "SparkA", 4);
             var spB = LoadRow("FX/Particles_Sheet.png", "SparkB", 4);
             var all = new Sprite[8];
@@ -313,30 +310,16 @@ namespace GothicRunner.EditorTools
         public static void WireHeroWeaponVisual(GothicRunner.Player.PlayerEquippedWeaponVisual vis)
         {
             if (vis == null) return;
-            var sprites = LoadRow("FX/HeroWeapons_Sheet.png", "HeroWep", 10);
-            string[] ids =
-            {
-                "Item_Longsword",
-                "Item_Katana",
-                "Item_CrimsonKatana",
-                "Item_Dagger",
-                "Item_BattleAxe",
-                "Item_PlagueCleaver",
-                "Item_EclipseGreatsword",
-                "Item_MagicStaff",
-                "Item_AbyssalStaff",
-                "Item_Crossbow"
-            };
-            vis.weaponVisuals = new List<GothicRunner.Player.WeaponVisualEntry>();
-            for (int i = 0; i < ids.Length; i++)
-            {
-                Sprite sp = (sprites != null && i < sprites.Length) ? sprites[i] : null;
-                vis.weaponVisuals.Add(new GothicRunner.Player.WeaponVisualEntry
-                {
-                    itemId = ids[i],
-                    sprite = sp
-                });
-            }
+            vis.unarmedIdleFrames = LoadRow("Characters/Player_Sheet_Unarmed.png", "Idle", 4);
+            vis.unarmedRunFrames = LoadRow("Characters/Player_Sheet_Unarmed.png", "Run", 6);
+            vis.unarmedJumpFrames = LoadRow("Characters/Player_Sheet_Unarmed.png", "Jump", 2);
+            vis.unarmedFallFrames = LoadRow("Characters/Player_Sheet_Unarmed.png", "Fall", 2);
+            vis.unarmedDashFrames = LoadRow("Characters/Player_Sheet_Unarmed.png", "Dash", 3);
+            vis.unarmedHitFrames = LoadRow("Characters/Player_Sheet_Unarmed.png", "Hit", 2);
+            vis.unarmedAttack1Frames = LoadRow("Characters/Player_Sheet_Unarmed.png", "Attack1", 4);
+            vis.unarmedAttack2Frames = LoadRow("Characters/Player_Sheet_Unarmed.png", "Attack2", 4);
+            vis.unarmedAttack3Frames = LoadRow("Characters/Player_Sheet_Unarmed.png", "Attack3", 4);
+            vis.unarmedHeavyAttackFrames = LoadRow("Characters/Player_Sheet_Unarmed.png", "HeavyAttack", 4);
         }
     }
 }
