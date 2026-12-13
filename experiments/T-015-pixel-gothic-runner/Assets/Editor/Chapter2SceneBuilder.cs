@@ -57,10 +57,10 @@ namespace GothicRunner.EditorTools
             gLight.color = new Color(0.62f, 0.78f, 0.66f, 1f);
             gLight.intensity = 0.66f;
 
-            // 2. Parallax Backgrounds (Chapter 2)
+            // 2. Parallax Backgrounds (Chapter 2 Cistern & Foundry)
             var bgRoot = new GameObject("ParallaxBackgroundRoot");
-            AddParallax(bgRoot.transform, "BG_Far", camGo.transform, "Backgrounds/BG_Far.png", 0.15f, 0.03f, "BackgroundFar", 0, new Color(0.84f, 0.92f, 0.86f, 1f), 7.5f);
-            AddParallax(bgRoot.transform, "BG_Mid", camGo.transform, "Backgrounds/BG_Mid.png", 0.45f, 0.08f, "BackgroundMid", 0, new Color(0.76f, 0.88f, 0.78f, 0.95f), 7.0f);
+            AddParallax(bgRoot.transform, "BG_Far", camGo.transform, "Backgrounds/BG_Far_Cistern.png", 0.15f, 0.03f, "BackgroundFar", 0, new Color(0.92f, 0.96f, 0.94f, 1f), 7.5f);
+            AddParallax(bgRoot.transform, "BG_Mid", camGo.transform, "Backgrounds/BG_Mid_Foundry.png", 0.45f, 0.08f, "BackgroundMid", 0, new Color(0.95f, 0.95f, 0.98f, 0.92f), 7.0f);
             AddParallax(bgRoot.transform, "BG_Near", camGo.transform, "Backgrounds/BG_Near.png", 1.15f, 0.14f, "ParallaxNear", 0, new Color(0.85f, 0.95f, 0.88f, 0.55f), 6.2f);
 
             // 3. Tilemap Grid & Colliders
@@ -87,7 +87,7 @@ namespace GothicRunner.EditorTools
             // 7. Systems
             var sysGo = new GameObject("GameSystems");
             sysGo.AddComponent<HitstopAndShakeManager>();
-            sysGo.AddComponent<CombatVfxSpawner>();
+            Chapter1AssetImporter.WireDrawnVfx(sysGo.AddComponent<CombatVfxSpawner>());
             sysGo.AddComponent<QuestManager>();
             var atmo = sysGo.AddComponent<ZoneAtmosphereController>();
             atmo.globalLight = gLight;
@@ -249,6 +249,8 @@ namespace GothicRunner.EditorTools
             var assn = BuildEnemy(ch2, "Enemy_ShadowAssassin", typeof(AssassinCultistAI), "Enemies/Enemy_ShadowAssassin.png", items["ManaPotion"], litMat, rimMat, new Color(0.85f, 0.25f, 0.95f, 0.4f));
             var garg = BuildEnemy(ch1, "Enemy_GargoyleBat", typeof(FlyingGargoyleAI), "Enemies/Enemy_GargoyleBat.png", items["RubyRing"], litMat, rimMat, new Color(0.5f, 0.9f, 1f, 0.35f));
             var shield = BuildEnemy(ch1, "Enemy_SkeletonShield", typeof(ShieldSkeletonAI), "Enemies/Enemy_SkeletonShield.png", items["HealthPotion"], litMat, rimMat, new Color(0.65f, 0.78f, 1f, 0.35f));
+            var automaton = BuildEnemy(ch2, "Enemy_IronMaidenAutomaton", typeof(ShieldSkeletonAI), "Enemies/Enemy_IronMaidenAutomaton.png", items["ManaPotion"], litMat, rimMat, new Color(1f, 0.65f, 0.25f, 0.45f));
+            automaton.GetComponent<EnemyBase>().enemyTitle = "发条铁处女卫士";
             var hound = BuildEnemy(ch1, "Enemy_PlagueHound", typeof(PlagueHoundAI), "Enemies/Enemy_PlagueHound.png", items["HealthPotion"], litMat, rimMat, new Color(0.45f, 0.95f, 0.5f, 0.35f));
 
             // Ground & Upper spawns (strictly on solid ground!)
@@ -256,8 +258,10 @@ namespace GothicRunner.EditorTools
                 Object.Instantiate(alch, new Vector3(x, x < 45f ? 8.2f : 2.2f, 0f), Quaternion.identity);
             foreach (float x in new[] { 68f, 102f, 198f, 286f, 366f, 408f })
                 Object.Instantiate(assn, new Vector3(x, 2.2f, 0f), Quaternion.identity);
-            foreach (float x in new[] { 165f, 248f })
-                Object.Instantiate(shield, new Vector3(x, 2.2f, 0f), Quaternion.identity);
+            Object.Instantiate(shield, new Vector3(165f, 2.2f, 0f), Quaternion.identity);
+            Object.Instantiate(automaton, new Vector3(186f, 16.2f, 0f), Quaternion.identity);
+            Object.Instantiate(automaton, new Vector3(260f, 2.2f, 0f), Quaternion.identity);
+            Object.Instantiate(automaton, new Vector3(290f, 2.2f, 0f), Quaternion.identity);
             Object.Instantiate(hound, new Vector3(52f, 5.2f, 0f), Quaternion.identity);
             Object.Instantiate(hound, new Vector3(136f, 2.2f, 0f), Quaternion.identity);
             Object.Instantiate(assn, new Vector3(195f, 16.2f, 0f), Quaternion.identity);
@@ -297,7 +301,7 @@ namespace GothicRunner.EditorTools
             gate.arenaCameraCenter = new Vector2(448f, 5.8f);
 
             Object.DestroyImmediate(alch); Object.DestroyImmediate(assn); Object.DestroyImmediate(garg);
-            Object.DestroyImmediate(shield); Object.DestroyImmediate(hound); Object.DestroyImmediate(elite);
+            Object.DestroyImmediate(shield); Object.DestroyImmediate(automaton); Object.DestroyImmediate(hound); Object.DestroyImmediate(elite);
         }
 
         private static GameObject BuildEnemy(string artFolder, string name, System.Type aiType, string sheetPath, EquipmentItemSO drop, Material litMat, Material rimMat, Color rimCol)

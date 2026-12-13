@@ -555,7 +555,7 @@ namespace GothicRunner.Combat
                 {
                     if (frameIdx == 1)
                     {
-                        CombatVfxSpawner.SpawnSlashArc(transform.position, stepCaptured, _motor.FacingDir);
+                        CombatVfxSpawner.SpawnWeaponSwingVfx(transform.position, arch, stepCaptured, _motor.FacingDir);
                         bool landed = PerformOverlapHit(mult, false, new Vector2(_motor.FacingDir * (stepCaptured == 5 ? 5.6f : 3.8f), 2.4f), box, centerOffsetX);
 
                         if (stepCaptured == 5)
@@ -622,6 +622,7 @@ namespace GothicRunner.Combat
                 {
                     if (frameIdx == 2)
                     {
+                        CombatVfxSpawner.SpawnWeaponSwingVfx(transform.position, arch, 5, _motor.FacingDir);
                         PerformOverlapHit(mult, true, new Vector2(_motor.FacingDir * 7.5f, 4.0f), attackBoxSize, 0.65f);
                         if (arch == "Cleaver")
                         {

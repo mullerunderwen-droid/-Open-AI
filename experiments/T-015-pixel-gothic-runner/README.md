@@ -2,6 +2,16 @@
 
 2D 横板哥特跑酷动作 RPG（Unity 6 `6000.0.85f2` · 2D URP），现已完整实装 **第一章（灰烬大教堂）、第二章（猩红钟渊与疫病水道）、第三章（深渊圣座与蚀月回廊）** 三部曲全流程与难度升级，同时完整保留经典 `DemoScene`，可在菜单中一键自由切换任意章节或通过关底传送门继承等级与装备连贯推进！
 
+## v4.1.0（美术与音频全面升级：武器独立手操特效 + 8 种粒子 + 新怪物新背景 + 原声弹反/闪避音效与非电子音管弦 BGM）更新要点
+1. **不同武器的独立手操视觉特效 (`WeaponVFX_Sheet.png`)**：
+   - 长剑/巨斧（赤红哥特重斩弧光）、太刀/短匕（青银疾风居合月牙）、法杖/手弩（紫金符文星芒弹与法阵）、完美弹反/五连终结（耀金十字星爆斩）全部接入真实绘制帧动画与独立剑气贴图。
+2. **手绘战斗粒子系统 (`Particles_Sheet.png`)**：
+   - 命中火花、暴击星芒、飞溅血滴、冲刺风尘、弹反金环、奥术符文、火焰余烬、毒瘴气泡 8 种像素粒子替代纯色方块。
+3. **更多怪物、地形与关卡背景**：
+   - 第二章新增 **`Enemy_IronMaidenAutomaton`（发条铁处女卫士）** 与深层地下拱桥/熔炉背景（`BG_Far_Cistern.png`、`BG_Mid_Foundry.png`）；第三章新增 **`Enemy_VoidSeraph`（虚空堕落炽天使）** 与碎裂蚀月星穹背景（`BG_Far_Eclipse.png`、`BG_Mid_Astral.png`）。
+4. **原声级弹反/闪避音效与非电子音 BGM**：
+   - 彻底告别电子音合成器：使用 **Karplus-Strong 物理建模拨弦鲁特琴/竖琴**、**低通温暖弦乐合奏**、**大教堂管风琴**、**框鼓/定音鼓** 与 **大教堂混响** 重写 4 首 BGM；使用 **空气动力学布料风声 (`SFX_Dash.wav`)** 与 **钢刃模态共振 + 大教堂铜钟 (`SFX_ParryClang.wav` / `SFX_ParrySuccess.wav`)** 重写闪避与弹反音效。
+
 ## v4.0.0（硬核战斗重塑 + 五连轻击 ABCD 评级 + 重击蓄力冷却 + 弹反音效 + 三章差异化地形与新陷阱）更新要点
 1. **硬核数值与防秒杀平衡**：
    - 削减玩家基础血量（`82`）与基础攻击（`9`）及全装备加成，提高全章节怪物血量与伤害倍率（第一章 `1.20x`、第二章 `1.55x/1.45x`、第三章 `1.95x/1.70x`），彻底杜绝一刀秒怪。
@@ -34,5 +44,5 @@
    - 击败第一章/第二章关底 Boss 后开启传送门，踏入可**完整继承角色等级、技能点、装备与背包**进入下一章；菜单底部新增 `[第一章]` `[第二章]` `[第三章]` `[经典 Demo]` 快捷切换（直跳二/三章自动配发均衡起步等级与神兵）。
 
 ## 直接运行
-- **Windows**：解压 `Releases/PixelGothicRunner-v4.0.0-Windows-x64.zip` 后双击 [`启动游戏.bat`](启动游戏.bat)。
-- **Android**：下载安装 `Releases/PixelGothicRunner-v4.0.0-signed-arm64.apk`（`com.opussandbox.pixelgothicrunner`，`v4.0.0` / `versionCode 400` / `minSdk 23` / `targetSdk 34` / 零 Data Descriptor `v1+v2+v3` 签名，约 55.2 MB）。若手机曾安装过早期调试签名版，请先卸载旧版再安装。
+- **Windows**：解压 `Releases/PixelGothicRunner-v4.1.0-Windows-x64.zip` 后双击 [`启动游戏.bat`](启动游戏.bat)。
+- **Android**：下载安装 `Releases/PixelGothicRunner-v4.1.0-signed-arm64.apk`（`com.opussandbox.pixelgothicrunner`，`v4.1.0` / `versionCode 410` / `minSdk 23` / `targetSdk 34` / 零 Data Descriptor `v1+v2+v3` 签名，约 54.6 MB）。若手机曾安装过早期调试签名版，请先卸载旧版再安装。

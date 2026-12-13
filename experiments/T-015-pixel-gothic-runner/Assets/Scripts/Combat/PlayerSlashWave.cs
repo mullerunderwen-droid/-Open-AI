@@ -24,8 +24,19 @@ namespace GothicRunner.Combat
             go.transform.localScale = new Vector3(scale.x * (dir.x >= 0 ? 1f : -1f), scale.y, 1f);
 
             var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = GothicRunner.UI.GothicUiTheme.GetSolidWhiteSprite();
-            sr.color = color;
+            Sprite drawn = null;
+            var vfx = CombatVfxSpawner.Instance;
+            if (vfx != null)
+            {
+                if (!piercing && vfx.arcaneCastFrames != null && vfx.arcaneCastFrames.Length > 1)
+                    drawn = vfx.arcaneCastFrames[1];
+                else if (isHeavy && vfx.parryCrossFrames != null && vfx.parryCrossFrames.Length > 1 && color.g > 0.7f)
+                    drawn = vfx.parryCrossFrames[1];
+                else if (vfx.swordSlashFrames != null && vfx.swordSlashFrames.Length > 2)
+                    drawn = vfx.swordSlashFrames[2];
+            }
+            sr.sprite = drawn != null ? drawn : GothicRunner.UI.GothicUiTheme.GetSolidWhiteSprite();
+            sr.color = drawn != null ? Color.white : color;
             sr.sortingLayerName = "Actors";
             sr.sortingOrder = 16;
 

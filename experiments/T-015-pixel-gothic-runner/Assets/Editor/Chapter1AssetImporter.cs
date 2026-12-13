@@ -60,19 +60,29 @@ namespace GothicRunner.EditorTools
             ConfigureGrid("FX/Projectiles.png", 32, 32, 4, 1,
                 new[] { 4 }, new[] { "Proj" }, new Vector2(0.5f, 0.5f));
 
+            ConfigureGrid("FX/WeaponVFX_Sheet.png", 64, 64, 4, 4,
+                new[] { 4, 4, 4, 4 },
+                new[] { "SwordSlash", "KatanaSlash", "ArcaneCast", "ParryCross" },
+                new Vector2(0.5f, 0.5f));
+
+            ConfigureGrid("FX/Particles_Sheet.png", 32, 32, 4, 2,
+                new[] { 4, 4 },
+                new[] { "SparkA", "SparkB" },
+                new Vector2(0.5f, 0.5f));
+
             foreach (var zone in new[] { "Courtyard", "Belltower", "Catacomb", "Cathedral" })
                 ConfigureTileset($"Tiles/Tileset_{zone}.png");
 
             ImportChapterFolder(
                 Chapter2ArtFolder,
-                new[] { "Enemies/Enemy_PlagueAlchemist.png", "Enemies/Enemy_ShadowAssassin.png" },
+                new[] { "Enemies/Enemy_PlagueAlchemist.png", "Enemies/Enemy_ShadowAssassin.png", "Enemies/Enemy_IronMaidenAutomaton.png" },
                 "Bosses/Elite_BloodInquisitor.png",
                 "Bosses/Boss_CrimsonArchbishop.png",
                 new[] { "Sewers", "Foundry", "BloodPrison", "PlagueSanctum" });
 
             ImportChapterFolder(
                 Chapter3ArtFolder,
-                new[] { "Enemies/Enemy_AbyssWraith.png", "Enemies/Enemy_EclipseTemplar.png" },
+                new[] { "Enemies/Enemy_AbyssWraith.png", "Enemies/Enemy_EclipseTemplar.png", "Enemies/Enemy_VoidSeraph.png" },
                 "Bosses/Elite_EclipseTribunal.png",
                 "Bosses/Boss_EclipseArchon.png",
                 new[] { "AstralBridge", "VoidSpire", "AbyssRift", "EclipseThrone" });
@@ -85,6 +95,10 @@ namespace GothicRunner.EditorTools
             ConfigureSingleFrom(artFolder, "Backgrounds/BG_Far.png", FilterMode.Bilinear, TextureWrapMode.Repeat, 1024, 32f, TextureImporterCompression.CompressedHQ);
             ConfigureSingleFrom(artFolder, "Backgrounds/BG_Mid.png", FilterMode.Bilinear, TextureWrapMode.Repeat, 1024, 32f, TextureImporterCompression.CompressedHQ);
             ConfigureSingleFrom(artFolder, "Backgrounds/BG_Near.png", FilterMode.Bilinear, TextureWrapMode.Repeat, 1024, 32f, TextureImporterCompression.CompressedHQ);
+            ConfigureSingleFrom(artFolder, "Backgrounds/BG_Far_Cistern.png", FilterMode.Bilinear, TextureWrapMode.Repeat, 1024, 32f, TextureImporterCompression.CompressedHQ);
+            ConfigureSingleFrom(artFolder, "Backgrounds/BG_Mid_Foundry.png", FilterMode.Bilinear, TextureWrapMode.Repeat, 1024, 32f, TextureImporterCompression.CompressedHQ);
+            ConfigureSingleFrom(artFolder, "Backgrounds/BG_Far_Eclipse.png", FilterMode.Bilinear, TextureWrapMode.Repeat, 1024, 32f, TextureImporterCompression.CompressedHQ);
+            ConfigureSingleFrom(artFolder, "Backgrounds/BG_Mid_Astral.png", FilterMode.Bilinear, TextureWrapMode.Repeat, 1024, 32f, TextureImporterCompression.CompressedHQ);
 
             foreach (var e in enemyPaths)
             {
@@ -268,6 +282,24 @@ namespace GothicRunner.EditorTools
                 result[kv.Key] = tile;
             }
             return result;
+        }
+
+        public static void WireDrawnVfx(GothicRunner.Combat.CombatVfxSpawner vfx)
+        {
+            if (vfx == null) return;
+            vfx.swordSlashFrames = LoadRow("FX/WeaponVFX_Sheet.png", "SwordSlash", 4);
+            vfx.katanaSlashFrames = LoadRow("FX/WeaponVFX_Sheet.png", "KatanaSlash", 4);
+            vfx.arcaneCastFrames = LoadRow("FX/WeaponVFX_Sheet.png", "ArcaneCast", 4);
+            vfx.parryCrossFrames = LoadRow("FX/WeaponVFX_Sheet.png", "ParryCross", 4);
+            var spA = LoadRow("FX/Particles_Sheet.png", "SparkA", 4);
+            var spB = LoadRow("FX/Particles_Sheet.png", "SparkB", 4);
+            var all = new Sprite[8];
+            for (int i = 0; i < 4; i++)
+            {
+                all[i] = spA != null && i < spA.Length ? spA[i] : null;
+                all[i + 4] = spB != null && i < spB.Length ? spB[i] : null;
+            }
+            vfx.particleSprites = all;
         }
     }
 }

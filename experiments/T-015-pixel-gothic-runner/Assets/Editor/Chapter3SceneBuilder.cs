@@ -57,10 +57,10 @@ namespace GothicRunner.EditorTools
             gLight.color = new Color(0.72f, 0.64f, 0.94f, 1f);
             gLight.intensity = 0.68f;
 
-            // 2. Parallax Backgrounds (Chapter 3)
+            // 2. Parallax Backgrounds (Chapter 3 Eclipse & Astral Spires)
             var bgRoot = new GameObject("ParallaxBackgroundRoot");
-            AddParallax(bgRoot.transform, "BG_Far", camGo.transform, "Backgrounds/BG_Far.png", 0.15f, 0.03f, "BackgroundFar", 0, new Color(0.88f, 0.84f, 0.98f, 1f), 7.5f);
-            AddParallax(bgRoot.transform, "BG_Mid", camGo.transform, "Backgrounds/BG_Mid.png", 0.45f, 0.08f, "BackgroundMid", 0, new Color(0.82f, 0.78f, 0.96f, 0.95f), 7.0f);
+            AddParallax(bgRoot.transform, "BG_Far", camGo.transform, "Backgrounds/BG_Far_Eclipse.png", 0.15f, 0.03f, "BackgroundFar", 0, new Color(0.95f, 0.92f, 1f, 1f), 7.5f);
+            AddParallax(bgRoot.transform, "BG_Mid", camGo.transform, "Backgrounds/BG_Mid_Astral.png", 0.45f, 0.08f, "BackgroundMid", 0, new Color(0.92f, 0.88f, 1f, 0.92f), 7.0f);
             AddParallax(bgRoot.transform, "BG_Near", camGo.transform, "Backgrounds/BG_Near.png", 1.15f, 0.14f, "ParallaxNear", 0, new Color(0.92f, 0.88f, 1f, 0.55f), 6.2f);
 
             // 3. Tilemap Grid & Colliders
@@ -87,7 +87,7 @@ namespace GothicRunner.EditorTools
             // 7. Systems
             var sysGo = new GameObject("GameSystems");
             sysGo.AddComponent<HitstopAndShakeManager>();
-            sysGo.AddComponent<CombatVfxSpawner>();
+            Chapter1AssetImporter.WireDrawnVfx(sysGo.AddComponent<CombatVfxSpawner>());
             sysGo.AddComponent<QuestManager>();
             var atmo = sysGo.AddComponent<ZoneAtmosphereController>();
             atmo.globalLight = gLight;
@@ -235,6 +235,8 @@ namespace GothicRunner.EditorTools
             var ch1 = Chapter1AssetImporter.ArtFolder;
 
             var wraith = BuildEnemy(ch3, "Enemy_AbyssWraith", typeof(AbyssWraithAI), "Enemies/Enemy_AbyssWraith.png", items["EclipseElixir"], litMat, rimMat, new Color(0.8f, 0.35f, 1f, 0.45f));
+            var seraph = BuildEnemy(ch3, "Enemy_VoidSeraph", typeof(AbyssWraithAI), "Enemies/Enemy_VoidSeraph.png", items["EclipseElixir"], litMat, rimMat, new Color(0.95f, 0.78f, 1f, 0.55f));
+            seraph.GetComponent<EnemyBase>().enemyTitle = "虚空堕落炽天使";
             var templar = BuildEnemy(ch3, "Enemy_EclipseTemplar", typeof(ShieldSkeletonAI), "Enemies/Enemy_EclipseTemplar.png", items["HealthPotion"], litMat, rimMat, new Color(1f, 0.82f, 0.45f, 0.45f));
             var assn = BuildEnemy(ch2, "Enemy_ShadowAssassin", typeof(AssassinCultistAI), "Enemies/Enemy_ShadowAssassin.png", items["ManaPotion"], litMat, rimMat, new Color(0.85f, 0.25f, 0.95f, 0.4f));
             var alch = BuildEnemy(ch2, "Enemy_PlagueAlchemist", typeof(PlagueAlchemistAI), "Enemies/Enemy_PlagueAlchemist.png", items["HealthPotion"], litMat, rimMat, new Color(0.35f, 1f, 0.45f, 0.4f));
@@ -254,9 +256,11 @@ namespace GothicRunner.EditorTools
             Object.Instantiate(templar, new Vector3(386f, 10.2f, 0f), Quaternion.identity);
             Object.Instantiate(assn, new Vector3(422f, 13.2f, 0f), Quaternion.identity);
 
-            // Hovering Abyss Wraiths
-            foreach (Vector3 pos in new[] { new Vector3(60f, 9.5f, 0f), new Vector3(112f, 11.5f, 0f), new Vector3(205f, 25.0f, 0f), new Vector3(284f, 10.5f, 0f), new Vector3(406f, 14.5f, 0f) })
+            // Hovering Abyss Wraiths & Void Seraphs
+            foreach (Vector3 pos in new[] { new Vector3(60f, 9.5f, 0f), new Vector3(205f, 25.0f, 0f), new Vector3(406f, 14.5f, 0f) })
                 Object.Instantiate(wraith, pos, Quaternion.identity);
+            foreach (Vector3 pos in new[] { new Vector3(112f, 11.5f, 0f), new Vector3(220f, 24.5f, 0f), new Vector3(284f, 10.5f, 0f) })
+                Object.Instantiate(seraph, pos, Quaternion.identity);
 
             // Mid-Chapter Elite Arena (325..374, Y=9)
             var eEntGo = new GameObject("Ch3EliteEntWall");
@@ -289,7 +293,7 @@ namespace GothicRunner.EditorTools
             gate.leftLockWall = lwCol;
             gate.arenaCameraCenter = new Vector2(464f, 16.5f);
 
-            Object.DestroyImmediate(wraith); Object.DestroyImmediate(templar); Object.DestroyImmediate(assn);
+            Object.DestroyImmediate(wraith); Object.DestroyImmediate(seraph); Object.DestroyImmediate(templar); Object.DestroyImmediate(assn);
             Object.DestroyImmediate(alch); Object.DestroyImmediate(zealot); Object.DestroyImmediate(elite);
         }
 

@@ -164,6 +164,7 @@ namespace GothicRunner.EditorTools
             // 6. Managers & Audio & SaveLoad
             var sysGo = new GameObject("GameSystems");
             sysGo.AddComponent<HitstopAndShakeManager>();
+            Chapter1AssetImporter.WireDrawnVfx(sysGo.AddComponent<CombatVfxSpawner>());
             sysGo.AddComponent<QuestManager>();
             var saveMgr = sysGo.AddComponent<SaveLoadManager>();
             saveMgr.SetItemCatalog(new List<EquipmentItemSO>(items.Values));
