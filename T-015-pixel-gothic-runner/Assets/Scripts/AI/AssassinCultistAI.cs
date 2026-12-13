@@ -17,7 +17,7 @@ namespace GothicRunner.AI
 
         [SerializeField] private float moveSpeed = 6.2f;
         [SerializeField] private float blinkTriggerRange = 4.6f;
-        [SerializeField] private int strikeDamage = 24;
+        [SerializeField] private int strikeDamage = 30;
 
         private enum State { Patrol, Stalk, BlinkWindup, Recover }
         private State _state = State.Patrol;
@@ -27,7 +27,7 @@ namespace GothicRunner.AI
 
         protected override void Awake()
         {
-            maxHp = 115;
+            maxHp = 135;
             expReward = 85;
             enemyTitle = "暗影割喉者";
             aggroRange = 14f;

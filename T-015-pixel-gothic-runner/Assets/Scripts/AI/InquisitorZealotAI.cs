@@ -13,7 +13,7 @@ namespace GothicRunner.AI
         public Sprite projectileSprite;
 
         [SerializeField] private float projectileSpeed = 10.2f;
-        [SerializeField] private float attackDamage = 17f;
+        [SerializeField] private float attackDamage = 23f;
 
         private enum State { Idle, CastWindup, Cooldown }
         private State _state = State.Idle;
@@ -21,7 +21,7 @@ namespace GothicRunner.AI
 
         protected override void Awake()
         {
-            maxHp = 78;
+            maxHp = 96;
             expReward = 65;
             enemyTitle = "审判狂信徒";
             aggroRange = 15f;
@@ -98,7 +98,7 @@ namespace GothicRunner.AI
                 var col = go.AddComponent<CircleCollider2D>();
                 col.isTrigger = true;
                 col.radius = 0.25f;
-                go.AddComponent<CursedProjectile>().Launch(dir, projectileSpeed, attackDamage, gameObject);
+                go.AddComponent<CursedProjectile>().Launch(dir, projectileSpeed, attackDamage * damageMultiplier, gameObject);
             }
             GameEvents.RaiseSfxRequested(SfxId.ProjectileCast);
         }

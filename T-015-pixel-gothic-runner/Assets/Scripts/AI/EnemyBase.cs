@@ -37,6 +37,7 @@ namespace GothicRunner.AI
         private GameObject _hpBarRoot;
         private GameObject _telegraphGo;
         private bool _combatTracked;
+        private float _parryVulnerableTimer;
 
         public int CurrentHealth => CurrentHp;
         public bool IsDeadState => IsDead;
@@ -113,6 +114,9 @@ namespace GothicRunner.AI
                 }
             }
 
+            if (_parryVulnerableTimer > 0f)
+                _parryVulnerableTimer -= Time.deltaTime;
+
             if (IsStaggered)
             {
                 StaggerTimer -= Time.deltaTime;
@@ -128,7 +132,9 @@ namespace GothicRunner.AI
         {
             if (IsDead) return false;
 
-            int dmg = Mathf.Max(1, Mathf.RoundToInt(info.amount));
+            float scaledAmount = info.amount * (_parryVulnerableTimer > 0f ? 1.35f : 1f);
+            int dmg = Mathf.Max(1, Mathf.RoundToInt(scaledAmount));
+            info.amount = dmg;
             CurrentHp = Mathf.Max(0, CurrentHp - dmg);
             Rim?.TriggerHitFlash(0.09f);
             UpdateHealthBar();
@@ -152,7 +158,7 @@ namespace GothicRunner.AI
         protected virtual void OnDamaged(DamageInfo info) { }
         protected virtual void OnStaggerEnded() { }
 
-        public virtual void ApplyParryStagger(float duration = 1.25f)
+        public virtual void ApplyParryStagger(float duration = 2.0f)
         {
             if (IsDead) return;
             if (transform.position.y < -6f)
@@ -162,14 +168,15 @@ namespace GothicRunner.AI
             }
             IsStaggered = true;
             StaggerTimer = duration;
+            _parryVulnerableTimer = Mathf.Max(_parryVulnerableTimer, 4.0f);
             ShowTelegraph(false);
-            Rim?.TriggerTemporaryRim(new Color(1f, 0.85f, 0.2f, 0.9f), duration);
+            Rim?.TriggerTemporaryRim(new Color(1f, 0.85f, 0.2f, 0.95f), duration);
         }
 
         private void HandleParrySucceeded(GameObject attacker)
         {
             if (attacker == gameObject)
-                ApplyParryStagger(1.35f);
+                ApplyParryStagger(2.1f);
         }
 
         protected void SetCombatAggro(bool active)

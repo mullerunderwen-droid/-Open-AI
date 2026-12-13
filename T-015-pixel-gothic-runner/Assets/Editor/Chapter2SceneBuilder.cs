@@ -41,11 +41,11 @@ namespace GothicRunner.EditorTools
             var cam = camGo.AddComponent<Camera>();
             cam.orthographic = true; cam.orthographicSize = 7.2f;
             cam.backgroundColor = new Color(0.03f, 0.05f, 0.05f, 1f);
-            cam.transform.position = new Vector3(10f, 4.5f, -10f);
+            cam.transform.position = new Vector3(10f, 11.5f, -10f);
             camGo.AddComponent<AudioListener>();
             camGo.AddComponent<UniversalAdditionalCameraData>().renderPostProcessing = true;
             var camCtrl = camGo.AddComponent<CameraController2D>();
-            camCtrl.SetWorldBounds(new Vector2(8f, -1f), new Vector2(468f, 28f));
+            camCtrl.SetWorldBounds(new Vector2(8f, -4f), new Vector2(468f, 28f));
 
             var volGo = new GameObject("GlobalPostProcessVolume");
             var vol = volGo.AddComponent<Volume>();
@@ -57,15 +57,16 @@ namespace GothicRunner.EditorTools
             gLight.color = new Color(0.62f, 0.78f, 0.66f, 1f);
             gLight.intensity = 0.66f;
 
-            // 2. Parallax Backgrounds (Chapter 2)
+            // 2. Parallax Backgrounds (Chapter 2 Cistern & Foundry)
             var bgRoot = new GameObject("ParallaxBackgroundRoot");
-            AddParallax(bgRoot.transform, "BG_Far", camGo.transform, "Backgrounds/BG_Far.png", 0.15f, 0.03f, "BackgroundFar", 0, new Color(0.84f, 0.92f, 0.86f, 1f), 7.5f);
-            AddParallax(bgRoot.transform, "BG_Mid", camGo.transform, "Backgrounds/BG_Mid.png", 0.45f, 0.08f, "BackgroundMid", 0, new Color(0.76f, 0.88f, 0.78f, 0.95f), 7.0f);
+            AddParallax(bgRoot.transform, "BG_Far", camGo.transform, "Backgrounds/BG_Far_Cistern.png", 0.15f, 0.03f, "BackgroundFar", 0, new Color(0.92f, 0.96f, 0.94f, 1f), 7.5f);
+            AddParallax(bgRoot.transform, "BG_Mid", camGo.transform, "Backgrounds/BG_Mid_Foundry.png", 0.45f, 0.08f, "BackgroundMid", 0, new Color(0.95f, 0.95f, 0.98f, 0.92f), 7.0f);
             AddParallax(bgRoot.transform, "BG_Near", camGo.transform, "Backgrounds/BG_Near.png", 1.15f, 0.14f, "ParallaxNear", 0, new Color(0.85f, 0.95f, 0.88f, 0.55f), 6.2f);
 
             // 3. Tilemap Grid & Colliders
             var gridGo = new GameObject("Grid");
             gridGo.AddComponent<Grid>();
+            var decorTm = GothicTerrainDecorator.CreateDecorLayer(gridGo.transform, litMat, new Color(0.52f, 0.60f, 0.54f, 1f));
             var groundTm = CreateTilemapLayer(gridGo.transform, "GroundTilemap", "Ground", 0, litMat);
             var platTm = CreateTilemapLayer(gridGo.transform, "PlatformTilemap", "OneWayPlatform", 1, litMat);
             var collidersRoot = new GameObject("LevelColliders");
@@ -73,12 +74,12 @@ namespace GothicRunner.EditorTools
             var worldRoot = new GameObject("WorldPropsAndTriggers");
 
             // 4. Sculpt 5 Handcrafted Zones (475 units)
-            SculptWorld(groundTm, platTm, collidersRoot.transform, worldRoot.transform, zeroFriction,
+            SculptWorld(decorTm, groundTm, platTm, collidersRoot.transform, worldRoot.transform, zeroFriction,
                 tSewers, tFoundry, tPrison, tSanctum, items, litMat);
 
-            // 5. Player
+            // 5. Player (Spawns on Elevated Sewer Aqueduct Y=10.2!)
             var playerGo = BuildPlayer(items, litMat, rimMat);
-            playerGo.transform.position = new Vector3(5f, 2.2f, 0f);
+            playerGo.transform.position = new Vector3(5f, 10.2f, 0f);
             camCtrl.SetTarget(playerGo.transform);
 
             // 6. Enemies, Mid-Chapter Elite & Final Boss
@@ -87,7 +88,7 @@ namespace GothicRunner.EditorTools
             // 7. Systems
             var sysGo = new GameObject("GameSystems");
             sysGo.AddComponent<HitstopAndShakeManager>();
-            sysGo.AddComponent<CombatVfxSpawner>();
+            Chapter1AssetImporter.WireDrawnVfx(sysGo.AddComponent<CombatVfxSpawner>());
             sysGo.AddComponent<QuestManager>();
             var atmo = sysGo.AddComponent<ZoneAtmosphereController>();
             atmo.globalLight = gLight;
@@ -103,7 +104,7 @@ namespace GothicRunner.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        private static void SculptWorld(Tilemap ground, Tilemap plat, Transform colRoot, Transform worldRoot,
+        private static void SculptWorld(Tilemap decor, Tilemap ground, Tilemap plat, Transform colRoot, Transform worldRoot,
             PhysicsMaterial2D mat, Dictionary<string, Tile> tSewers, Dictionary<string, Tile> tFoundry,
             Dictionary<string, Tile> tPrison, Dictionary<string, Tile> tSanctum,
             Dictionary<string, EquipmentItemSO> items, Material litMat)
@@ -115,83 +116,103 @@ namespace GothicRunner.EditorTools
 
             FillRectWithBox(ground, colRoot, mat, tSewers["Wall_Stone"], -2, 0, -1, 26);
             FillRectWithBox(ground, colRoot, mat, tSanctum["Wall_Stone"], 476, 0, 478, 26);
+            var dartProj = Chapter1AssetImporter.LoadRow("FX/Projectiles.png", "Proj", 4)[1];
 
-            // === ZONE 1: SEWER REFUGE CAMP (0..32) ===
-            FillGroundSurface(ground, colRoot, mat, tSewers, 0, 32, 0, 1);
-            FillOneWay(plat, colRoot, tSewers["Platform_Wood"], 18, 22, 3);
-            FillOneWay(plat, colRoot, tSewers["Platform_Stone"], 24, 29, 4);
-            CreateChest(worldRoot, "Ch2_Chest_CampRoof", new Vector3(26.5f, 5.0f, 0f), sSprites.GetValueOrDefault("Prop_Chest"), items["ShadowDagger"], false, litMat);
-            CreateNpc(worldRoot, "Ch2_NPC_Guide", new Vector3(10f, 2.0f, 0f), sSprites.GetValueOrDefault("Prop_Banner"), "下水道斥候", false, null, litMat);
-            CreateNpc(worldRoot, "Ch2_NPC_Blacksmith", new Vector3(15f, 2.0f, 0f), sSprites.GetValueOrDefault("Prop_Shrine"), "熔炉铁匠", false, items["IronHelmet"], litMat, true, items["HealthPotion"]);
-            CreateCheckpoint(worldRoot, "Ch2_Shrine_Camp", new Vector3(6f, 2.0f, 0f), sSprites.GetValueOrDefault("Prop_Shrine"), litMat);
-            CreateZoneTrigger(worldRoot, "Zone_Ch2_Camp", new Vector2(16f, 5f), new Vector2(32f, 14f), ZoneType.Camp, "第二章 · 地下避难圣所", BgmTrack.CampTitle);
+            // === ZONE 1: ELEVATED SEWER AQUEDUCT CAMP (0..34, Y=8..9 -> top Y=10.0) ===
+            FillGroundSurface(ground, colRoot, mat, tSewers, 0, 34, 8, 9);
+            FillOneWay(plat, colRoot, tSewers["Platform_Wood"], 18, 22, 11);
+            FillOneWay(plat, colRoot, tSewers["Platform_Stone"], 24, 29, 12);
+            CreateChest(worldRoot, "Ch2_Chest_CampRoof", new Vector3(26.5f, 13.0f, 0f), sSprites.GetValueOrDefault("Prop_Chest"), items["ShadowDagger"], false, litMat);
+            CreateNpc(worldRoot, "Ch2_NPC_Guide", new Vector3(10f, 10.0f, 0f), sSprites.GetValueOrDefault("Prop_Banner"), "高架水道斥候", false, null, litMat);
+            CreateNpc(worldRoot, "Ch2_NPC_Blacksmith", new Vector3(15f, 10.0f, 0f), sSprites.GetValueOrDefault("Prop_Shrine"), "熔炉铁匠", false, items["IronHelmet"], litMat, true, items["HealthPotion"]);
+            CreateCheckpoint(worldRoot, "Ch2_Shrine_Camp", new Vector3(6f, 10.0f, 0f), sSprites.GetValueOrDefault("Prop_Shrine"), litMat);
+            CreateZoneTrigger(worldRoot, "Zone_Ch2_Camp", new Vector2(17f, 12f), new Vector2(34f, 14f), ZoneType.Camp, "第二章 · 高架水道避难所", BgmTrack.CampTitle);
 
-            // === ZONE 2: PLAGUE SEWERS & MIASMA TRENCHES (33..136) ===
-            FillGroundSurface(ground, colRoot, mat, tSewers, 33, 54, 0, 1);
-            FillGroundSurface(ground, colRoot, mat, tSewers, 55, 62, -2, -1);
-            CreateMiasmaPool(worldRoot, new Vector3(59f, 0.2f, 0f), 7.5f, 12, new Color(0.25f, 0.92f, 0.38f, 0.65f), sSprites.GetValueOrDefault("Platform_Wood"));
-            CreateCrumblingPlatform(worldRoot, new Vector3(57.5f, 3.6f, 0f), 3.2f, sSprites.GetValueOrDefault("Platform_Wood"), litMat);
-            CreateCrumblingPlatform(worldRoot, new Vector3(61.0f, 4.2f, 0f), 3.0f, sSprites.GetValueOrDefault("Platform_Wood"), litMat);
+            // === ZONE 2: STEPPED SLUICE DESCENT & SUNKEN MIASMA CISTERN (35..142) ===
+            // Cascading sluice terraces descending Y=10 -> Y=8 -> Y=5 -> Y=2
+            FillGroundSurface(ground, colRoot, mat, tSewers, 35, 46, 6, 7);
+            CreateWallDartTrap(worldRoot, new Vector3(45.5f, 9.2f, 0f), Vector2.left, 2.3f, 0f, 20f, sSprites.GetValueOrDefault("Prop_Pillar"), dartProj, litMat);
+            FillGroundSurface(ground, colRoot, mat, tSewers, 47, 58, 3, 4);
+            CreateFlameGeyser(worldRoot, new Vector3(53f, 5.0f, 0f), 22, 0.2f, sSprites.GetValueOrDefault("Prop_Spike"), new Color(0.28f, 0.95f, 0.42f, 0.88f), litMat);
+            FillGroundSurface(ground, colRoot, mat, tSewers, 59, 74, 0, 1);
+            CreateBloodAltar(worldRoot, "Ch2_Altar_Sewers", new Vector3(66f, 2.0f, 0f), sSprites.GetValueOrDefault("Prop_Shrine"), "腐毒鲜血祭坛", litMat);
 
-            FillGroundSurface(ground, colRoot, mat, tSewers, 63, 96, 0, 1);
-            FillOneWay(plat, colRoot, tSewers["Platform_Stone"], 74, 82, 4);
-            CreateBloodAltar(worldRoot, "Ch2_Altar_Sewers", new Vector3(84f, 2.0f, 0f), sSprites.GetValueOrDefault("Prop_Shrine"), "腐毒鲜血祭坛", litMat);
+            // Sunken Cistern Basin (75..142) with miasma floor, stone piers, crumbling planks & upper dry pipewalk
+            FillGroundSurface(ground, colRoot, mat, tSewers, 75, 142, -3, -2);
+            CreateMiasmaPool(worldRoot, new Vector3(108.5f, -0.8f, 0f), 66f, 14, new Color(0.25f, 0.92f, 0.38f, 0.65f), sSprites.GetValueOrDefault("Platform_Wood"));
+            FillGroundSurface(ground, colRoot, mat, tSewers, 78, 89, 0, 1);
+            CreateCrumblingPlatform(worldRoot, new Vector3(92.5f, 2.4f, 0f), 3.4f, sSprites.GetValueOrDefault("Platform_Wood"), litMat);
+            FillGroundSurface(ground, colRoot, mat, tSewers, 96, 108, 0, 1);
+            CreatePendulumBlade(worldRoot, new Vector3(102f, 7.6f, 0f), 26, 0f, sSprites.GetValueOrDefault("Prop_Spike"), litMat);
+            CreateCrumblingPlatform(worldRoot, new Vector3(111f, 2.8f, 0f), 3.2f, sSprites.GetValueOrDefault("Platform_Stone"), litMat);
+            FillGroundSurface(ground, colRoot, mat, tSewers, 114, 128, 0, 1);
+            CreateFlameGeyser(worldRoot, new Vector3(121f, 2.0f, 0f), 24, 0.6f, sSprites.GetValueOrDefault("Prop_Spike"), new Color(0.28f, 0.95f, 0.42f, 0.88f), litMat);
+            FillGroundSurface(ground, colRoot, mat, tSewers, 132, 142, 0, 1);
+            // Upper dry pipewalk shortcut above cistern (step-up +2.0u -> +1.0u)
+            FillOneWay(plat, colRoot, tSewers["Platform_Wood"], 79, 83, 3);
+            FillOneWay(plat, colRoot, tSewers["Platform_Stone"], 84, 112, 4);
+            CreateWallDartTrap(worldRoot, new Vector3(111.5f, 5.9f, 0f), Vector2.left, 2.1f, 0.9f, 21f, sSprites.GetValueOrDefault("Prop_Pillar"), dartProj, litMat);
+            CreateZoneTrigger(worldRoot, "Zone_Ch2_Sewers", new Vector2(88f, 5f), new Vector2(106f, 18f), ZoneType.Courtyard, "阶梯泄洪井与沉没蓄水池", BgmTrack.Exploration);
 
-            FillGroundSurface(ground, colRoot, mat, tSewers, 97, 106, -2, -1);
-            CreateMiasmaPool(worldRoot, new Vector3(102f, 0.2f, 0f), 9.5f, 12, new Color(0.25f, 0.92f, 0.38f, 0.65f), sSprites.GetValueOrDefault("Platform_Wood"));
-            CreateCrumblingPlatform(worldRoot, new Vector3(99.5f, 3.8f, 0f), 3.2f, sSprites.GetValueOrDefault("Platform_Stone"), litMat);
-            CreatePendulumBlade(worldRoot, new Vector3(102.5f, 7.6f, 0f), 24, 0f, sSprites.GetValueOrDefault("Prop_Spike"), litMat);
-            CreateCrumblingPlatform(worldRoot, new Vector3(104.5f, 4.4f, 0f), 3.2f, sSprites.GetValueOrDefault("Platform_Stone"), litMat);
+            // === ZONE 3: Z-SWITCHBACK FOUNDRY FURNACE (143..244, EVERY STEP STRICTLY +2.0u!) ===
+            FillGroundSurface(ground, colRoot, mat, tFoundry, 143, 244, 0, 1); // top Y=2.0
+            FillOneWay(plat, colRoot, tFoundry["Platform_Wood"], 146, 162, 3);  // top Y=4.0 (+2.0)
+            FillOneWay(plat, colRoot, tFoundry["Platform_Wood"], 164, 186, 5);  // top Y=6.0 (+2.0)
+            FillOneWay(plat, colRoot, tFoundry["Platform_Stone"], 168, 182, 7); // top Y=8.0 (+2.0)
+            FillOneWay(plat, colRoot, tFoundry["Platform_Stone"], 148, 166, 9); // top Y=10.0 (+2.0)
+            CreateNpc(worldRoot, "Ch2_NPC_Scholar", new Vector3(154f, 10.0f, 0f), fSprites.GetValueOrDefault("Prop_Banner"), "炼金学者", true, items["CrimsonKatana"], litMat);
+            FillOneWay(plat, colRoot, tFoundry["Platform_Wood"], 152, 166, 11);  // top Y=12.0 (+2.0)
+            FillOneWay(plat, colRoot, tFoundry["Platform_Stone"], 158, 169, 13); // top Y=14.0 (+2.0, clear sky to hop right onto X=170!)
+            // High Forge Deck (170..234, Y=14..15 -> top Y=16.0, +2.0u from 158..169!)
+            FillGroundSurface(ground, colRoot, mat, tFoundry, 170, 234, 14, 15);
+            CreateCrusherPillar(worldRoot, new Vector3(176f, 20.4f, 0f), 3.3f, 28, 0f, fSprites.GetValueOrDefault("Wall_Stone"), litMat);
+            CreateFlameGeyser(worldRoot, new Vector3(182f, 16.0f, 0f), 24, 0.3f, fSprites.GetValueOrDefault("Prop_Spike"), new Color(1f, 0.45f, 0.14f, 0.9f), litMat);
+            CreateCrusherPillar(worldRoot, new Vector3(188f, 20.4f, 0f), 3.3f, 28, 0.55f, fSprites.GetValueOrDefault("Wall_Stone"), litMat);
+            CreateCrusherPillar(worldRoot, new Vector3(200f, 20.4f, 0f), 3.3f, 28, 1.1f, fSprites.GetValueOrDefault("Wall_Stone"), litMat);
+            CreateFlameGeyser(worldRoot, new Vector3(206f, 16.0f, 0f), 24, 0.9f, fSprites.GetValueOrDefault("Prop_Spike"), new Color(1f, 0.45f, 0.14f, 0.9f), litMat);
+            CreateCrusherPillar(worldRoot, new Vector3(212f, 20.4f, 0f), 3.3f, 28, 1.65f, fSprites.GetValueOrDefault("Wall_Stone"), litMat);
+            CreatePendulumBlade(worldRoot, new Vector3(220f, 22.0f, 0f), 26, 0.4f, fSprites.GetValueOrDefault("Prop_Spike"), litMat);
+            CreateChest(worldRoot, "Ch2_Chest_Belfry", new Vector3(229f, 16.0f, 0f), fSprites.GetValueOrDefault("Prop_Chest"), items["PlagueCleaver"], true, litMat);
+            CreateCheckpoint(worldRoot, "Ch2_Shrine_Foundry", new Vector3(240f, 2.0f, 0f), fSprites.GetValueOrDefault("Prop_Shrine"), litMat);
+            CreateZoneTrigger(worldRoot, "Zone_Ch2_Foundry", new Vector2(193f, 12f), new Vector2(100f, 28f), ZoneType.BelltowerBranch, "熔炉之腹 · Z字折返锻造台", BgmTrack.Exploration);
 
-            FillGroundSurface(ground, colRoot, mat, tSewers, 107, 136, 0, 1);
-            CreatePendulumBlade(worldRoot, new Vector3(122f, 7.4f, 0f), 24, 1.4f, sSprites.GetValueOrDefault("Prop_Spike"), litMat);
-            CreateZoneTrigger(worldRoot, "Zone_Ch2_Sewers", new Vector2(84f, 5f), new Vector2(102f, 16f), ZoneType.Courtyard, "疫病水道与腐毒断桥", BgmTrack.Exploration);
-
-            // === ZONE 3: CRIMSON FOUNDRY BELLSHAFT (137..235) ===
-            FillGroundSurface(ground, colRoot, mat, tFoundry, 137, 235, 0, 1);
-            FillRectWithBox(ground, colRoot, mat, tFoundry["Wall_Stone"], 145, 5, 145, 19);
-            FillRectWithBox(ground, colRoot, mat, tFoundry["Wall_Stone"], 152, 5, 152, 19);
-            FillOneWay(plat, colRoot, tFoundry["Platform_Wood"], 146, 151, 5);
-            FillOneWay(plat, colRoot, tFoundry["Platform_Stone"], 146, 151, 10);
-            FillOneWay(plat, colRoot, tFoundry["Platform_Wood"], 146, 151, 15);
-            FillGroundSurface(ground, colRoot, mat, tFoundry, 152, 192, 18, 19);
-            CreatePendulumBlade(worldRoot, new Vector3(182f, 24.5f, 0f), 24, 0.6f, fSprites.GetValueOrDefault("Prop_Spike"), litMat);
-            CreateMovingPlatform(worldRoot, "Ch2_FoundryGondola", new Vector3(194f, 19.5f, 0f), new Vector3(208f, 19.5f, 0f), 3.4f, fSprites.GetValueOrDefault("Platform_Stone"), litMat);
-            FillGroundSurface(ground, colRoot, mat, tFoundry, 210, 230, 18, 19);
-            CreateNpc(worldRoot, "Ch2_NPC_Scholar", new Vector3(172f, 20.0f, 0f), fSprites.GetValueOrDefault("Prop_Banner"), "炼金学者", true, items["CrimsonKatana"], litMat);
-            CreateChest(worldRoot, "Ch2_Chest_Belfry", new Vector3(220f, 20.0f, 0f), fSprites.GetValueOrDefault("Prop_Chest"), items["PlagueCleaver"], true, litMat);
-            CreateCheckpoint(worldRoot, "Ch2_Shrine_Foundry", new Vector3(228f, 2.0f, 0f), fSprites.GetValueOrDefault("Prop_Shrine"), litMat);
-            CreateZoneTrigger(worldRoot, "Zone_Ch2_Foundry", new Vector2(186f, 12f), new Vector2(98f, 28f), ZoneType.BelltowerBranch, "钟渊熔炉竖井", BgmTrack.Exploration);
-
-            // === ZONE 4: BLOOD PRISON & ELITE ARENA (236..355) ===
-            FillGroundSurface(ground, colRoot, mat, tPrison, 236, 261, 0, 1);
-            FillGroundSurface(ground, colRoot, mat, tPrison, 262, 278, -2, -1);
-            CreateMiasmaPool(worldRoot, new Vector3(270.5f, 0.2f, 0f), 16.5f, 14, new Color(0.55f, 0.18f, 0.26f, 0.68f), pSprites.GetValueOrDefault("Platform_Wood"));
-            CreateMovingPlatform(worldRoot, "Ch2_PrisonFerry", new Vector3(263f, 2.6f, 0f), new Vector3(276f, 2.6f, 0f), 3.2f, pSprites.GetValueOrDefault("Platform_Stone"), litMat);
-            CreatePendulumBlade(worldRoot, new Vector3(270f, 7.6f, 0f), 26, 0.2f, pSprites.GetValueOrDefault("Prop_Spike"), litMat);
-
-            FillGroundSurface(ground, colRoot, mat, tPrison, 279, 355, 0, 1);
-            FillOneWay(plat, colRoot, tPrison["Platform_Wood"], 292, 300, 4);
+            // === ZONE 4: TWO-DECK BLOOD PRISON & ELITE ARENA (245..362) ===
+            FillGroundSurface(ground, colRoot, mat, tPrison, 245, 362, 0, 1);
+            // Upper torture catwalk with +2.0u entry step (Y=2 -> Y=4 -> Y=6)
+            FillOneWay(plat, colRoot, tPrison["Platform_Wood"], 248, 255, 3);
+            FillOneWay(plat, colRoot, tPrison["Platform_Wood"], 256, 302, 5);
+            CreatePendulumBlade(worldRoot, new Vector3(268f, 11.2f, 0f), 26, 0.2f, pSprites.GetValueOrDefault("Prop_Spike"), litMat);
+            CreatePendulumBlade(worldRoot, new Vector3(288f, 11.2f, 0f), 26, 1.3f, pSprites.GetValueOrDefault("Prop_Spike"), litMat);
+            CreateCrusherPillar(worldRoot, new Vector3(262f, 5.2f, 0f), 2.3f, 28, 0.2f, pSprites.GetValueOrDefault("Wall_Stone"), litMat);
+            CreateCrusherPillar(worldRoot, new Vector3(282f, 5.2f, 0f), 2.3f, 28, 0.9f, pSprites.GetValueOrDefault("Wall_Stone"), litMat);
+            CreateWallDartTrap(worldRoot, new Vector3(304f, 3.0f, 0f), Vector2.left, 2.0f, 0.4f, 22f, pSprites.GetValueOrDefault("Prop_Pillar"), dartProj, litMat);
             CreateBloodAltar(worldRoot, "Ch2_Altar_Prison", new Vector3(296f, 2.0f, 0f), pSprites.GetValueOrDefault("Prop_Shrine"), "血狱鲜血祭坛", litMat);
-            CreateCheckpoint(worldRoot, "Ch2_Shrine_Prison", new Vector3(348f, 2.0f, 0f), pSprites.GetValueOrDefault("Prop_Shrine"), litMat);
-            CreateZoneTrigger(worldRoot, "Zone_Ch2_Prison", new Vector2(296f, 5f), new Vector2(118f, 18f), ZoneType.Catacomb, "血狱审讯长廊", BgmTrack.Exploration);
+            // Elevated tactical perch inside Elite Arena (327..333, top Y=4.0, +2.0u)
+            FillOneWay(plat, colRoot, tPrison["Platform_Stone"], 327, 333, 3);
+            CreateCheckpoint(worldRoot, "Ch2_Shrine_Prison", new Vector3(350f, 2.0f, 0f), pSprites.GetValueOrDefault("Prop_Shrine"), litMat);
+            CreateZoneTrigger(worldRoot, "Zone_Ch2_Prison", new Vector2(303f, 5f), new Vector2(116f, 18f), ZoneType.Catacomb, "双层血狱审讯室", BgmTrack.Exploration);
 
-            // === ZONE 5: PLAGUE SANCTUM & ARCHBISHOP BOSS (356..475) ===
-            FillGroundSurface(ground, colRoot, mat, tSanctum, 356, 381, 0, 1);
+            // === ZONE 5: PLAGUE SANCTUM & BI-LEVEL ARCHBISHOP ARENA (363..475) ===
+            FillGroundSurface(ground, colRoot, mat, tSanctum, 363, 375, 0, 1);
             CreateBloodAltar(worldRoot, "Ch2_Altar_Sanctum", new Vector3(368f, 2.0f, 0f), aSprites.GetValueOrDefault("Prop_Shrine"), "圣堂鲜血祭坛", litMat);
 
-            FillGroundSurface(ground, colRoot, mat, tSanctum, 382, 400, -2, -1);
-            CreateMiasmaPool(worldRoot, new Vector3(391.5f, 0.2f, 0f), 18.5f, 14, new Color(0.55f, 0.18f, 0.26f, 0.68f), aSprites.GetValueOrDefault("Platform_Wood"));
-            CreateCrumblingPlatform(worldRoot, new Vector3(385f, 3.6f, 0f), 3.4f, aSprites.GetValueOrDefault("Platform_Stone"), litMat);
-            CreatePendulumBlade(worldRoot, new Vector3(388f, 8.0f, 0f), 26, 0f, aSprites.GetValueOrDefault("Prop_Spike"), litMat);
-            CreateCrumblingPlatform(worldRoot, new Vector3(392f, 4.2f, 0f), 3.4f, aSprites.GetValueOrDefault("Platform_Stone"), litMat);
-            CreatePendulumBlade(worldRoot, new Vector3(396f, 8.0f, 0f), 26, 1.5f, aSprites.GetValueOrDefault("Prop_Spike"), litMat);
-            CreateCrumblingPlatform(worldRoot, new Vector3(398.5f, 3.6f, 0f), 3.0f, aSprites.GetValueOrDefault("Platform_Stone"), litMat);
+            FillGroundSurface(ground, colRoot, mat, tSanctum, 376, 396, -2, -1);
+            CreateMiasmaPool(worldRoot, new Vector3(386f, 0.2f, 0f), 19.5f, 16, new Color(0.55f, 0.18f, 0.26f, 0.68f), aSprites.GetValueOrDefault("Platform_Wood"));
+            CreateCrumblingPlatform(worldRoot, new Vector3(379f, 3.6f, 0f), 3.2f, aSprites.GetValueOrDefault("Platform_Stone"), litMat);
+            CreatePendulumBlade(worldRoot, new Vector3(383f, 8.0f, 0f), 28, 0f, aSprites.GetValueOrDefault("Prop_Spike"), litMat);
+            CreateCrumblingPlatform(worldRoot, new Vector3(386.5f, 4.2f, 0f), 3.2f, aSprites.GetValueOrDefault("Platform_Stone"), litMat);
+            CreatePendulumBlade(worldRoot, new Vector3(390f, 8.0f, 0f), 28, 1.5f, aSprites.GetValueOrDefault("Prop_Spike"), litMat);
+            CreateCrumblingPlatform(worldRoot, new Vector3(393.5f, 3.6f, 0f), 3.0f, aSprites.GetValueOrDefault("Platform_Stone"), litMat);
 
-            FillGroundSurface(ground, colRoot, mat, tSanctum, 401, 475, 0, 1);
+            FillGroundSurface(ground, colRoot, mat, tSanctum, 397, 475, 0, 1);
             CreateChest(worldRoot, "Ch2_Chest_Elixir", new Vector3(410f, 2.0f, 0f), aSprites.GetValueOrDefault("Prop_Chest"), items["EclipseElixir"], false, litMat);
             CreateCheckpoint(worldRoot, "Ch2_Shrine_Sanctum", new Vector3(414f, 2.0f, 0f), aSprites.GetValueOrDefault("Prop_Shrine"), litMat);
-            CreateZoneTrigger(worldRoot, "Zone_Ch2_BossArena", new Vector2(448f, 6f), new Vector2(48f, 16f), ZoneType.BossArena, "猩红疫病圣堂 · 终局祭坛", BgmTrack.Boss);
+            // Bi-level Archbishop Arena balconies (+2.0u) + outer venom geysers
+            FillOneWay(plat, colRoot, tSanctum["Platform_Stone"], 432, 437, 3);
+            FillOneWay(plat, colRoot, tSanctum["Platform_Stone"], 455, 460, 3);
+            CreateFlameGeyser(worldRoot, new Vector3(425f, 2.0f, 0f), 22, 0f, aSprites.GetValueOrDefault("Prop_Spike"), new Color(0.32f, 0.95f, 0.42f, 0.85f), litMat);
+            CreateFlameGeyser(worldRoot, new Vector3(467f, 2.0f, 0f), 22, 1.1f, aSprites.GetValueOrDefault("Prop_Spike"), new Color(0.32f, 0.95f, 0.42f, 0.85f), litMat);
+            CreateZoneTrigger(worldRoot, "Zone_Ch2_BossArena", new Vector2(448f, 6f), new Vector2(48f, 16f), ZoneType.BossArena, "猩红疫病圣堂 · 双层祭坛", BgmTrack.Boss);
 
             var portalGo = new GameObject("Chapter3TransitionPortal");
             portalGo.transform.SetParent(worldRoot, false);
@@ -223,6 +244,25 @@ namespace GothicRunner.EditorTools
                 var sp = ux < 137 ? sSprites : (ux < 236 ? fSprites : (ux < 356 ? pSprites : aSprites));
                 CreateBreakableUrn(worldRoot, new Vector3(ux, 2.0f, 0f), sp.GetValueOrDefault("Prop_Chest"), litMat);
             }
+
+            // === CHAPTER 2 GOTHIC ARCHITECTURAL DEPTH (DecorTilemap) ===
+            // Aqueduct foundation piers under Zone 1 & Sluice terraces
+            GothicTerrainDecorator.PaintAqueductPiers(decor, tSewers, 0, 34, -2, 7, 6);
+            GothicTerrainDecorator.PaintColonnade(decor, tSewers, 2, 32, 6, 10, 16, true);
+            GothicTerrainDecorator.PaintAqueductPiers(decor, tSewers, 35, 46, -2, 5, 5);
+            GothicTerrainDecorator.PaintAqueductPiers(decor, tSewers, 47, 58, -2, 2, 5);
+            // Cistern vaulted drainage arches
+            GothicTerrainDecorator.PaintColonnade(decor, tSewers, 60, 140, 8, 2, 8, false);
+            // Foundry Furnace massive brickwork back-wall, vertical iron columns & Forge Deck supports
+            GothicTerrainDecorator.PaintBackWall(decor, tFoundry, 145, 187, 2, 14, true);
+            GothicTerrainDecorator.PaintAqueductPiers(decor, tFoundry, 170, 234, 2, 13, 8);
+            GothicTerrainDecorator.PaintColonnade(decor, tFoundry, 172, 232, 8, 16, 22, true);
+            // Blood Prison cellblock colonnade & torture archways
+            GothicTerrainDecorator.PaintBackWall(decor, tPrison, 248, 304, 2, 10, true);
+            GothicTerrainDecorator.PaintColonnade(decor, tPrison, 248, 356, 7, 2, 10, true);
+            // Plague Sanctum cathedral arches & boss nave
+            GothicTerrainDecorator.PaintBackWall(decor, tSanctum, 400, 474, 2, 11, true);
+            GothicTerrainDecorator.PaintColonnade(decor, tSanctum, 402, 472, 8, 2, 12, true);
         }
 
         private static void SpawnEnemies(Transform worldRoot, Dictionary<string, EquipmentItemSO> items, Material litMat, Material rimMat)
@@ -233,21 +273,25 @@ namespace GothicRunner.EditorTools
             var assn = BuildEnemy(ch2, "Enemy_ShadowAssassin", typeof(AssassinCultistAI), "Enemies/Enemy_ShadowAssassin.png", items["ManaPotion"], litMat, rimMat, new Color(0.85f, 0.25f, 0.95f, 0.4f));
             var garg = BuildEnemy(ch1, "Enemy_GargoyleBat", typeof(FlyingGargoyleAI), "Enemies/Enemy_GargoyleBat.png", items["RubyRing"], litMat, rimMat, new Color(0.5f, 0.9f, 1f, 0.35f));
             var shield = BuildEnemy(ch1, "Enemy_SkeletonShield", typeof(ShieldSkeletonAI), "Enemies/Enemy_SkeletonShield.png", items["HealthPotion"], litMat, rimMat, new Color(0.65f, 0.78f, 1f, 0.35f));
+            var automaton = BuildEnemy(ch2, "Enemy_IronMaidenAutomaton", typeof(ShieldSkeletonAI), "Enemies/Enemy_IronMaidenAutomaton.png", items["ManaPotion"], litMat, rimMat, new Color(1f, 0.65f, 0.25f, 0.45f));
+            automaton.GetComponent<EnemyBase>().enemyTitle = "发条铁处女卫士";
             var hound = BuildEnemy(ch1, "Enemy_PlagueHound", typeof(PlagueHoundAI), "Enemies/Enemy_PlagueHound.png", items["HealthPotion"], litMat, rimMat, new Color(0.45f, 0.95f, 0.5f, 0.35f));
 
             // Ground & Upper spawns (strictly on solid ground!)
-            foreach (float x in new[] { 44f, 80f, 128f, 254f, 304f, 375f })
-                Object.Instantiate(alch, new Vector3(x, 2.2f, 0f), Quaternion.identity);
-            foreach (float x in new[] { 72f, 118f, 200f, 288f, 366f, 408f })
+            foreach (float x in new[] { 40f, 84f, 121f, 254f, 300f, 370f })
+                Object.Instantiate(alch, new Vector3(x, x < 45f ? 8.2f : 2.2f, 0f), Quaternion.identity);
+            foreach (float x in new[] { 68f, 102f, 198f, 286f, 366f, 408f })
                 Object.Instantiate(assn, new Vector3(x, 2.2f, 0f), Quaternion.identity);
-            foreach (float x in new[] { 165f, 246f })
-                Object.Instantiate(shield, new Vector3(x, 2.2f, 0f), Quaternion.identity);
-            Object.Instantiate(hound, new Vector3(49f, 2.2f, 0f), Quaternion.identity);
-            Object.Instantiate(hound, new Vector3(132f, 2.2f, 0f), Quaternion.identity);
-            Object.Instantiate(assn, new Vector3(176f, 20.2f, 0f), Quaternion.identity);
-            Object.Instantiate(alch, new Vector3(215f, 20.2f, 0f), Quaternion.identity);
-            Object.Instantiate(garg, new Vector3(156f, 14f, 0f), Quaternion.identity);
-            Object.Instantiate(garg, new Vector3(202f, 23f, 0f), Quaternion.identity);
+            Object.Instantiate(shield, new Vector3(165f, 2.2f, 0f), Quaternion.identity);
+            Object.Instantiate(automaton, new Vector3(186f, 16.2f, 0f), Quaternion.identity);
+            Object.Instantiate(automaton, new Vector3(260f, 2.2f, 0f), Quaternion.identity);
+            Object.Instantiate(automaton, new Vector3(290f, 2.2f, 0f), Quaternion.identity);
+            Object.Instantiate(hound, new Vector3(52f, 5.2f, 0f), Quaternion.identity);
+            Object.Instantiate(hound, new Vector3(136f, 2.2f, 0f), Quaternion.identity);
+            Object.Instantiate(assn, new Vector3(195f, 16.2f, 0f), Quaternion.identity);
+            Object.Instantiate(alch, new Vector3(222f, 16.2f, 0f), Quaternion.identity);
+            Object.Instantiate(garg, new Vector3(95f, 7.5f, 0f), Quaternion.identity);
+            Object.Instantiate(garg, new Vector3(168f, 12.0f, 0f), Quaternion.identity);
 
             // Mid-Chapter Elite Arena (314..344)
             var eEntGo = new GameObject("Ch2EliteEntWall");
@@ -281,7 +325,7 @@ namespace GothicRunner.EditorTools
             gate.arenaCameraCenter = new Vector2(448f, 5.8f);
 
             Object.DestroyImmediate(alch); Object.DestroyImmediate(assn); Object.DestroyImmediate(garg);
-            Object.DestroyImmediate(shield); Object.DestroyImmediate(hound); Object.DestroyImmediate(elite);
+            Object.DestroyImmediate(shield); Object.DestroyImmediate(automaton); Object.DestroyImmediate(hound); Object.DestroyImmediate(elite);
         }
 
         private static GameObject BuildEnemy(string artFolder, string name, System.Type aiType, string sheetPath, EquipmentItemSO drop, Material litMat, Material rimMat, Color rimCol)
@@ -301,7 +345,7 @@ namespace GothicRunner.EditorTools
 
             var ai = go.AddComponent(aiType) as EnemyBase;
             ai.guaranteedDrop = drop;
-            ai.ApplyDifficultyScaling(1.45f, 1.35f);
+            ai.ApplyDifficultyScaling(1.55f, 1.45f);
 
             var idle = Chapter1AssetImporter.LoadRowFrom(artFolder, sheetPath, "Idle", 4);
             var move = Chapter1AssetImporter.LoadRowFrom(artFolder, sheetPath, "Move", 4);
@@ -339,7 +383,7 @@ namespace GothicRunner.EditorTools
             ai.deathFrames = Chapter1AssetImporter.LoadRowFrom(artFolder, sheetPath, "Death", 4);
             ai.waveSprite = Chapter1AssetImporter.LoadRow("FX/Projectiles.png", "Proj", 4)[2];
             ai.guaranteedDrop = drop; ai.entranceLockWall = entWall; ai.exitLockWall = extWall;
-            ai.ApplyDifficultyScaling(1.45f, 1.35f);
+            ai.ApplyDifficultyScaling(1.55f, 1.45f);
             sr.sprite = ai.idleFrames[0];
             return go;
         }
@@ -363,7 +407,7 @@ namespace GothicRunner.EditorTools
             ai.deathFrames = Chapter1AssetImporter.LoadRowFrom(artFolder, "Bosses/Boss_CrimsonArchbishop.png", "Death", 4);
             ai.shockwaveSprite = Chapter1AssetImporter.LoadRow("FX/Projectiles.png", "Proj", 4)[3];
             ai.guaranteedDrop = drop;
-            ai.ApplyDifficultyScaling(1.45f, 1.35f);
+            ai.ApplyDifficultyScaling(1.55f, 1.45f);
             sr.sprite = ai.idleFrames[0];
             return go;
         }
@@ -400,6 +444,7 @@ namespace GothicRunner.EditorTools
             combat.attack2Frames = Chapter1AssetImporter.LoadRow("Characters/Player_Sheet.png", "Attack2", 4);
             combat.attack3Frames = Chapter1AssetImporter.LoadRow("Characters/Player_Sheet.png", "Attack3", 4);
             combat.heavyAttackFrames = Chapter1AssetImporter.LoadRow("Characters/Player_Sheet.png", "HeavyAttack", 4);
+            Chapter1AssetImporter.WireHeroWeaponVisual(go.AddComponent<PlayerEquippedWeaponVisual>());
             var plGo = new GameObject("PlayerLantern");
             plGo.transform.SetParent(go.transform, false); plGo.transform.localPosition = new Vector3(0f, 1.1f, 0f);
             var pl = plGo.AddComponent<Light2D>(); pl.lightType = Light2D.LightType.Point;
@@ -490,6 +535,38 @@ namespace GothicRunner.EditorTools
             sr.color = tint; sr.drawMode = SpriteDrawMode.Tiled; sr.size = new Vector2(width, 0.9f);
             var col = go.AddComponent<BoxCollider2D>(); col.isTrigger = true; col.size = new Vector2(width - 0.2f, 0.7f);
             var m = go.AddComponent<MiasmaHazardZone2D>(); m.tickDamage = dmg;
+        }
+
+        private static void CreateWallDartTrap(Transform parent, Vector3 pos, Vector2 dir, float interval, float phase, float dmg, Sprite wallSprite, Sprite projSprite, Material litMat)
+        {
+            var go = new GameObject("WallDartTrap"); go.transform.SetParent(parent, false); go.transform.position = pos;
+            var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = wallSprite; sr.sortingLayerName = "World"; sr.sortingOrder = 4;
+            if (litMat != null) sr.sharedMaterial = litMat;
+            var trap = go.AddComponent<WallDartTrap2D>();
+            trap.fireDirection = dir; trap.fireInterval = interval; trap.phaseOffset = phase;
+            trap.dartDamage = dmg; trap.projectileSprite = projSprite;
+            trap.tintColor = new Color(0.35f, 1f, 0.45f, 1f);
+        }
+
+        private static void CreateCrusherPillar(Transform parent, Vector3 topPos, float dropDist, int dmg, float phase, Sprite sp, Material litMat)
+        {
+            var go = new GameObject("CrusherPillarTrap"); go.transform.SetParent(parent, false); go.transform.position = topPos;
+            var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = sp; sr.sortingLayerName = "Actors"; sr.sortingOrder = 5;
+            sr.drawMode = SpriteDrawMode.Tiled; sr.size = new Vector2(1.4f, 2.2f);
+            if (litMat != null) sr.sharedMaterial = litMat;
+            var col = go.AddComponent<BoxCollider2D>(); col.isTrigger = true; col.size = new Vector2(1.2f, 2.0f);
+            var trap = go.AddComponent<CrusherPillarTrap2D>();
+            trap.dropDistance = dropDist; trap.damage = dmg; trap.phaseOffset = phase;
+        }
+
+        private static void CreateFlameGeyser(Transform parent, Vector3 pos, int dmg, float phase, Sprite sp, Color eruptCol, Material litMat)
+        {
+            var go = new GameObject("FlameGeyserTrap"); go.transform.SetParent(parent, false); go.transform.position = pos;
+            var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = sp; sr.sortingLayerName = "World"; sr.sortingOrder = 3;
+            if (litMat != null) sr.sharedMaterial = litMat;
+            var col = go.AddComponent<BoxCollider2D>(); col.isTrigger = true; col.size = new Vector2(1.0f, 3.1f); col.offset = new Vector2(0f, 1.55f);
+            var trap = go.AddComponent<FlameGeyserTrap2D>();
+            trap.damage = dmg; trap.phaseOffset = phase; trap.eruptColor = eruptCol;
         }
 
         private static void AddParallax(Transform parent, string name, Transform cam, string relPath, float fx, float fy, string layer, int order, Color tint, float yPos)
@@ -587,7 +664,9 @@ namespace GothicRunner.EditorTools
                 new SfxEntry { id = SfxId.PlayerHurt, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_PlayerHurt.wav") },
                 new SfxEntry { id = SfxId.ProjectileCast, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_ProjectileCast.wav") },
                 new SfxEntry { id = SfxId.LevelUp, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_LevelUp.wav") },
-                new SfxEntry { id = SfxId.ChestOpen, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_ChestOpen.wav") }
+                new SfxEntry { id = SfxId.ChestOpen, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_ChestOpen.wav") },
+                new SfxEntry { id = SfxId.ParrySuccess, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_ParrySuccess.wav") },
+                new SfxEntry { id = SfxId.TrapTrigger, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_TrapTrigger.wav") }
             };
             mgr.SetLibrary(bgms, sfxs);
         }

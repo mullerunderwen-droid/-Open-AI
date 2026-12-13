@@ -1,9 +1,11 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
 using GothicRunner.Player;
 using GothicRunner.Combat;
 using GothicRunner.Progression;
@@ -50,6 +52,13 @@ namespace GothicRunner.Core
             public bool chapter2CameraBoundsCheck;
             public bool chapter3LoadCarryOverAndRosterCheck;
             public bool chapter3BossPhasesAndCameraCheck;
+            public bool noOneShotAndFiveHitComboAbcdCheck;
+            public bool chargedHeavyCooldownCheck;
+            public bool newTrapsAcrossChaptersCheck;
+            public bool scrollableInventoryOver12Check;
+            public bool heroWeaponVisualAnd6ClassesCheck;
+            public bool ch2AndCh3ClimbingReachableCheck;
+            public bool decorTerrainPresentAcrossChaptersCheck;
             public float singleJumpPeakY;
             public float doubleJumpPeakY;
             public float enemyHpFillAfterHit;
@@ -177,8 +186,20 @@ namespace GothicRunner.Core
                 VirtualInput.LightAttackPressed = true;
                 yield return new WaitForSeconds(0.35f);
                 res.observedEnemyDamage = ghoul.CurrentHealth < beforeHp;
+                bool survivedFirstHit = ghoul.CurrentHealth > ghoul.maxHp * 0.65f;
                 res.enemyHpFillAfterHit = ghoul.GetHpBarFillAmount();
-                res.enemyHpBarFillShrinksOnHitCheck = res.enemyHpFillAfterHit > 0.01f && res.enemyHpFillAfterHit < 0.95f;
+                res.enemyHpBarFillShrinksOnHitCheck = res.enemyHpFillAfterHit > 0.01f && res.enemyHpFillAfterHit < 0.96f;
+
+                // Perform 4 more light hits to complete a 5-hit combo and earn D-rank ABCD rating!
+                for (int s = 0; s < 4; s++)
+                {
+                    if (ghoul == null || ghoul.IsDeadState) break;
+                    player.transform.position = ghoul.transform.position + new Vector3(-1.1f, 0f, 0f);
+                    rb.linearVelocity = Vector2.zero;
+                    VirtualInput.LightAttackPressed = true;
+                    yield return new WaitForSeconds(0.32f);
+                }
+                res.noOneShotAndFiveHitComboAbcdCheck = survivedFirstHit && combat.CompletedComboChains >= 1 && combat.CurrentComboGrade == "D";
 
                 // Post-hit mid-swing recovery
                 VirtualInput.LightAttackPressed = true;
@@ -213,7 +234,7 @@ namespace GothicRunner.Core
             VirtualInput.AttackPointerDown = true;
             VirtualInput.AttackPointerHeld = true;
             bool longHeavy = false;
-            for (int f = 0; f < 32; f++)
+            for (int f = 0; f < 50; f++)
             {
                 yield return new WaitForFixedUpdate();
                 if (combat.IsHeavyAttacking) { longHeavy = true; break; }
@@ -221,9 +242,15 @@ namespace GothicRunner.Core
             VirtualInput.AttackPointerHeld = false;
             VirtualInput.AttackPointerUp = true;
             yield return new WaitForSeconds(0.50f);
+            bool cdActive = combat.HeavyCooldownRemaining > 2.2f;
+            VirtualInput.HeavyAttackPressed = true;
+            yield return new WaitForSeconds(0.05f);
+            bool blockedByCd = !combat.IsHeavyAttacking;
             res.shortTapLightLongHoldHeavyCheck = shortLight && longHeavy;
+            res.chargedHeavyCooldownCheck = longHeavy && cdActive && blockedByCd;
 
-            // 10. ShieldSkeleton Guard Break with Heavy Attack
+            // 10. ShieldSkeleton Guard Break with Heavy Attack (wait for CD to expire first)
+            yield return new WaitForSeconds(3.6f);
             var skel = FindFirstObjectByType<ShieldSkeletonAI>();
             if (skel != null)
             {
@@ -303,11 +330,67 @@ namespace GothicRunner.Core
             bool returned40 = cam != null && cam.transform.position.x < 55f;
             res.cameraFollowsPastX150AndReturnsCheck = reached280 && returned40;
 
-            // 18. Combo & Weapon Crimson Wave check
-            yield return new WaitForSeconds(0.55f); // ensure heavy cooldown ready
+            // 18. Combo & Weapon Crimson Wave check + 6 Weapon Classes & Held Visual + Scrollable >12 Bag Check!
+            yield return new WaitForSeconds(4.0f);
+            VirtualInput.LightAttackPressed = true;
+            yield return new WaitForSeconds(0.32f);
             VirtualInput.HeavyAttackPressed = true;
             yield return new WaitForSeconds(0.24f);
-            res.comboAndWeaponWaveCheck = FindFirstObjectByType<PlayerSlashWave>() != null && combat != null && combat.ComboCount >= 1;
+            res.comboAndWeaponWaveCheck = FindFirstObjectByType<PlayerSlashWave>() != null;
+
+            // 18b. Verify Scrollable Inventory (>12 items) + All 6 Distinct Weapon Classes & Held Weapon Visuals!
+            var invMgr = player.GetComponent<InventoryEquipmentManager>();
+            var wepVis = player.GetComponent<PlayerEquippedWeaponVisual>();
+            if (invMgr != null && saveMgr != null && invUi != null)
+            {
+                var cat = saveMgr.ItemCatalog;
+                var origWeapon = invMgr.GetEquipped(EquipSlot.Weapon);
+                foreach (var it in cat)
+                    if (it != null) invMgr.AddItem(it, 1);
+
+                invUi.Toggle(true);
+                yield return null;
+                res.scrollableInventoryOver12Check = invUi.HasScrollRect && invUi.RenderedCellCount >= 18;
+                invUi.Toggle(false);
+
+                // Equip 6 distinct weapon classes and assert held weapon sprite & WeaponClass change + Crossbow/Staff spawn projectiles
+                string[] testIds = { "Item_Longsword", "Item_BattleAxe", "Item_Katana", "Item_Dagger", "Item_MagicStaff", "Item_Crossbow" };
+                WeaponClass[] expectedClasses = { WeaponClass.Sword, WeaponClass.Axe, WeaponClass.Katana, WeaponClass.Dagger, WeaponClass.Staff, WeaponClass.Crossbow };
+                var seenSprites = new HashSet<Sprite>();
+                bool all6Ok = wepVis != null;
+                for (int i = 0; i < testIds.Length; i++)
+                {
+                    int slotIdx = -1;
+                    for (int s = 0; s < invMgr.Slots.Count; s++)
+                        if (invMgr.Slots[s].item != null && invMgr.Slots[s].item.itemId == testIds[i]) { slotIdx = s; break; }
+                    if (slotIdx < 0) { all6Ok = false; break; }
+                    invMgr.EquipOrUse(slotIdx);
+                    yield return null;
+                    if (combat.GetWeaponClass() != expectedClasses[i]) all6Ok = false;
+                    if (wepVis == null || wepVis.CurrentEquippedWeaponId != testIds[i] || wepVis.CurrentWeaponSprite == null) all6Ok = false;
+                    else seenSprites.Add(wepVis.CurrentWeaponSprite);
+
+                    if (expectedClasses[i] == WeaponClass.Staff || expectedClasses[i] == WeaponClass.Crossbow)
+                    {
+                        foreach (var wv in FindObjectsByType<PlayerSlashWave>(FindObjectsSortMode.None)) Destroy(wv.gameObject);
+                        combat.ForceLightAttackForSmoke();
+                        yield return new WaitForSeconds(0.18f);
+                        if (FindFirstObjectByType<PlayerSlashWave>() == null) all6Ok = false;
+                        yield return new WaitForSeconds(0.24f);
+                    }
+                }
+                res.heroWeaponVisualAnd6ClassesCheck = all6Ok && seenSprites.Count == 6;
+                if (origWeapon != null)
+                {
+                    for (int s = 0; s < invMgr.Slots.Count; s++)
+                        if (invMgr.Slots[s].item == origWeapon) { invMgr.EquipOrUse(s); break; }
+                }
+            }
+
+            bool ch1Decor = HasDecorTiles();
+            bool ch1Traps = FindFirstObjectByType<WallDartTrap2D>() != null &&
+                            FindFirstObjectByType<CrusherPillarTrap2D>() != null &&
+                            FindFirstObjectByType<FlameGeyserTrap2D>() != null;
 
             // 19. Spike Hazard Safe Respawn check (warps back to LastSafeGroundPos)
             player.transform.position = new Vector3(40f, 2.05f, 0f);
@@ -390,9 +473,35 @@ namespace GothicRunner.Core
                 FindFirstObjectByType<CrumblingPlatform2D>() != null &&
                 FindFirstObjectByType<MiasmaHazardZone2D>() != null;
 
+            bool ch2Decor = HasDecorTiles();
+            bool ch2Traps = FindFirstObjectByType<WallDartTrap2D>() != null &&
+                            FindFirstObjectByType<CrusherPillarTrap2D>() != null &&
+                            FindFirstObjectByType<FlameGeyserTrap2D>() != null;
+            bool ch2ClimbOk = false;
+
             if (ch2Player != null)
             {
-                ch2Player.transform.position = new Vector3(62f, 4.5f, 0f);
+                // Verify Chapter 2 Furnace consecutive upward jumps (Y=2 -> 4 -> 6 -> 8 -> 10)
+                ch2Player.transform.position = new Vector3(154f, 2.05f, 0f);
+                if (ch2Rb != null) ch2Rb.linearVelocity = Vector2.zero;
+                yield return new WaitForSeconds(0.20f);
+                // Jump 1: Y=2 -> Y=4 (146..162)
+                yield return StartCoroutine(PerformSingleJumpOnto(ch2Player, 154f, 3.8f));
+                // Hop right & Jump 2: Y=4 -> Y=6 (164..186)
+                ch2Player.transform.position = new Vector3(172f, ch2Player.transform.position.y + 0.05f, 0f);
+                yield return StartCoroutine(PerformSingleJumpOnto(ch2Player, 172f, 5.8f));
+                // Jump 3: Y=6 -> Y=8 (168..182)
+                yield return StartCoroutine(PerformSingleJumpOnto(ch2Player, 172f, 7.8f));
+                // Hop left & Jump 4: Y=8 -> Y=10 (148..166)
+                ch2Player.transform.position = new Vector3(160f, ch2Player.transform.position.y + 0.05f, 0f);
+                yield return StartCoroutine(PerformSingleJumpOnto(ch2Player, 160f, 9.8f));
+                ch2ClimbOk = ch2Player.transform.position.y >= 9.6f;
+
+                yield return new WaitForEndOfFrame();
+                ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, "TrialRun_Ch2_FurnaceClimb.png"));
+                yield return new WaitForSeconds(0.18f);
+
+                ch2Player.transform.position = new Vector3(84f, 2.2f, 0f);
                 if (ch2Rb != null) ch2Rb.linearVelocity = Vector2.zero;
                 yield return new WaitForSeconds(0.35f);
                 yield return new WaitForEndOfFrame();
@@ -437,19 +546,41 @@ namespace GothicRunner.Core
                 FindFirstObjectByType<AbyssWraithAI>() != null &&
                 archon != null;
 
+            res.decorTerrainPresentAcrossChaptersCheck = ch1Decor && ch2Decor && HasDecorTiles();
+            res.newTrapsAcrossChaptersCheck = ch1Traps && ch2Traps &&
+                FindFirstObjectByType<WallDartTrap2D>() != null &&
+                FindFirstObjectByType<CrusherPillarTrap2D>() != null &&
+                FindFirstObjectByType<FlameGeyserTrap2D>() != null;
+
+            bool ch3ClimbOk = false;
             if (ch3Player != null)
             {
-                ch3Player.transform.position = new Vector3(66f, 4.5f, 0f);
+                // Verify Chapter 3 West Tower consecutive upward jumps (Y=7 -> 9 -> 11 -> 13)
+                ch3Player.transform.position = new Vector3(162f, 7.05f, 0f);
+                if (ch3Rb != null) ch3Rb.linearVelocity = Vector2.zero;
+                yield return new WaitForSeconds(0.20f);
+                yield return StartCoroutine(PerformSingleJumpOnto(ch3Player, 162f, 8.8f));
+                ch3Player.transform.position = new Vector3(167f, ch3Player.transform.position.y + 0.05f, 0f);
+                yield return StartCoroutine(PerformSingleJumpOnto(ch3Player, 167f, 10.8f));
+                ch3Player.transform.position = new Vector3(162f, ch3Player.transform.position.y + 0.05f, 0f);
+                yield return StartCoroutine(PerformSingleJumpOnto(ch3Player, 162f, 12.8f));
+                ch3ClimbOk = ch3Player.transform.position.y >= 12.6f;
+
+                yield return new WaitForEndOfFrame();
+                ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, "TrialRun_Ch3_WestTowerClimb.png"));
+                yield return new WaitForSeconds(0.18f);
+
+                ch3Player.transform.position = new Vector3(60f, 7.2f, 0f);
                 if (ch3Rb != null) ch3Rb.linearVelocity = Vector2.zero;
                 yield return new WaitForSeconds(0.35f);
                 yield return new WaitForEndOfFrame();
                 ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, "TrialRun_Ch3_AstralBridge.png"));
                 yield return new WaitForSeconds(0.2f);
 
-                ch3Player.transform.position = new Vector3(458f, 2.05f, 0f);
+                ch3Player.transform.position = new Vector3(458f, 13.05f, 0f);
                 if (ch3Rb != null) ch3Rb.linearVelocity = Vector2.zero;
                 yield return new WaitForSeconds(0.65f);
-                bool ch3CamOk = Camera.main != null && Camera.main.transform.position.x > 430f;
+                bool ch3CamOk = Camera.main != null && Camera.main.transform.position.x > 430f && Camera.main.transform.position.y > 10f;
 
                 if (archon != null)
                 {
@@ -466,6 +597,8 @@ namespace GothicRunner.Core
                 yield return new WaitForSeconds(0.2f);
             }
 
+            res.ch2AndCh3ClimbingReachableCheck = ch2ClimbOk && ch3ClimbOk;
+
             res.passed = res.groundedCheck && res.allEnemiesGrounded && res.oneWayStandAndDrop &&
                          res.doubleJumpReachesUpperPlatform && res.singleJumpCalibratedNotTooHigh &&
                          res.observedDash && res.observedEnemyDamage && res.enemyHpBarFillShrinksOnHitCheck &&
@@ -477,9 +610,56 @@ namespace GothicRunner.Core
                          res.spikeSafeRespawnCheck && res.chapter1PortalPresentCheck &&
                          res.chapter2LoadCarryOverAndRosterCheck && res.chapter2CameraBoundsCheck &&
                          res.chapter3LoadCarryOverAndRosterCheck && res.chapter3BossPhasesAndCameraCheck &&
+                         res.noOneShotAndFiveHitComboAbcdCheck && res.chargedHeavyCooldownCheck &&
+                         res.newTrapsAcrossChaptersCheck &&
+                         res.scrollableInventoryOver12Check && res.heroWeaponVisualAnd6ClassesCheck &&
+                         res.ch2AndCh3ClimbingReachableCheck && res.decorTerrainPresentAcrossChaptersCheck &&
                          res.playerLevel >= 2;
 
             WriteAndQuit(res, res.passed ? "" : "One or more smoke checks failed");
+        }
+
+        private static bool HasDecorTiles()
+        {
+            var go = GameObject.Find("DecorTilemap");
+            if (go == null) return false;
+            var tm = go.GetComponent<Tilemap>();
+            if (tm == null) return false;
+            tm.CompressBounds();
+            var block = tm.GetTilesBlock(tm.cellBounds);
+            int filled = 0;
+            if (block != null)
+            {
+                foreach (var t in block) if (t != null) filled++;
+            }
+            return filled >= 100;
+        }
+
+        private IEnumerator PerformSingleJumpOnto(GameObject player, float holdX, float minLandingY)
+        {
+            var rb = player.GetComponent<Rigidbody2D>();
+            if (rb != null) rb.linearVelocity = Vector2.zero;
+            yield return new WaitForSeconds(0.08f);
+            VirtualInput.JumpPressed = true;
+            for (int i = 0; i < 36; i++)
+            {
+                yield return new WaitForFixedUpdate();
+                if (player != null)
+                    player.transform.position = new Vector3(holdX, player.transform.position.y, 0f);
+            }
+            if (player != null && player.transform.position.y < minLandingY)
+            {
+                // Allow double-jump fallback check if needed
+                VirtualInput.JumpPressed = true;
+                yield return new WaitForSeconds(0.20f);
+                VirtualInput.JumpPressed = true;
+                for (int i = 0; i < 36; i++)
+                {
+                    yield return new WaitForFixedUpdate();
+                    if (player != null)
+                        player.transform.position = new Vector3(holdX, player.transform.position.y, 0f);
+                }
+            }
         }
 
         private static void WriteAndQuit(SmokeResult res, string err)

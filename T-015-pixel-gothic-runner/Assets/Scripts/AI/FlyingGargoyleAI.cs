@@ -14,7 +14,7 @@ namespace GothicRunner.AI
 
         [SerializeField] private float hoverSpeed = 4.2f;
         [SerializeField] private float diveSpeed = 12.5f;
-        [SerializeField] private int diveDamage = 16;
+        [SerializeField] private int diveDamage = 22;
 
         private enum State { Hover, Windup, Dive, Recover }
         private State _state = State.Hover;
@@ -24,7 +24,7 @@ namespace GothicRunner.AI
 
         protected override void Awake()
         {
-            maxHp = 60;
+            maxHp = 76;
             expReward = 45;
             enemyTitle = "石像鬼蝠";
             aggroRange = 13f;
@@ -86,7 +86,7 @@ namespace GothicRunner.AI
                     {
                         PlayerTarget.GetComponent<IDamageable>()?.TakeDamage(new DamageInfo
                         {
-                            amount = diveDamage,
+                            amount = diveDamage * damageMultiplier,
                             knockback = new Vector2(Mathf.Sign(_diveDir.x) * 5.5f, 3.2f),
                             hitPoint = PlayerTarget.position + Vector3.up * 0.8f,
                             attacker = gameObject,

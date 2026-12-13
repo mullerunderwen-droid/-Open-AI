@@ -17,12 +17,12 @@ MonoBehaviour:
   slot: 0
   rarity: 1
   icon: {fileID: -299846264, guid: 7427b35443c193b4d9470918451391fd, type: 3}
-  bonusAttack: 13
+  bonusAttack: 6
   bonusMaxHp: 0
   bonusDefense: 1
-  bonusCritChance: 0.12
-  bonusMoveSpeed: 0.5
-  heavyDamageBonus: 0.15
+  bonusCritChance: 0.1
+  bonusMoveSpeed: 0.4
+  heavyDamageBonus: 0.08
   lifestealOnHit: 0
   healAmount: 0
   description: "\u7834\u7532\u91CD\u5F29\u6539\u5236\u7684\u8FD1\u6218\u950B\u5203\u3002"

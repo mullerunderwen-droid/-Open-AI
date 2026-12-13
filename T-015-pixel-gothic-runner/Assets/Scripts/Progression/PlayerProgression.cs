@@ -112,12 +112,12 @@ namespace GothicRunner.Progression
                 _inventory = GetComponent<InventoryEquipmentManager>();
             var s = new RuntimeStats
             {
-                maxHp = 120 + (level - 1) * 14 + vitalityPoints * 22,
-                attack = 16 + (level - 1) * 3 + mightPoints * 5,
-                defense = 2 + (level - 1) + vitalityPoints * 2,
-                critChance = 0.08f + agilityPoints * 0.04f,
-                moveSpeed = 7.5f + agilityPoints * 0.45f,
-                heavyMultiplier = 1.85f,
+                maxHp = 82 + (level - 1) * 9 + vitalityPoints * 14,
+                attack = 9 + (level - 1) * 2 + mightPoints * 3,
+                defense = 1 + (level - 1) / 2 + vitalityPoints,
+                critChance = 0.06f + agilityPoints * 0.03f,
+                moveSpeed = 7.5f + agilityPoints * 0.40f,
+                heavyMultiplier = 1.28f,
                 lifestealOnHit = 0,
                 bossDamageMultiplier = _scholarBlessing ? 1.15f : 1.0f
             };

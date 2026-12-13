@@ -66,6 +66,8 @@ namespace GothicRunner.Core
 
         private string SaveFilePath => Path.Combine(Application.persistentDataPath, "gothic_runner_saves_v1.json");
 
+        public IReadOnlyList<EquipmentItemSO> ItemCatalog => itemCatalog;
+
         public void SetItemCatalog(List<EquipmentItemSO> items)
         {
             itemCatalog = items ?? new List<EquipmentItemSO>();

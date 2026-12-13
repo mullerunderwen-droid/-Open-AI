@@ -17,7 +17,7 @@ namespace GothicRunner.AI
         public Sprite projectileSprite;
 
         [SerializeField] private float hoverSpeed = 4.6f;
-        [SerializeField] private float diveDamage = 28f;
+        [SerializeField] private float diveDamage = 34f;
 
         private enum State { Hover, DiveWindup, DiveStrike, WaveWindup, Recover }
         private State _state = State.Hover;
@@ -28,7 +28,7 @@ namespace GothicRunner.AI
 
         protected override void Awake()
         {
-            maxHp = 165;
+            maxHp = 195;
             expReward = 135;
             enemyTitle = "深渊怨灵死神";
             aggroRange = 16f;
@@ -166,7 +166,7 @@ namespace GothicRunner.AI
                 col.radius = 0.28f;
                 var proj = go.AddComponent<CursedProjectile>();
                 proj.isParryable = false;
-                proj.Launch(Quaternion.Euler(0f, 0f, ang) * dir, 10.8f, 26f * damageMultiplier, gameObject);
+                proj.Launch(Quaternion.Euler(0f, 0f, ang) * dir, 10.8f, 30f * damageMultiplier, gameObject);
             }
         }
 

@@ -8,12 +8,19 @@ using GothicRunner.Progression;
 
 namespace GothicRunner.UI
 {
+    /// <summary>
+    /// Character equipment, stats & scrollable unlimited inventory window (supports PC mouse wheel + scrollbar + touch drag).
+    /// </summary>
     public class InventoryWindowUI : MonoBehaviour
     {
         private GameObject _windowRoot;
         private Text _statsText;
         private Text _skillPointsText;
         private Text _inspectorText;
+        private Text _bagCountText;
+
+        private ScrollRect _bagScrollRect;
+        private RectTransform _bagContent;
 
         private readonly Image[] _equipBorders = new Image[3];
         private readonly Image[] _equipIcons = new Image[3];
@@ -34,6 +41,8 @@ namespace GothicRunner.UI
         private bool _isOpen;
 
         public bool IsOpen => _isOpen;
+        public int RenderedCellCount => _gridIcons.Count;
+        public bool HasScrollRect => _bagScrollRect != null;
 
         public void BuildWindow()
         {
@@ -42,19 +51,19 @@ namespace GothicRunner.UI
             var rt = panel.AddComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(940f, 560f);
+            rt.sizeDelta = new Vector2(960f, 575f);
             var bg = panel.AddComponent<Image>();
             bg.sprite = GothicUiTheme.GetPanelSprite();
             bg.type = Image.Type.Sliced;
             bg.color = new Color(0.06f, 0.05f, 0.10f, 0.96f);
             _windowRoot = panel;
 
-            var title = UiFontProvider.CreateText(panel.transform, "Title", "角色装备与属性成长 [Tab / Esc 关闭]", 20, new Color(1f, 0.85f, 0.42f), TextAnchor.MiddleCenter);
+            var title = UiFontProvider.CreateText(panel.transform, "Title", "角色装备与属性成长 [Tab / Esc 关闭 · 滚轮/拖动翻页背包]", 19, new Color(1f, 0.85f, 0.42f), TextAnchor.MiddleCenter);
             title.fontStyle = FontStyle.Bold;
             var tRt = title.GetComponent<RectTransform>();
             tRt.anchorMin = new Vector2(0f, 1f); tRt.anchorMax = new Vector2(1f, 1f);
-            tRt.pivot = new Vector2(0.5f, 1f); tRt.anchoredPosition = new Vector2(0f, -12f);
-            tRt.sizeDelta = new Vector2(0f, 32f);
+            tRt.pivot = new Vector2(0.5f, 1f); tRt.anchoredPosition = new Vector2(-36f, -12f);
+            tRt.sizeDelta = new Vector2(-90f, 32f);
 
             CreateColorButton(panel.transform, "✕ 关闭", new Vector2(1f, 1f), new Vector2(-120f, -10f), new Vector2(104f, 36f),
                 new Color(0.60f, 0.14f, 0.18f, 1f), () => Toggle(false));
@@ -74,42 +83,132 @@ namespace GothicRunner.UI
             _skillPointsText.fontStyle = FontStyle.Bold;
             var spRt = _skillPointsText.GetComponent<RectTransform>();
             spRt.anchorMin = new Vector2(0f, 1f); spRt.anchorMax = new Vector2(0f, 1f);
-            spRt.pivot = new Vector2(0f, 1f); spRt.anchoredPosition = new Vector2(22f, -408f);
+            spRt.pivot = new Vector2(0f, 1f); spRt.anchoredPosition = new Vector2(22f, -412f);
             spRt.sizeDelta = new Vector2(340f, 24f);
 
-            CreateStatButton(panel.transform, "+ 力量 (攻击 +5)", new Vector2(22f, -438f), () => Allocate(0));
-            CreateStatButton(panel.transform, "+ 体质 (生命 +22 · 防御 +2)", new Vector2(22f, -472f), () => Allocate(1));
-            CreateStatButton(panel.transform, "+ 敏捷 (暴击 +4% · 移速 +0.45)", new Vector2(22f, -506f), () => Allocate(2));
+            CreateStatButton(panel.transform, "+ 力量 (攻击 +3)", new Vector2(22f, -442f), () => Allocate(0));
+            CreateStatButton(panel.transform, "+ 体质 (生命 +14 · 防御 +1)", new Vector2(22f, -476f), () => Allocate(1));
+            CreateStatButton(panel.transform, "+ 敏捷 (暴击 +3% · 移速 +0.4)", new Vector2(22f, -510f), () => Allocate(2));
 
-            // Right Column: 12-slot inventory grid with explicit stat lines + Inspector footer
-            _gridIcons.Clear(); _gridBorders.Clear(); _gridLabels.Clear(); _gridStats.Clear();
-            for (int i = 0; i < 12; i++)
-            {
-                int col = i % 3;
-                int row = i / 3;
-                float x = 382f + col * 178f;
-                float y = -54f - row * 98f;
-                CreateInventoryCell(panel.transform, i, new Vector2(x, y));
-            }
+            // Right Column Header + Scrollable Unlimited Inventory Grid + Vertical Scrollbar
+            _bagCountText = UiFontProvider.CreateText(panel.transform, "BagCount", "背包物品 (可滚轮 / 拖动上下滚动)", 13, new Color(0.75f, 0.88f, 1f), TextAnchor.MiddleLeft);
+            var bcRt = _bagCountText.GetComponent<RectTransform>();
+            bcRt.anchorMin = new Vector2(0f, 1f); bcRt.anchorMax = new Vector2(0f, 1f);
+            bcRt.pivot = new Vector2(0f, 1f); bcRt.anchoredPosition = new Vector2(382f, -50f);
+            bcRt.sizeDelta = new Vector2(540f, 22f);
+
+            BuildScrollableBagArea(panel.transform);
 
             var inspBox = new GameObject("InspectorBox");
             inspBox.transform.SetParent(panel.transform, false);
             var iRt = inspBox.AddComponent<RectTransform>();
             iRt.anchorMin = new Vector2(0f, 1f); iRt.anchorMax = new Vector2(0f, 1f);
-            iRt.pivot = new Vector2(0f, 1f); iRt.anchoredPosition = new Vector2(382f, -450f);
-            iRt.sizeDelta = new Vector2(534f, 88f);
+            iRt.pivot = new Vector2(0f, 1f); iRt.anchoredPosition = new Vector2(382f, -468f);
+            iRt.sizeDelta = new Vector2(556f, 88f);
             var iImg = inspBox.AddComponent<Image>();
             iImg.sprite = GothicUiTheme.GetPanelSprite();
             iImg.type = Image.Type.Sliced;
             iImg.color = new Color(0.09f, 0.08f, 0.15f, 0.96f);
 
             _inspectorText = UiFontProvider.CreateText(inspBox.transform, "InspectorTxt",
-                "点击右侧背包格子即可装备或使用道具，并在此查看详细属性与效果。", 13, new Color(0.92f, 0.92f, 0.96f), TextAnchor.MiddleLeft);
+                "点击右侧背包格子即可装备或使用道具，支持鼠标滚轮与触屏拖动浏览全部装备。", 13, new Color(0.92f, 0.92f, 0.96f), TextAnchor.MiddleLeft);
             var itRt = _inspectorText.GetComponent<RectTransform>();
             itRt.anchorMin = Vector2.zero; itRt.anchorMax = Vector2.one;
             itRt.offsetMin = new Vector2(12f, 6f); itRt.offsetMax = new Vector2(-12f, -6f);
 
             _windowRoot.SetActive(false);
+        }
+
+        private void BuildScrollableBagArea(Transform parent)
+        {
+            var scrollGo = new GameObject("BagScrollView");
+            scrollGo.transform.SetParent(parent, false);
+            var sRt = scrollGo.AddComponent<RectTransform>();
+            sRt.anchorMin = new Vector2(0f, 1f); sRt.anchorMax = new Vector2(0f, 1f);
+            sRt.pivot = new Vector2(0f, 1f); sRt.anchoredPosition = new Vector2(382f, -76f);
+            sRt.sizeDelta = new Vector2(536f, 384f);
+            scrollGo.AddComponent<Image>().color = new Color(0.04f, 0.04f, 0.08f, 0.72f);
+
+            var scroll = scrollGo.AddComponent<ScrollRect>();
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 42f;
+            scroll.inertia = true;
+            scroll.decelerationRate = 0.12f;
+            _bagScrollRect = scroll;
+
+            var viewport = new GameObject("Viewport");
+            viewport.transform.SetParent(scrollGo.transform, false);
+            var vRt = viewport.AddComponent<RectTransform>();
+            vRt.anchorMin = Vector2.zero; vRt.anchorMax = Vector2.one;
+            vRt.offsetMin = new Vector2(4f, 4f); vRt.offsetMax = new Vector2(-4f, -4f);
+            viewport.AddComponent<RectMask2D>();
+            var vImg = viewport.AddComponent<Image>();
+            vImg.color = new Color(0f, 0f, 0f, 0.01f);
+            scroll.viewport = vRt;
+
+            var content = new GameObject("Content");
+            content.transform.SetParent(viewport.transform, false);
+            var cRt = content.AddComponent<RectTransform>();
+            cRt.anchorMin = new Vector2(0f, 1f); cRt.anchorMax = new Vector2(1f, 1f);
+            cRt.pivot = new Vector2(0.5f, 1f);
+            cRt.anchoredPosition = Vector2.zero;
+            cRt.sizeDelta = new Vector2(0f, 400f);
+
+            var grid = content.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(168f, 90f);
+            grid.spacing = new Vector2(8f, 8f);
+            grid.padding = new RectOffset(4, 4, 4, 4);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 3;
+
+            var fitter = content.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            scroll.content = cRt;
+            _bagContent = cRt;
+
+            // Visible Vertical Scrollbar on right edge
+            var sbGo = new GameObject("BagScrollbar");
+            sbGo.transform.SetParent(parent, false);
+            var sbRt = sbGo.AddComponent<RectTransform>();
+            sbRt.anchorMin = new Vector2(0f, 1f); sbRt.anchorMax = new Vector2(0f, 1f);
+            sbRt.pivot = new Vector2(0f, 1f); sbRt.anchoredPosition = new Vector2(922f, -76f);
+            sbRt.sizeDelta = new Vector2(16f, 384f);
+            sbGo.AddComponent<Image>().color = new Color(0.12f, 0.11f, 0.18f, 0.92f);
+
+            var slideArea = new GameObject("SlidingArea");
+            slideArea.transform.SetParent(sbGo.transform, false);
+            var saRt = slideArea.AddComponent<RectTransform>();
+            saRt.anchorMin = Vector2.zero; saRt.anchorMax = Vector2.one;
+            saRt.offsetMin = new Vector2(2f, 2f); saRt.offsetMax = new Vector2(-2f, -2f);
+
+            var handle = new GameObject("Handle");
+            handle.transform.SetParent(slideArea.transform, false);
+            var hRt = handle.AddComponent<RectTransform>();
+            hRt.anchorMin = Vector2.zero; hRt.anchorMax = Vector2.one;
+            hRt.offsetMin = Vector2.zero; hRt.offsetMax = Vector2.zero;
+            var hImg = handle.AddComponent<Image>();
+            hImg.color = new Color(0.75f, 0.62f, 0.30f, 0.95f);
+
+            var sb = sbGo.AddComponent<Scrollbar>();
+            sb.direction = Scrollbar.Direction.BottomToTop;
+            sb.handleRect = hRt;
+            sb.targetGraphic = hImg;
+            scroll.verticalScrollbar = sb;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.Permanent;
+
+            EnsureCellCapacity(15);
+        }
+
+        private void EnsureCellCapacity(int desiredCount)
+        {
+            if (_bagContent == null) return;
+            int target = Mathf.Max(15, ((desiredCount + 2) / 3) * 3);
+            while (_gridIcons.Count < target)
+                CreateInventoryCell(_bagContent, _gridIcons.Count);
         }
 
         private void Awake()
@@ -152,6 +251,17 @@ namespace GothicRunner.UI
                 Toggle();
             else if (_isOpen && Input.GetKeyDown(KeyCode.Escape))
                 Toggle(false);
+
+            // Direct mouse wheel scrolling anywhere while Inventory is open!
+            if (_isOpen && _bagScrollRect != null)
+            {
+                float wheel = Input.mouseScrollDelta.y;
+                if (Mathf.Abs(wheel) > 0.01f)
+                {
+                    _bagScrollRect.verticalNormalizedPosition = Mathf.Clamp01(
+                        _bagScrollRect.verticalNormalizedPosition + wheel * 0.16f);
+                }
+            }
         }
 
         public void Toggle() => Toggle(!_isOpen);
@@ -209,6 +319,10 @@ namespace GothicRunner.UI
             UpdateEquipCard(2, "饰品", _inventory.GetEquipped(EquipSlot.Accessory));
 
             var slots = _inventory.Slots;
+            EnsureCellCapacity(slots.Count + 3);
+            if (_bagCountText != null)
+                _bagCountText.text = $"背包物品：{slots.Count} 件 (滚轮 / 拖动上下滚动)";
+
             for (int i = 0; i < _gridIcons.Count; i++)
             {
                 if (i < slots.Count && slots[i].item != null)
@@ -229,6 +343,9 @@ namespace GothicRunner.UI
                     _gridStats[i].text = "";
                 }
             }
+
+            if (_bagContent != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(_bagContent);
 
             if (_inspectorText != null && _lastInspected != null)
                 _inspectorText.text = $"{_lastInspected.itemName}\n{_lastInspected.GetDetailedStatsText()}";
@@ -337,14 +454,12 @@ namespace GothicRunner.UI
             tRt.offsetMin = Vector2.zero; tRt.offsetMax = Vector2.zero;
         }
 
-        private void CreateInventoryCell(Transform parent, int index, Vector2 pos)
+        private void CreateInventoryCell(Transform parent, int index)
         {
             var cell = new GameObject($"InvCell_{index}");
             cell.transform.SetParent(parent, false);
             var rt = cell.AddComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0f, 1f); rt.anchorMax = new Vector2(0f, 1f);
-            rt.pivot = new Vector2(0f, 1f); rt.anchoredPosition = pos;
-            rt.sizeDelta = new Vector2(170f, 90f);
+            rt.sizeDelta = new Vector2(168f, 90f);
 
             var border = cell.AddComponent<Image>();
             border.color = new Color(0.22f, 0.22f, 0.28f, 0.9f);

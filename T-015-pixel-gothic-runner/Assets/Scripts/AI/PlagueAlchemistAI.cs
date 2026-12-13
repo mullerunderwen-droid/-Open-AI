@@ -17,7 +17,7 @@ namespace GothicRunner.AI
         public Sprite projectileSprite;
 
         [SerializeField] private float projectileSpeed = 9.8f;
-        [SerializeField] private float attackDamage = 20f;
+        [SerializeField] private float attackDamage = 26f;
 
         private enum State { Idle, CastWindup, BlastWindup, Cooldown }
         private State _state = State.Idle;
@@ -25,7 +25,7 @@ namespace GothicRunner.AI
 
         protected override void Awake()
         {
-            maxHp = 105;
+            maxHp = 125;
             expReward = 90;
             enemyTitle = "疫病炼金师";
             aggroRange = 14.5f;

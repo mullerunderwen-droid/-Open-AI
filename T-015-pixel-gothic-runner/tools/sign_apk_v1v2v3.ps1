@@ -24,56 +24,65 @@ New-Item -ItemType Directory -Force -Path $classDir | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "javac CanonicalApkSigner failed" }
 
 $fullApk = (Resolve-Path $ApkPath).Path
+$tClean = "$fullApk.clean.apk"
 $tV1 = "$fullApk.v1tmp.apk"
 $tOrdered = "$fullApk.ordered.apk"
-$tAligned = "$fullApk.aligned.apk"
-Remove-Item $tV1, $tOrdered, $tAligned -Force -ErrorAction SilentlyContinue
+Remove-Item $tClean, $tV1, $tOrdered -Force -ErrorAction SilentlyContinue
 
-# Step 1: Strip any existing META-INF/* via CanonicalApkSigner
-& $java -cp $classDir CanonicalApkSigner $fullApk $tV1
+# Step 1: Strip any existing META-INF/* via raw-ZIP CanonicalApkSigner (gpFlag = 0x0000)
+& $java -cp $classDir CanonicalApkSigner $fullApk $tClean
 if ($LASTEXITCODE -ne 0) { throw "Strip META-INF failed" }
 
-# Step 2: Generate MANIFEST.MF, CERT.SF (with X-Android-APK-Signed: 2, 3!), and CERT.RSA via apksigner
+# Step 2: Generate MANIFEST.MF, CERT.SF (with X-Android-APK-Signed: 2, 3), and CERT.RSA via apksigner
 & $java -jar $apksignerJar sign `
     --ks $ks --ks-key-alias $alias --ks-pass "pass:$pass" --key-pass "pass:$pass" `
+    --min-sdk-version 21 `
     --v1-signing-enabled true --v1-signer-name CERT `
     --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false `
-    --out $tV1 $tV1
+    --out $tV1 $tClean
 if ($LASTEXITCODE -ne 0) { throw "apksigner step 2 failed" }
 
-# Step 3: Canonical repack in Java: META-INF/MANIFEST.MF, CERT.SF, CERT.RSA FIRST + true ZipEntry.STORED for resources.arsc & *.so
+# Step 3: Canonical raw-ZIP repack: META-INF/MANIFEST.MF, CERT.SF, CERT.RSA FIRST, gpFlag=0x0000, 4-byte aligned STORED entries
 & $java -cp $classDir CanonicalApkSigner $tV1 $tOrdered
 if ($LASTEXITCODE -ne 0) { throw "CanonicalApkSigner reorder failed" }
 
-# Step 4: Page-align uncompressed entries BEFORE appending v2/v3 APK Signing Block
-& $zipalign -f -p 4 $tOrdered $tAligned
-if ($LASTEXITCODE -ne 0) { throw "zipalign failed" }
+# Step 4: Verify 4-byte alignment BEFORE appending v2/v3 APK Signing Block (without rewriting headers)
+& $zipalign -c 4 $tOrdered | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "zipalign pre-check on CanonicalApkSigner output failed" }
 
 # Step 5: Append v2 + v3 APK Signing Block WITHOUT touching META-INF at entries 0,1,2
 & $java -jar $apksignerJar sign `
     --ks $ks --ks-key-alias $alias --ks-pass "pass:$pass" --key-pass "pass:$pass" `
     --append-signature `
     --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false `
-    --out $fullApk $tAligned
+    --out $fullApk $tOrdered
 if ($LASTEXITCODE -ne 0) { throw "apksigner append-signature failed" }
 
-Remove-Item $tV1, $tOrdered, $tAligned -Force -ErrorAction SilentlyContinue
+Remove-Item $tClean, $tV1, $tOrdered -Force -ErrorAction SilentlyContinue
 
-# Strict 4-way verification
-$verify = & $java -jar $apksignerJar verify --min-sdk-version 21 --verbose --print-certs $fullApk 2>&1 | Out-String
+# Strict Verification Gate (NO --min-sdk-version override!)
+$verify = & $java -jar $apksignerJar verify --verbose --print-certs $fullApk 2>&1 | Out-String
 Write-Output $verify
 if ($LASTEXITCODE -ne 0 -or
+    $verify -match 'WARNING:' -or
     $verify -notmatch 'Verified using v1 scheme \(JAR signing\): true' -or
     $verify -notmatch 'Verified using v2 scheme \(APK Signature Scheme v2\): true' -or
     $verify -notmatch 'Verified using v3 scheme \(APK Signature Scheme v3\): true') {
-    throw "APK v1+v2+v3 verification failed"
+    throw "APK default v1+v2+v3 verification failed (or emitted WARNING)"
 }
 
 $jsOut = & $jarsigner -verify -verbose $fullApk 2>&1 | Out-String
-if ($jsOut -match 'not signed in JarInputStream') {
+if ($LASTEXITCODE -ne 0 -or $jsOut -match 'not signed in JarInputStream' -or $jsOut -match '\bunsigned\b') {
     throw "JarInputStream streaming check failed!`n$jsOut"
 }
 
 & $zipalign -c -v 4 $fullApk | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "zipalign check failed" }
+
+$lfhVerify = & $java -cp $classDir CanonicalApkSigner --verify-lfh $fullApk 2>&1 | Out-String
+Write-Output $lfhVerify
+if ($LASTEXITCODE -ne 0 -or $lfhVerify -notmatch 'LFH_VERIFY_OK') {
+    throw "Raw LFH binary verification failed!`n$lfhVerify"
+}
+
 Write-Output "ALL_APK_CHECKS_PASSED=$fullApk"

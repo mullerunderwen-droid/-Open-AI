@@ -14,7 +14,7 @@ namespace GothicRunner.AI
 
         [SerializeField] private float runSpeed = 5.6f;
         [SerializeField] private float pounceRange = 4.0f;
-        [SerializeField] private int pounceDamage = 14;
+        [SerializeField] private int pounceDamage = 21;
 
         private enum State { Patrol, Stalk, Crouch, Pounce, Recover }
         private State _state = State.Patrol;
@@ -25,7 +25,7 @@ namespace GothicRunner.AI
 
         protected override void Awake()
         {
-            maxHp = 54;
+            maxHp = 72;
             expReward = 45;
             enemyTitle = "瘟疫猎犬";
             aggroRange = 13f;
@@ -92,7 +92,7 @@ namespace GothicRunner.AI
                     {
                         PlayerTarget.GetComponent<IDamageable>()?.TakeDamage(new DamageInfo
                         {
-                            amount = pounceDamage,
+                            amount = pounceDamage * damageMultiplier,
                             knockback = new Vector2(_pounceDir * 5.8f, 3.0f),
                             hitPoint = PlayerTarget.position + Vector3.up * 0.6f,
                             attacker = gameObject,

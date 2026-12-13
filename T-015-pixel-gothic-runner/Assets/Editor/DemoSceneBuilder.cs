@@ -164,6 +164,7 @@ namespace GothicRunner.EditorTools
             // 6. Managers & Audio & SaveLoad
             var sysGo = new GameObject("GameSystems");
             sysGo.AddComponent<HitstopAndShakeManager>();
+            Chapter1AssetImporter.WireDrawnVfx(sysGo.AddComponent<CombatVfxSpawner>());
             sysGo.AddComponent<QuestManager>();
             var saveMgr = sysGo.AddComponent<SaveLoadManager>();
             saveMgr.SetItemCatalog(new List<EquipmentItemSO>(items.Values));
@@ -308,6 +309,7 @@ namespace GothicRunner.EditorTools
             combat.attack2Frames = OpusAssetImporter.LoadRow("Player_Sheet.png", "Attack2", 4);
             combat.attack3Frames = OpusAssetImporter.LoadRow("Player_Sheet.png", "Attack3", 4);
             combat.heavyAttackFrames = OpusAssetImporter.LoadRow("Player_Sheet.png", "HeavyAttack", 4);
+            Chapter1AssetImporter.WireHeroWeaponVisual(go.AddComponent<PlayerEquippedWeaponVisual>());
 
             // Player subtle lantern light
             var plGo = new GameObject("PlayerLantern");
@@ -527,7 +529,9 @@ namespace GothicRunner.EditorTools
                 new SfxEntry { id = SfxId.PlayerHurt, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_PlayerHurt.wav") },
                 new SfxEntry { id = SfxId.ProjectileCast, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_ProjectileCast.wav") },
                 new SfxEntry { id = SfxId.LevelUp, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_LevelUp.wav") },
-                new SfxEntry { id = SfxId.ChestOpen, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_ChestOpen.wav") }
+                new SfxEntry { id = SfxId.ChestOpen, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_ChestOpen.wav") },
+                new SfxEntry { id = SfxId.ParrySuccess, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_ParrySuccess.wav") },
+                new SfxEntry { id = SfxId.TrapTrigger, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_TrapTrigger.wav") }
             };
             mgr.SetLibrary(bgms, sfxs);
         }

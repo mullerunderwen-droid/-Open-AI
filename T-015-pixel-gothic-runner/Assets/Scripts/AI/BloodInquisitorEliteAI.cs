@@ -128,7 +128,7 @@ namespace GothicRunner.AI
                         if (attackAFrames != null && attackAFrames.Length >= 4)
                             Anim.Play(new[] { attackAFrames[2], attackAFrames[3] }, 10f, false, null, null, true);
                         GameEvents.RaiseSfxRequested(SfxId.SlashHeavy);
-                        TryHit((isChapter3Variant ? 28f : 22f) * damageMultiplier, 2.7f, true);
+                        TryHit((isChapter3Variant ? 34f : 28f) * damageMultiplier, 2.7f, true);
                         _state = State.Recover;
                         _timer = 0.85f;
                     }
@@ -143,7 +143,7 @@ namespace GothicRunner.AI
                             Anim.Play(new[] { attackBFrames[2], attackBFrames[3] }, 9f, false, null, null, true);
                         GameEvents.RaiseSfxRequested(SfxId.SlashHeavy);
                         GameEvents.RaiseScreenShakeRequested(0.30f);
-                        TryHit((isChapter3Variant ? 32f : 26f) * damageMultiplier, 3.0f, false);
+                        TryHit((isChapter3Variant ? 38f : 32f) * damageMultiplier, 3.0f, false);
                         SpawnWave(Vector2.left);
                         SpawnWave(Vector2.right);
                         if (CurrentHp <= maxHp * 0.5f)

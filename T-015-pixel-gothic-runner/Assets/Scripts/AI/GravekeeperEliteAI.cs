@@ -24,7 +24,7 @@ namespace GothicRunner.AI
 
         protected override void Awake()
         {
-            maxHp = 320;
+            maxHp = 380;
             expReward = 140;
             enemyTitle = "墓穴守墓人（精英）";
             aggroRange = 12f;
@@ -116,7 +116,7 @@ namespace GothicRunner.AI
                         {
                             PlayerTarget.GetComponent<IDamageable>()?.TakeDamage(new DamageInfo
                             {
-                                amount = 22f,
+                                amount = 28f * damageMultiplier,
                                 knockback = new Vector2(Mathf.Sign(PlayerTarget.position.x - transform.position.x) * 7f, 4f),
                                 hitPoint = PlayerTarget.position + Vector3.up * 0.8f,
                                 attacker = gameObject,
@@ -169,7 +169,7 @@ namespace GothicRunner.AI
             var col = go.AddComponent<CircleCollider2D>();
             col.isTrigger = true;
             col.radius = 0.3f;
-            go.AddComponent<CursedProjectile>().Launch(new Vector2(dir, 0f), 9.5f, 16f, gameObject);
+            go.AddComponent<CursedProjectile>().Launch(new Vector2(dir, 0f), 9.5f, 22f * damageMultiplier, gameObject);
         }
 
         protected override void OnDamaged(DamageInfo info)

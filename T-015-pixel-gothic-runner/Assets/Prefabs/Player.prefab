@@ -103,6 +103,7 @@ GameObject:
   - component: {fileID: 8279571036613609619}
   - component: {fileID: 1310045130625054050}
   - component: {fileID: 4579768100536200864}
+  - component: {fileID: 7090765219048348534}
   m_Layer: 8
   m_Name: Player
   m_TagString: Player
@@ -327,7 +328,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85e6c2d8093ed8245ab23861805db976, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  currentHp: 120
+  currentHp: 82
   checkpointPosition: {x: 4, y: 2, z: 0}
 --- !u!114 &1310045130625054050
 MonoBehaviour:
@@ -422,3 +423,36 @@ MonoBehaviour:
     m_Bits: 0
   attackRange: 1.65
   attackBoxSize: {x: 2.25, y: 1.75}
+--- !u!114 &7090765219048348534
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2164559251077085333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7b60e18803f77f409cfeb8a473d46dd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  weaponVisuals:
+  - itemId: Item_Longsword
+    sprite: {fileID: 121289956, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
+  - itemId: Item_Katana
+    sprite: {fileID: 1597844656, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
+  - itemId: Item_CrimsonKatana
+    sprite: {fileID: 500397815, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
+  - itemId: Item_Dagger
+    sprite: {fileID: 424356168, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
+  - itemId: Item_BattleAxe
+    sprite: {fileID: 534371532, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
+  - itemId: Item_PlagueCleaver
+    sprite: {fileID: 805155456, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
+  - itemId: Item_EclipseGreatsword
+    sprite: {fileID: 94031260, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
+  - itemId: Item_MagicStaff
+    sprite: {fileID: -1539155750, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
+  - itemId: Item_AbyssalStaff
+    sprite: {fileID: 668130560, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}
+  - itemId: Item_Crossbow
+    sprite: {fileID: 972528724, guid: 899026e9008ce8a48a29a6d5b5ac97c6, type: 3}

@@ -69,6 +69,7 @@ namespace GothicRunner.EditorTools
             // 3. Tilemap Grid & Exact Colliders
             var gridGo = new GameObject("Grid");
             gridGo.AddComponent<Grid>();
+            var decorTm = GothicTerrainDecorator.CreateDecorLayer(gridGo.transform, litMat, new Color(0.56f, 0.56f, 0.64f, 1f));
             var groundTm = CreateTilemapLayer(gridGo.transform, "GroundTilemap", "Ground", 0, litMat);
             var platTm = CreateTilemapLayer(gridGo.transform, "PlatformTilemap", "OneWayPlatform", 1, litMat);
             var collidersRoot = new GameObject("LevelColliders");
@@ -76,7 +77,7 @@ namespace GothicRunner.EditorTools
             var worldRoot = new GameObject("WorldPropsAndTriggers");
 
             // 4. Sculpt All 5 Handcrafted Zones (~455 units across!)
-            SculptChapter1World(groundTm, platTm, collidersRoot.transform, worldRoot.transform, zeroFriction,
+            SculptChapter1World(decorTm, groundTm, platTm, collidersRoot.transform, worldRoot.transform, zeroFriction,
                 courtyardTiles, belltowerTiles, catacombTiles, cathedralTiles, items, litMat);
 
             // 5. Player (Chapter 1 96x96 PPU=48)
@@ -90,7 +91,7 @@ namespace GothicRunner.EditorTools
             // 7. Systems, Audio, Atmosphere, SaveLoad
             var sysGo = new GameObject("GameSystems");
             sysGo.AddComponent<HitstopAndShakeManager>();
-            sysGo.AddComponent<CombatVfxSpawner>();
+            Chapter1AssetImporter.WireDrawnVfx(sysGo.AddComponent<CombatVfxSpawner>());
             sysGo.AddComponent<QuestManager>();
             var atmo = sysGo.AddComponent<ZoneAtmosphereController>();
             atmo.globalLight = gLight;
@@ -106,7 +107,7 @@ namespace GothicRunner.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        private static void SculptChapter1World(Tilemap ground, Tilemap plat, Transform colRoot, Transform worldRoot,
+        private static void SculptChapter1World(Tilemap decor, Tilemap ground, Tilemap plat, Transform colRoot, Transform worldRoot,
             PhysicsMaterial2D mat, Dictionary<string, Tile> tCourt, Dictionary<string, Tile> tBell,
             Dictionary<string, Tile> tCata, Dictionary<string, Tile> tCath,
             Dictionary<string, EquipmentItemSO> items, Material litMat)
@@ -151,15 +152,19 @@ namespace GothicRunner.EditorTools
             CreateCheckpoint(worldRoot, "Shrine_Courtyard", new Vector3(86f, 2.0f, 0f), cSprites.GetValueOrDefault("Prop_Shrine"), litMat);
             CreateZoneTrigger(worldRoot, "Zone_Courtyard", new Vector2(80f, 5f), new Vector2(96f, 18f), ZoneType.Courtyard, "荒废外庭与断桥", BgmTrack.Exploration);
 
-            // === ZONE 3: BELLTOWER VERTICAL SPIRE (129..225, climbs Y=2 -> Y=22!) ===
+            // === ZONE 3: BELLTOWER VERTICAL SPIRE (129..225, climbs Y=2 -> Y=19 in smooth +2u steps!) ===
             FillGroundSurface(ground, colRoot, mat, tBell, 129, 154, 0, 1);
-            // Wall-jump chimney shaft (X=142 & X=149, Y=4..19)
-            FillOneWay(plat, colRoot, tBell["Platform_Wood"], 143, 148, 3);
-            FillOneWay(plat, colRoot, tBell["Platform_Wood"], 143, 148, 7);
-            FillOneWay(plat, colRoot, tBell["Platform_Wood"], 143, 148, 11);
-            FillOneWay(plat, colRoot, tBell["Platform_Wood"], 143, 148, 15);
+            // Smooth stepped Belltower chimney (every step strictly +2.0u, wall-jump optional!)
+            FillOneWay(plat, colRoot, tBell["Platform_Wood"], 142, 148, 3);
+            FillOneWay(plat, colRoot, tBell["Platform_Stone"], 143, 148, 5);
+            FillOneWay(plat, colRoot, tBell["Platform_Wood"], 142, 147, 7);
+            FillOneWay(plat, colRoot, tBell["Platform_Stone"], 143, 148, 9);
+            FillOneWay(plat, colRoot, tBell["Platform_Wood"], 142, 147, 11);
+            FillOneWay(plat, colRoot, tBell["Platform_Stone"], 143, 148, 13);
+            FillOneWay(plat, colRoot, tBell["Platform_Wood"], 142, 147, 15);
+            FillOneWay(plat, colRoot, tBell["Platform_Stone"], 143, 148, 16);
             FillRectWithBox(ground, colRoot, mat, tBell["Wall_Stone"], 141, 4, 141, 18);
-            FillRectWithBox(ground, colRoot, mat, tBell["Wall_Stone"], 149, 5, 149, 18);
+            FillRectWithBox(ground, colRoot, mat, tBell["Wall_Stone"], 149, 5, 149, 16);
             // Upper Belltower Roof & Moving Gondola (Y=18..20)
             FillGroundSurface(ground, colRoot, mat, tBell, 149, 188, 17, 18);
             CreateMovingPlatform(worldRoot, "Belltower_Gondola", new Vector3(190f, 18.5f, 0f), new Vector3(204f, 18.5f, 0f), 3.2f, bSprites.GetValueOrDefault("Platform_Stone"), litMat);
@@ -238,6 +243,49 @@ namespace GothicRunner.EditorTools
             CreateBloodAltar(worldRoot, "BloodAltar_Courtyard", new Vector3(78f, 2.0f, 0f), cSprites.GetValueOrDefault("Prop_Shrine"), "庭院鲜血祭坛", litMat);
             CreateBloodAltar(worldRoot, "BloodAltar_Catacomb", new Vector3(288f, 2.0f, 0f), kSprites.GetValueOrDefault("Prop_Shrine"), "墓穴鲜血祭坛", litMat);
             CreateBloodAltar(worldRoot, "BloodAltar_Cathedral", new Vector3(360f, 2.0f, 0f), dSprites.GetValueOrDefault("Prop_Shrine"), "大教堂鲜血祭坛", litMat);
+
+            // Chapter 1 Tactical Traps (Wall Darts, Bone Crushers, Hellfire Geysers)
+            var dartProj = Chapter1AssetImporter.LoadRow("FX/Projectiles.png", "Proj", 4)[0];
+            CreateWallDartTrap(worldRoot, new Vector3(45.5f, 5.9f, 0f), Vector2.left, 2.4f, 0f, 18f, cSprites.GetValueOrDefault("Prop_Pillar"), dartProj, litMat);
+            CreateWallDartTrap(worldRoot, new Vector3(82.5f, 6.9f, 0f), Vector2.left, 2.3f, 0.8f, 18f, cSprites.GetValueOrDefault("Prop_Pillar"), dartProj, litMat);
+            CreateFlameGeyser(worldRoot, new Vector3(71f, 2.0f, 0f), 20, 0f, cSprites.GetValueOrDefault("Prop_Spike"), new Color(1f, 0.42f, 0.14f, 0.88f), litMat);
+
+            CreateWallDartTrap(worldRoot, new Vector3(162f, 20.0f, 0f), Vector2.left, 2.2f, 0.4f, 19f, bSprites.GetValueOrDefault("Prop_Pillar"), dartProj, litMat);
+            CreateCrusherPillar(worldRoot, new Vector3(176f, 23.2f, 0f), 3.1f, 24, 0f, bSprites.GetValueOrDefault("Wall_Stone"), litMat);
+            CreateWallDartTrap(worldRoot, new Vector3(210f, 20.0f, 0f), Vector2.left, 2.2f, 1.1f, 19f, bSprites.GetValueOrDefault("Prop_Pillar"), dartProj, litMat);
+
+            // Catacomb 3-Crusher Bone Press Corridor
+            CreateCrusherPillar(worldRoot, new Vector3(244f, 6.4f, 0f), 3.3f, 25, 0f, kSprites.GetValueOrDefault("Wall_Stone"), litMat);
+            CreateCrusherPillar(worldRoot, new Vector3(251f, 6.4f, 0f), 3.3f, 25, 0.6f, kSprites.GetValueOrDefault("Wall_Stone"), litMat);
+            CreateCrusherPillar(worldRoot, new Vector3(258f, 6.4f, 0f), 3.3f, 25, 1.2f, kSprites.GetValueOrDefault("Wall_Stone"), litMat);
+            CreateWallDartTrap(worldRoot, new Vector3(292f, 3.1f, 0f), Vector2.left, 2.1f, 0.3f, 20f, kSprites.GetValueOrDefault("Prop_Pillar"), dartProj, litMat);
+
+            // Cathedral Nave Geysers & Twin Crushers
+            CreateFlameGeyser(worldRoot, new Vector3(352f, 2.0f, 0f), 22, 0.2f, dSprites.GetValueOrDefault("Prop_Spike"), new Color(1f, 0.35f, 0.14f, 0.90f), litMat);
+            CreateFlameGeyser(worldRoot, new Vector3(366f, 2.0f, 0f), 22, 1.0f, dSprites.GetValueOrDefault("Prop_Spike"), new Color(1f, 0.35f, 0.14f, 0.90f), litMat);
+            CreateCrusherPillar(worldRoot, new Vector3(373f, 6.4f, 0f), 3.3f, 26, 0.4f, dSprites.GetValueOrDefault("Wall_Stone"), litMat);
+            CreateFlameGeyser(worldRoot, new Vector3(399f, 2.0f, 0f), 22, 0.5f, dSprites.GetValueOrDefault("Prop_Spike"), new Color(1f, 0.35f, 0.14f, 0.90f), litMat);
+
+            // === GOTHIC ARCHITECTURAL DEPTH (Non-colliding DecorTilemap across all 5 zones) ===
+            GothicTerrainDecorator.PaintColonnade(decor, tCourt, 2, 30, 7, 2, 8, true);
+            GothicTerrainDecorator.PaintSteppedRuins(decor, tCourt, 34, 51, 2, 5);
+            GothicTerrainDecorator.PaintGothicArch(decor, tCourt, 60, 68, 2, 8);
+            GothicTerrainDecorator.PaintGothicArch(decor, tCourt, 74, 84, 2, 9);
+            GothicTerrainDecorator.PaintSteppedRuins(decor, tCourt, 108, 126, 2, 6);
+            // Belltower Masonry Shaft & Upper Wind-Gallery Colonnade
+            GothicTerrainDecorator.PaintBackWall(decor, tBell, 142, 148, 2, 18, true);
+            GothicTerrainDecorator.PaintColonnade(decor, tBell, 151, 186, 7, 19, 24, true);
+            GothicTerrainDecorator.PaintAqueductPiers(decor, tBell, 150, 188, 2, 16, 8);
+            GothicTerrainDecorator.PaintColonnade(decor, tBell, 207, 224, 6, 19, 24, true);
+            // Catacombs Crypt Alcoves & Bone Press Vaults
+            GothicTerrainDecorator.PaintBackWall(decor, tCata, 228, 259, 2, 7, true);
+            GothicTerrainDecorator.PaintColonnade(decor, tCata, 228, 258, 6, 2, 7, false);
+            GothicTerrainDecorator.PaintColonnade(decor, tCata, 276, 342, 8, 2, 9, true);
+            // Cathedral Grand Nave & Boss Arena Colonnade
+            GothicTerrainDecorator.PaintBackWall(decor, tCath, 348, 375, 2, 9, true);
+            GothicTerrainDecorator.PaintColonnade(decor, tCath, 348, 374, 6, 2, 10, true);
+            GothicTerrainDecorator.PaintBackWall(decor, tCath, 412, 454, 2, 11, true);
+            GothicTerrainDecorator.PaintColonnade(decor, tCath, 412, 452, 8, 2, 12, true);
         }
 
         private static void SpawnChapter1Enemies(Transform worldRoot, Dictionary<string, EquipmentItemSO> items, Material litMat, Material rimMat)
@@ -366,6 +414,7 @@ namespace GothicRunner.EditorTools
             combat.attack2Frames = Chapter1AssetImporter.LoadRow("Characters/Player_Sheet.png", "Attack2", 4);
             combat.attack3Frames = Chapter1AssetImporter.LoadRow("Characters/Player_Sheet.png", "Attack3", 4);
             combat.heavyAttackFrames = Chapter1AssetImporter.LoadRow("Characters/Player_Sheet.png", "HeavyAttack", 4);
+            Chapter1AssetImporter.WireHeroWeaponVisual(go.AddComponent<PlayerEquippedWeaponVisual>());
 
             var plGo = new GameObject("PlayerLantern");
             plGo.transform.SetParent(go.transform, false);
@@ -396,7 +445,7 @@ namespace GothicRunner.EditorTools
 
             var ai = go.AddComponent(aiType) as EnemyBase;
             ai.guaranteedDrop = drop;
-            ai.ApplyDifficultyScaling(1.15f, 1.15f);
+            ai.ApplyDifficultyScaling(1.20f, 1.20f);
             var idle = Chapter1AssetImporter.LoadRow(sheetPath, "Idle", 4);
             var move = Chapter1AssetImporter.LoadRow(sheetPath, "Move", 4);
             var atk = Chapter1AssetImporter.LoadRow(sheetPath, "Attack", 4);
@@ -439,7 +488,7 @@ namespace GothicRunner.EditorTools
             ai.waveSprite = Chapter1AssetImporter.LoadRow("FX/Projectiles.png", "Proj", 4)[2];
             ai.guaranteedDrop = drop;
             ai.exitLockWall = exitWall;
-            ai.ApplyDifficultyScaling(1.15f, 1.15f);
+            ai.ApplyDifficultyScaling(1.20f, 1.20f);
             sr.sprite = ai.idleFrames[0];
             return go;
         }
@@ -469,7 +518,7 @@ namespace GothicRunner.EditorTools
             ai.deathFrames = Chapter1AssetImporter.LoadRow("Bosses/Boss_ExecutionerKnight.png", "Death", 4);
             ai.shockwaveSprite = Chapter1AssetImporter.LoadRow("FX/Projectiles.png", "Proj", 4)[3];
             ai.guaranteedDrop = drop;
-            ai.ApplyDifficultyScaling(1.15f, 1.15f);
+            ai.ApplyDifficultyScaling(1.20f, 1.20f);
             sr.sprite = ai.idleFrames[0];
             return go;
         }
@@ -560,6 +609,48 @@ namespace GothicRunner.EditorTools
             var col = go.AddComponent<BoxCollider2D>();
             col.isTrigger = true; col.size = new Vector2(width - 0.2f, 0.65f);
             go.AddComponent<SpikeHazard2D>();
+        }
+
+        private static void CreateWallDartTrap(Transform parent, Vector3 pos, Vector2 dir, float interval, float phase, float dmg, Sprite wallSprite, Sprite projSprite, Material litMat)
+        {
+            var go = new GameObject("WallDartTrap");
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = wallSprite; sr.sortingLayerName = "World"; sr.sortingOrder = 4;
+            if (litMat != null) sr.sharedMaterial = litMat;
+            var trap = go.AddComponent<WallDartTrap2D>();
+            trap.fireDirection = dir; trap.fireInterval = interval; trap.phaseOffset = phase;
+            trap.dartDamage = dmg; trap.projectileSprite = projSprite;
+        }
+
+        private static void CreateCrusherPillar(Transform parent, Vector3 topPos, float dropDist, int dmg, float phase, Sprite sp, Material litMat)
+        {
+            var go = new GameObject("CrusherPillarTrap");
+            go.transform.SetParent(parent, false);
+            go.transform.position = topPos;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sp; sr.sortingLayerName = "Actors"; sr.sortingOrder = 5;
+            sr.drawMode = SpriteDrawMode.Tiled; sr.size = new Vector2(1.4f, 2.2f);
+            if (litMat != null) sr.sharedMaterial = litMat;
+            var col = go.AddComponent<BoxCollider2D>();
+            col.isTrigger = true; col.size = new Vector2(1.2f, 2.0f);
+            var trap = go.AddComponent<CrusherPillarTrap2D>();
+            trap.dropDistance = dropDist; trap.damage = dmg; trap.phaseOffset = phase;
+        }
+
+        private static void CreateFlameGeyser(Transform parent, Vector3 pos, int dmg, float phase, Sprite sp, Color eruptCol, Material litMat)
+        {
+            var go = new GameObject("FlameGeyserTrap");
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = sp; sr.sortingLayerName = "World"; sr.sortingOrder = 3;
+            if (litMat != null) sr.sharedMaterial = litMat;
+            var col = go.AddComponent<BoxCollider2D>();
+            col.isTrigger = true; col.size = new Vector2(1.0f, 3.1f); col.offset = new Vector2(0f, 1.55f);
+            var trap = go.AddComponent<FlameGeyserTrap2D>();
+            trap.damage = dmg; trap.phaseOffset = phase; trap.eruptColor = eruptCol;
         }
 
         private static void AddParallax(Transform parent, string name, Transform cam, string relPath, float fx, float fy, string layer, int order, Color tint, float yPos)
@@ -711,7 +802,9 @@ namespace GothicRunner.EditorTools
                 new SfxEntry { id = SfxId.PlayerHurt, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_PlayerHurt.wav") },
                 new SfxEntry { id = SfxId.ProjectileCast, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_ProjectileCast.wav") },
                 new SfxEntry { id = SfxId.LevelUp, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_LevelUp.wav") },
-                new SfxEntry { id = SfxId.ChestOpen, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_ChestOpen.wav") }
+                new SfxEntry { id = SfxId.ChestOpen, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_ChestOpen.wav") },
+                new SfxEntry { id = SfxId.ParrySuccess, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_ParrySuccess.wav") },
+                new SfxEntry { id = SfxId.TrapTrigger, clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/SFX_TrapTrigger.wav") }
             };
             mgr.SetLibrary(bgms, sfxs);
         }

@@ -13,7 +13,7 @@ namespace GothicRunner.AI
         public Sprite projectileSprite;
 
         [Header("Tuning")]
-        [SerializeField] private float attackDamage = 14f;
+        [SerializeField] private float attackDamage = 20f;
         [SerializeField] private float projectileSpeed = 9.5f;
         [SerializeField] private float chargeDuration = 0.65f;
         [SerializeField] private float cooldownDuration = 1.65f;
@@ -24,7 +24,7 @@ namespace GothicRunner.AI
 
         protected override void Awake()
         {
-            maxHp = 48;
+            maxHp = 68;
             expReward = 40;
             enemyTitle = "骸骨邪教射手";
             aggroRange = 14f;
@@ -105,7 +105,7 @@ namespace GothicRunner.AI
             col.radius = 0.24f;
 
             var proj = projGo.AddComponent<CursedProjectile>();
-            proj.Launch(dir, projectileSpeed, attackDamage, gameObject);
+            proj.Launch(dir, projectileSpeed, attackDamage * damageMultiplier, gameObject);
             GameEvents.RaiseSfxRequested(SfxId.ProjectileCast);
         }
 

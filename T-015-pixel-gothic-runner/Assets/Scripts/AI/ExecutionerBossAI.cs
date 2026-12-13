@@ -33,7 +33,7 @@ namespace GothicRunner.AI
         protected override void Awake()
         {
             isChapterFinalBoss = true;
-            maxHp = isChapter1FullBoss ? 680 : 480;
+            maxHp = isChapter1FullBoss ? 760 : 520;
             expReward = isChapter1FullBoss ? 360 : 220;
             enemyTitle = isChapter1FullBoss ? "断罪处刑骑士 · 第一章终局" : "处决者·断罪骑士";
             aggroRange = 18f;
@@ -191,7 +191,7 @@ namespace GothicRunner.AI
 
             GameEvents.RaiseScreenShakeRequested(0.36f);
             GameEvents.RaiseSfxRequested(SfxId.SlashHeavy);
-            TryMeleeHit(25, attackRange + 0.5f, false);
+            TryMeleeHit(32f * damageMultiplier, attackRange + 0.5f, false);
 
             // Spawn low ground shockwave in both directions or toward player
             if (PlayerTarget != null && shockwaveSprite != null)
@@ -214,7 +214,7 @@ namespace GothicRunner.AI
                 col.radius = 0.32f;
 
                 var proj = waveGo.AddComponent<CursedProjectile>();
-                proj.Launch(new Vector2(dir, 0f), 11f, 18f, gameObject);
+                proj.Launch(new Vector2(dir, 0f), 11f, 24f * damageMultiplier, gameObject);
                 if (isChapter1FullBoss && _phase2)
                     SpawnWaveAt(-dir);
             }
@@ -236,7 +236,7 @@ namespace GothicRunner.AI
             var col = waveGo.AddComponent<CircleCollider2D>();
             col.isTrigger = true;
             col.radius = 0.32f;
-            waveGo.AddComponent<CursedProjectile>().Launch(new Vector2(dir, 0f), 11.5f, 18f, gameObject);
+            waveGo.AddComponent<CursedProjectile>().Launch(new Vector2(dir, 0f), 11.5f, 24f * damageMultiplier, gameObject);
         }
 
         private void ExecuteSweepB()
@@ -247,7 +247,7 @@ namespace GothicRunner.AI
                 Anim.Play(new[] { attackBFrames[2], attackBFrames[3] }, 9f, false, null, null, true);
 
             GameEvents.RaiseSfxRequested(SfxId.SlashLight);
-            TryMeleeHit(22f * damageMultiplier, attackRange + 0.8f, true);
+            TryMeleeHit(28f * damageMultiplier, attackRange + 0.8f, true);
         }
 
         private void TryMeleeHit(float damage, float range, bool parryable)

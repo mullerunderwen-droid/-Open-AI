@@ -160,9 +160,9 @@ namespace GothicRunner.AI
                             Anim.Play(new[] { attackAFrames[2], attackAFrames[3] }, 10f, false, null, null, true);
                         GameEvents.RaiseSfxRequested(SfxId.SlashHeavy);
                         GameEvents.RaiseScreenShakeRequested(0.30f);
-                        TryMeleeHit(26f * damageMultiplier, attackRange + 0.8f, !_phase2);
-                        SpawnOrb(Vector2.left, 11.5f, 20f * damageMultiplier, true, new Color(1f, 0.28f, 0.22f, 1f));
-                        SpawnOrb(Vector2.right, 11.5f, 20f * damageMultiplier, true, new Color(1f, 0.28f, 0.22f, 1f));
+                        TryMeleeHit(32f * damageMultiplier, attackRange + 0.8f, !_phase2);
+                        SpawnOrb(Vector2.left, 11.5f, 24f * damageMultiplier, true, new Color(1f, 0.28f, 0.22f, 1f));
+                        SpawnOrb(Vector2.right, 11.5f, 24f * damageMultiplier, true, new Color(1f, 0.28f, 0.22f, 1f));
                         _state = State.Recover;
                         _timer = _phase2 ? 0.72f : 1.0f;
                     }
@@ -178,7 +178,7 @@ namespace GothicRunner.AI
                         if (attackBFrames != null && attackBFrames.Length >= 4)
                             Anim.Play(new[] { attackBFrames[2], attackBFrames[3] }, 10f, false, null, null, true);
                         GameEvents.RaiseSfxRequested(SfxId.SlashLight);
-                        TryMeleeHit(24f * damageMultiplier, attackRange + 1.0f, true);
+                        TryMeleeHit(29f * damageMultiplier, attackRange + 1.0f, true);
                         _state = State.Recover;
                         _timer = _phase2 ? 0.70f : 0.95f;
                     }

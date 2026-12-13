@@ -49,9 +49,11 @@ namespace GothicRunner.UI
         private float _bannerTimer;
         private GameObject _comboRoot;
         private Text _comboText;
+        private Text _heavyCdHudText;
         private GameObject _controlsFooterGo;
 
         private PlayerProgression _progression;
+        private PlayerCombat _combat;
         private InventoryEquipmentManager _inventory;
         private MobileTouchControlsUI _touchUi;
         private InventoryWindowUI _invUi;
@@ -88,6 +90,7 @@ namespace GothicRunner.UI
             if (p != null)
             {
                 _progression = p.GetComponent<PlayerProgression>();
+                _combat = p.GetComponent<PlayerCombat>();
                 _inventory = p.GetComponent<InventoryEquipmentManager>();
                 RefreshStatsStrip();
                 RefreshQuickSlots();
@@ -132,21 +135,28 @@ namespace GothicRunner.UI
         private void HandleComboChanged(int combo, string rank)
         {
             if (_comboRoot == null || _comboText == null) return;
-            _comboRoot.SetActive(combo >= 2);
-            if (combo >= 2)
+            _comboRoot.SetActive(combo >= 1);
+            if (combo >= 1)
                 _comboText.text = $"{combo} 连击 · {rank}";
         }
 
         private void BuildComboBadge()
         {
-            var panel = CreateGothicPanel("ComboBadge", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -210f), new Vector2(280f, 38f), new Color(0.18f, 0.05f, 0.09f, 0.92f));
+            var panel = CreateGothicPanel("ComboBadge", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -210f), new Vector2(315f, 40f), new Color(0.18f, 0.05f, 0.09f, 0.92f));
             _comboRoot = panel.gameObject;
-            _comboText = UiFontProvider.CreateText(panel, "ComboTxt", "", 16, new Color(1f, 0.86f, 0.34f), TextAnchor.MiddleCenter);
+            _comboText = UiFontProvider.CreateText(panel, "ComboTxt", "", 15, new Color(1f, 0.86f, 0.34f), TextAnchor.MiddleCenter);
             _comboText.fontStyle = FontStyle.Bold;
             var rt = _comboText.GetComponent<RectTransform>();
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
             rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
             _comboRoot.SetActive(false);
+
+            var heavyPanel = CreateGothicPanel("HeavyCdBadge", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(18f, -256f), new Vector2(215f, 30f), new Color(0.08f, 0.07f, 0.14f, 0.88f));
+            _heavyCdHudText = UiFontProvider.CreateText(heavyPanel, "HeavyCdTxt", "重击：蓄力就绪", 13, new Color(0.75f, 0.95f, 0.82f), TextAnchor.MiddleCenter);
+            _heavyCdHudText.fontStyle = FontStyle.Bold;
+            var hrt = _heavyCdHudText.GetComponent<RectTransform>();
+            hrt.anchorMin = Vector2.zero; hrt.anchorMax = Vector2.one;
+            hrt.offsetMin = Vector2.zero; hrt.offsetMax = Vector2.zero;
         }
 
         private void Update()
@@ -182,6 +192,25 @@ namespace GothicRunner.UI
                 bool showFooter = !_touchUi.IsVisible;
                 if (_controlsFooterGo.activeSelf != showFooter)
                     _controlsFooterGo.SetActive(showFooter);
+            }
+
+            if (_heavyCdHudText != null && _combat != null)
+            {
+                if (_combat.HeavyCooldownRemaining > 0.05f)
+                {
+                    _heavyCdHudText.text = $"重击冷却：{_combat.HeavyCooldownRemaining:0.1}s";
+                    _heavyCdHudText.color = new Color(0.72f, 0.74f, 0.80f);
+                }
+                else if (VirtualInput.AttackChargeProgress > 0.02f)
+                {
+                    _heavyCdHudText.text = $"重击蓄力：{Mathf.RoundToInt(VirtualInput.AttackChargeProgress * 100)}%";
+                    _heavyCdHudText.color = new Color(1f, 0.78f, 0.25f);
+                }
+                else
+                {
+                    _heavyCdHudText.text = "重击：长按蓄力就绪";
+                    _heavyCdHudText.color = new Color(0.75f, 0.95f, 0.82f);
+                }
             }
         }
 
@@ -637,7 +666,7 @@ namespace GothicRunner.UI
         private void BuildBottomControlsHint()
         {
             var txt = UiFontProvider.CreateText(transform, "ControlsFooter",
-                "A/D 移动 | Space 跳跃/二段跳/蹬墙跳 | S 下落 | Shift 冲刺 | J/左键 短按连击·长按重劈 | U/右键 直接重击 | L/Q 弹反 | H 喝药 | Tab 背包 | F2 触屏",
+                "A/D 移动 | Space 跳跃/二段跳/蹬墙跳 | S 下落 | Shift 冲刺 | J/左键 五连轻击·长按蓄力重劈 | L/Q 弹反 | H 喝药 | Tab 背包 | F2 触屏",
                 13, new Color(0.82f, 0.84f, 0.90f, 0.92f), TextAnchor.MiddleCenter);
             _controlsFooterGo = txt.gameObject;
             var rt = txt.GetComponent<RectTransform>();

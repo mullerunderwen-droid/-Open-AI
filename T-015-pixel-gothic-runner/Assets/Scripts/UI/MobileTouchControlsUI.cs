@@ -18,6 +18,7 @@ namespace GothicRunner.UI
         private bool _visible;
 
         private Image _attackChargeRing;
+        private Image _heavyCdOverlay;
         private Image _dashCooldownFill;
         private Image _parryCooldownFill;
         private PlayerMotor2D _motor;
@@ -58,6 +59,9 @@ namespace GothicRunner.UI
                     ? new Color(1f, 0.90f, 0.30f, 1f)
                     : new Color(1f, 0.68f, 0.18f, p > 0.02f ? 0.92f : 0f);
             }
+
+            if (_heavyCdOverlay != null && _combat != null)
+                _heavyCdOverlay.fillAmount = _combat.HeavyCooldownRatio * 0.45f;
 
             if (_dashCooldownFill != null && _motor != null)
                 _dashCooldownFill.fillAmount = _motor.DashCooldownRatio;
@@ -131,6 +135,7 @@ namespace GothicRunner.UI
                 () => { VirtualInput.AttackPointerDown = true; VirtualInput.AttackPointerHeld = true; },
                 () => { if (VirtualInput.AttackPointerHeld) { VirtualInput.AttackPointerHeld = false; VirtualInput.AttackPointerUp = true; } });
             _attackChargeRing = AddRadialRing(atkGo.transform, new Color(1f, 0.75f, 0.20f, 0f), false);
+            _heavyCdOverlay = AddRadialRing(atkGo.transform, new Color(0.04f, 0.04f, 0.08f, 0.55f), true);
 
             // 2. Jump Medallion (full-height responsive jump)
             CreateMedallion(_controlsRoot.transform, "跳跃", "二段 · 蹬墙", new Vector2(-48f, 114f), 130f,

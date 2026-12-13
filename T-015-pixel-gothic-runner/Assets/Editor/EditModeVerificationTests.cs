@@ -87,10 +87,10 @@ namespace GothicRunner.EditorTools.Tests
             prog.RecalculateStats();
 
             int lv1Atk = prog.Stats.attack;
-            Assert.GreaterOrEqual(lv1Atk, 24);
-            Assert.LessOrEqual(Mathf.CeilToInt(65f / lv1Atk), 3, "Melee Ghoul should die in <= 3 Lv1 hits");
-            Assert.LessOrEqual(Mathf.CeilToInt(48f / lv1Atk), 2, "Ranged Cultist should die in <= 2 Lv1 hits");
-            Assert.LessOrEqual(Mathf.CeilToInt(480f / lv1Atk), 22, "Boss should not be a sponge");
+            Assert.AreEqual(12, lv1Atk, "Lv1 attack with starter sword should be 12 (never 1-shotting enemies)");
+            Assert.GreaterOrEqual(Mathf.CeilToInt(88f / lv1Atk), 5, "Melee Ghoul must survive multiple hits (never 1-shot)");
+            Assert.GreaterOrEqual(Mathf.CeilToInt(68f / lv1Atk), 4, "Ranged Cultist must survive multiple hits");
+            Assert.LessOrEqual(Mathf.CeilToInt(480f / lv1Atk), 40, "Boss remains tough yet fair");
 
             prog.AddExp(100);
             Assert.AreEqual(2, prog.Level);

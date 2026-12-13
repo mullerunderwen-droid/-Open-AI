@@ -20,6 +20,7 @@ namespace GothicRunner.Core
         public static bool AttackPointerHeld { get; set; }
         public static bool AttackPointerUp { get; set; }
         public static float AttackChargeProgress { get; set; }
+        public static float HeavyCooldownProgress { get; set; }
         public static bool ParryPressed { get; set; }
         public static bool PotionPressed { get; set; }
         public static bool InventoryPressed { get; set; }
@@ -39,6 +40,7 @@ namespace GothicRunner.Core
             AttackPointerHeld = false;
             AttackPointerUp = false;
             AttackChargeProgress = 0f;
+            HeavyCooldownProgress = 0f;
             ParryPressed = false;
             PotionPressed = false;
             InventoryPressed = false;

@@ -15,7 +15,7 @@ namespace GothicRunner.AI
         [Header("Tuning")]
         [SerializeField] private float moveSpeed = 3.8f;
         [SerializeField] private float attackRange = 1.6f;
-        [SerializeField] private int attackDamage = 15;
+        [SerializeField] private int attackDamage = 22;
         [SerializeField] private float windupDuration = 0.48f;
         [SerializeField] private float recoverDuration = 0.65f;
 
@@ -27,7 +27,7 @@ namespace GothicRunner.AI
 
         protected override void Awake()
         {
-            maxHp = 65;
+            maxHp = 88;
             expReward = 35;
             enemyTitle = "腐朽食尸鬼";
             base.Awake();
@@ -120,7 +120,7 @@ namespace GothicRunner.AI
                 var dmg = PlayerTarget.GetComponent<IDamageable>();
                 dmg?.TakeDamage(new DamageInfo
                 {
-                    amount = attackDamage,
+                    amount = attackDamage * damageMultiplier,
                     knockback = new Vector2(Mathf.Sign(dx) * 5.2f, 3.2f),
                     hitPoint = PlayerTarget.position + Vector3.up * 0.8f,
                     attacker = gameObject,

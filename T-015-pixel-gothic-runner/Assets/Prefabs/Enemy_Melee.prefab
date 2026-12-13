@@ -238,6 +238,6 @@ MonoBehaviour:
   - {fileID: 127426494, guid: dba7c5887e818464f872019774fa49e4, type: 3}
   moveSpeed: 3.8
   attackRange: 1.6
-  attackDamage: 15
+  attackDamage: 22
   windupDuration: 0.48
   recoverDuration: 0.65

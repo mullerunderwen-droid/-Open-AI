@@ -19,6 +19,16 @@ namespace GothicRunner.Core
         Legendary = 3
     }
 
+    public enum WeaponClass
+    {
+        Sword = 0,
+        Axe = 1,
+        Katana = 2,
+        Dagger = 3,
+        Staff = 4,
+        Crossbow = 5
+    }
+
     public enum BgmTrack
     {
         CampTitle = 0,
@@ -38,7 +48,9 @@ namespace GothicRunner.Core
         PlayerHurt = 6,
         ProjectileCast = 7,
         LevelUp = 8,
-        ChestOpen = 9
+        ChestOpen = 9,
+        ParrySuccess = 10,
+        TrapTrigger = 11
     }
 
     public enum ZoneType
