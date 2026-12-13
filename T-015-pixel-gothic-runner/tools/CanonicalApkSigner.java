@@ -27,13 +27,19 @@ public class CanonicalApkSigner {
             verifyLfh(new File(args[1]));
             return;
         }
-        if (args.length < 2) {
-            System.err.println("Usage: CanonicalApkSigner <input.apk> <output.apk> | --verify-lfh <apk>");
+        boolean stripMetaInf = false;
+        int argIdx = 0;
+        if (args.length >= 3 && "--strip-meta-inf".equals(args[0])) {
+            stripMetaInf = true;
+            argIdx = 1;
+        }
+        if (args.length - argIdx < 2) {
+            System.err.println("Usage: CanonicalApkSigner [--strip-meta-inf] <input.apk> <output.apk> | --verify-lfh <apk>");
             System.exit(1);
         }
 
-        File srcFile = new File(args[0]);
-        File dstFile = new File(args[1]);
+        File srcFile = new File(args[argIdx]);
+        File dstFile = new File(args[argIdx + 1]);
         if (dstFile.exists() && !dstFile.delete()) {
             throw new IOException("Failed to delete existing output: " + dstFile);
         }
@@ -48,11 +54,13 @@ public class CanonicalApkSigner {
             String[] priority = { "META-INF/MANIFEST.MF", "META-INF/CERT.SF", "META-INF/CERT.RSA" };
             Set<String> seen = new HashSet<>();
 
-            for (String p : priority) {
-                ZipEntry e = zf.getEntry(p);
-                if (e != null) {
-                    orderedEntries.add(e);
-                    seen.add(p);
+            if (!stripMetaInf) {
+                for (String p : priority) {
+                    ZipEntry e = zf.getEntry(p);
+                    if (e != null) {
+                        orderedEntries.add(e);
+                        seen.add(p);
+                    }
                 }
             }
 

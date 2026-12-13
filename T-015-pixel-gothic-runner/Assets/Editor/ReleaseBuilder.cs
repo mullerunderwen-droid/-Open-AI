@@ -170,11 +170,11 @@ namespace GothicRunner.EditorTools
         private static void VerifyNativeOrOfficialSign(string apkPath)
         {
             string projRoot = Path.GetFullPath(Path.Combine(Application.dataPath, ".."));
-            string scriptPath = Path.Combine(projRoot, "tools", "verify_or_official_sign_apk.ps1");
+            string scriptPath = Path.Combine(projRoot, "tools", "sign_apk_v1v2v3.ps1");
             if (!File.Exists(scriptPath))
-                throw new Exception("Missing verify/sign script: " + scriptPath);
+                throw new Exception("Missing 6-gate sign script: " + scriptPath);
             string outLog = RunTool("powershell.exe", $"-ExecutionPolicy Bypass -File \"{scriptPath}\" -ApkPath \"{apkPath}\"");
-            Debug.Log("[T-015] Native/Official APK v1+v2+v3 verified:\n" + outLog);
+            Debug.Log("[T-015] 6-Gate APK v1+v2+v3 (2020-2061 cert, #0/#1/#2 META-INF) verified:\n" + outLog);
         }
 
         private static string RunTool(string exe, string args)
