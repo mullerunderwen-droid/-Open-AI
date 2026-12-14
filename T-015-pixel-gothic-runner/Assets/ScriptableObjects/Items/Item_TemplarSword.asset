@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e399a06476ab8dc4dbea4438f5ec290e, type: 3}
+  m_Name: Item_TemplarSword
+  m_EditorClassIdentifier: 
+  itemId: Item_TemplarSword
+  itemName: "\u7CBE\u94A2\u5723\u5802\u5251 [T2]"
+  slot: 0
+  rarity: 1
+  icon: {fileID: -1211748142, guid: 7427b35443c193b4d9470918451391fd, type: 3}
+  bonusAttack: 6
+  bonusMaxHp: 6
+  bonusDefense: 1
+  bonusCritChance: 0.06
+  bonusMoveSpeed: 0.1
+  heavyDamageBonus: 0.06
+  lifestealOnHit: 0
+  healAmount: 0
+  description: "\u3010T2 \u5251 \xB7 \u653B\u901F\u4E2D/\u4F24\u5BB3\u4E2D\u3011\u5723\u5802\u7CBE\u94A2\u957F\u5251\uFF0C\u653B\u5B88\u5747\u8861\uFF0C\u8D85\u5BBD\u5F39\u53CD\u7A97\u4E0E\u5F3A\u5316\u53CD\u51FB\u5251\u6CE2\u3002"

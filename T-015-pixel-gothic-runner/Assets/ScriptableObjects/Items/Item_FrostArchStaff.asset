@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e399a06476ab8dc4dbea4438f5ec290e, type: 3}
+  m_Name: Item_FrostArchStaff
+  m_EditorClassIdentifier: 
+  itemId: Item_FrostArchStaff
+  itemName: "\u6C38\u51BB\u51B0\u971C\u6756 [T4]"
+  slot: 0
+  rarity: 3
+  icon: {fileID: 1012172098, guid: 7427b35443c193b4d9470918451391fd, type: 3}
+  bonusAttack: 16
+  bonusMaxHp: 0
+  bonusDefense: 0
+  bonusCritChance: 0.14
+  bonusMoveSpeed: 0.12
+  heavyDamageBonus: 0.22
+  lifestealOnHit: 0
+  healAmount: 0
+  description: "\u3010T4 \u6CD5\u6756 \xB7 \u5BD2\u6E0A\u4E0B\u8DEF\u51B0\u7A96\u79D8\u5B9D\u3011\u6781\u5BD2\u9AD8\u7206\u6CD5\u6756\uFF0C\u4F4E\u653B\u901F\u6362\u53D6\u6BC1\u706D\u7EA7\u5355\u53D1\u6CD5\u4F24\uFF0C\u4E0D\u53EF\u53CD\u5F39\u5B50\u5F39\u3002"

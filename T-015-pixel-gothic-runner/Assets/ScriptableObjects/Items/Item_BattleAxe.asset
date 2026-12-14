@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: Item_BattleAxe
   m_EditorClassIdentifier: 
   itemId: Item_BattleAxe
-  itemName: "\u65AD\u7F6A\u5DE8\u65A7"
+  itemName: "\u65AD\u7F6A\u91CD\u65A7 [T3]"
   slot: 0
   rarity: 3
   icon: {fileID: -2003522144, guid: 7427b35443c193b4d9470918451391fd, type: 3}
   bonusAttack: 12
-  bonusMaxHp: 10
+  bonusMaxHp: 12
   bonusDefense: 1
   bonusCritChance: 0.08
-  bonusMoveSpeed: -0.25
-  heavyDamageBonus: 0.22
+  bonusMoveSpeed: -0.2
+  heavyDamageBonus: 0.2
   lifestealOnHit: 0
   healAmount: 0
-  description: "\u3010\u72C2\u6218\u9738\u4F53\u6D41\u3011\u6325\u780D\u671F\u95F4\u9738\u4F53+35%\u51CF\u4F24\uFF0C3/5\u6BB5\u76F4\u63A5\u7834\u76FE\u65AD\u62DB\uFF0C\u547D\u4E2D\u65BD\u52A04.5s\u788E\u7532(+22%\u6613\u4F24)\u3002"
+  description: "\u3010T3 \u65A7 \xB7 \u653B\u901F\u4F4E/\u4F24\u5BB3\u9AD8/\u53EF\u5BF9\u7FA4\u3011\u91CD\u578B\u7FA4\u6740\u6218\u65A7\uFF0C\u6325\u65A7\u9738\u4F5335%\u51CF\u4F24+360\xB0\u9707\u8361\u788E\u7532\u7834\u76FE\u3002"

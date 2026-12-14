@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e399a06476ab8dc4dbea4438f5ec290e, type: 3}
+  m_Name: Item_SteelCrossbow
+  m_EditorClassIdentifier: 
+  itemId: Item_SteelCrossbow
+  itemName: "\u730E\u9B54\u7CBE\u94A2\u5F29 [T2]"
+  slot: 0
+  rarity: 2
+  icon: {fileID: -299846264, guid: 7427b35443c193b4d9470918451391fd, type: 3}
+  bonusAttack: 6
+  bonusMaxHp: 0
+  bonusDefense: 0
+  bonusCritChance: 0.11
+  bonusMoveSpeed: 0.4
+  heavyDamageBonus: 0.1
+  lifestealOnHit: 0
+  healAmount: 0
+  description: "\u3010T2 \u5F29 \xB7 \u653B\u901F\u9AD8/\u4F24\u5BB3\u4E2D\u4F4E\u30116\u53D1\u9AD8\u9891\u8FDE\u5C04\u673A\u68B0\u5F29\uFF0C\u4E0D\u53EF\u53CD\u5F39\u654C\u5F39\uFF0C\u91CD\u51FB\u8FDC\u7A0B\u7834\u76FE\u3002"

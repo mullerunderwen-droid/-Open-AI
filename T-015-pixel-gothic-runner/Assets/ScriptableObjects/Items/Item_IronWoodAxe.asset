@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e399a06476ab8dc4dbea4438f5ec290e, type: 3}
+  m_Name: Item_IronWoodAxe
+  m_EditorClassIdentifier: 
+  itemId: Item_IronWoodAxe
+  itemName: "\u4F10\u6728\u94C1\u65A7 [T1]"
+  slot: 0
+  rarity: 1
+  icon: {fileID: -2003522144, guid: 7427b35443c193b4d9470918451391fd, type: 3}
+  bonusAttack: 4
+  bonusMaxHp: 4
+  bonusDefense: 0
+  bonusCritChance: 0.04
+  bonusMoveSpeed: -0.25
+  heavyDamageBonus: 0.1
+  lifestealOnHit: 0
+  healAmount: 0
+  description: "\u3010T1 \u65A7 \xB7 \u653B\u901F\u4F4E/\u4F24\u5BB3\u9AD8/\u53EF\u5BF9\u7FA4\u3011\u6325\u65A7\u9738\u4F5335%\u51CF\u4F24\uFF0C\u5BBD\u57DF\u524D\u540E\u6A2A\u626B+3/5\u6BB5360\xB0\u7FA4\u4F53\u9707\u8361\u7834\u76FE\u3002"

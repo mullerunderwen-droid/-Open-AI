@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: Item_PlagueCleaver
   m_EditorClassIdentifier: 
   itemId: Item_PlagueCleaver
-  itemName: "\u75AB\u533B\u952F\u5203"
+  itemName: "\u75AB\u533B\u952F\u65A7 [T2]"
   slot: 0
   rarity: 2
   icon: {fileID: -2003522144, guid: 7427b35443c193b4d9470918451391fd, type: 3}
-  bonusAttack: 14
-  bonusMaxHp: 10
+  bonusAttack: 8
+  bonusMaxHp: 8
   bonusDefense: 1
-  bonusCritChance: 0.09
-  bonusMoveSpeed: -0.15
-  heavyDamageBonus: 0.18
+  bonusCritChance: 0.06
+  bonusMoveSpeed: -0.22
+  heavyDamageBonus: 0.14
   lifestealOnHit: 0
   healAmount: 0
-  description: "\u3010\u72C2\u6218\u9738\u4F53\u6D41\u3011\u949F\u6E0A\u79D8\u5B9D\u952F\u5203\uFF0C\u6325\u780D\u9738\u4F53\u51CF\u4F2435%+\u788E\u7532\u7834\u76FE\uFF0C\u91CD\u51FB\u91CA\u653E\u53CC\u5411\u70C8\u7130\u6CE2\u3002"
+  description: "\u3010T2 \u65A7 \xB7 \u653B\u901F\u4F4E/\u4F24\u5BB3\u9AD8/\u53EF\u5BF9\u7FA4\u3011\u6325\u780D\u9738\u4F53\u51CF\u4F2435%+360\xB0\u7FA4\u4F53\u9707\u8361+\u788E\u7532\u7834\u76FE\u3002"

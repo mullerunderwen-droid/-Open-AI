@@ -160,6 +160,7 @@ namespace GothicRunner.EditorTools
             var gate = gateGo.AddComponent<BossArenaGate>();
             gate.boss = bossAi;
             gate.leftLockWall = lwCol;
+            StoryDialogueWiring.WirePreBossDialogue(gate, "Demo");
 
             // 6. Managers & Audio & SaveLoad
             var sysGo = new GameObject("GameSystems");
@@ -559,6 +560,7 @@ namespace GothicRunner.EditorTools
             canvasGo.AddComponent<InventoryWindowUI>();
             canvasGo.AddComponent<MobileTouchControlsUI>();
             canvasGo.AddComponent<StartAndSaveMenuUI>();
+            StoryDialogueWiring.AttachDialogueUi(canvasGo.transform, "Demo");
         }
 
         private static Dictionary<string, Tile> CreateTileAssets()

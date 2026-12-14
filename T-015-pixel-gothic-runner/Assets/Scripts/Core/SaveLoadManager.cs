@@ -208,6 +208,8 @@ namespace GothicRunner.Core
                 "Chapter1Scene" => "[第一章]",
                 "Chapter2Scene" => "[第二章]",
                 "Chapter3Scene" => "[第三章]",
+                "Chapter4Scene" => "[第四章]",
+                "Chapter5Scene" => "[第五章]",
                 "DemoScene" => "[Demo]",
                 _ => "[存档]"
             };
@@ -337,7 +339,7 @@ namespace GothicRunner.Core
 
         private void ApplyChapterBaselineLoadout(string sceneName)
         {
-            if (sceneName != "Chapter2Scene" && sceneName != "Chapter3Scene") return;
+            if (sceneName != "Chapter2Scene" && sceneName != "Chapter3Scene" && sceneName != "Chapter4Scene" && sceneName != "Chapter5Scene") return;
             var player = GameObject.FindGameObjectWithTag("Player");
             if (player == null) return;
             var prog = player.GetComponent<PlayerProgression>();
@@ -368,6 +370,40 @@ namespace GothicRunner.Core
                     _catalogMap.TryGetValue("Item_PlagueCleaver", out var w);
                     _catalogMap.TryGetValue("Item_WardenPlate", out var a);
                     _catalogMap.TryGetValue("Item_RubyRing", out var acc);
+                    _catalogMap.TryGetValue("Item_EclipseElixir", out var pot);
+                    var list = new List<InventorySlot>();
+                    if (w != null) list.Add(new InventorySlot { item = w, count = 1 });
+                    if (a != null) list.Add(new InventorySlot { item = a, count = 1 });
+                    if (acc != null) list.Add(new InventorySlot { item = acc, count = 1 });
+                    if (pot != null) list.Add(new InventorySlot { item = pot, count = 3 });
+                    inv.ApplySavedState(w, a, acc, list);
+                }
+            }
+            else if (sceneName == "Chapter4Scene")
+            {
+                prog.ApplySavedState(11, 0, 9, 4, 3, 2, true);
+                if (inv != null)
+                {
+                    _catalogMap.TryGetValue("Item_AstralKatana", out var w);
+                    _catalogMap.TryGetValue("Item_EclipseAegis", out var a);
+                    _catalogMap.TryGetValue("Item_BloodchaliceRing", out var acc);
+                    _catalogMap.TryGetValue("Item_EclipseElixir", out var pot);
+                    var list = new List<InventorySlot>();
+                    if (w != null) list.Add(new InventorySlot { item = w, count = 1 });
+                    if (a != null) list.Add(new InventorySlot { item = a, count = 1 });
+                    if (acc != null) list.Add(new InventorySlot { item = acc, count = 1 });
+                    if (pot != null) list.Add(new InventorySlot { item = pot, count = 3 });
+                    inv.ApplySavedState(w, a, acc, list);
+                }
+            }
+            else if (sceneName == "Chapter5Scene")
+            {
+                prog.ApplySavedState(14, 0, 12, 5, 4, 3, true);
+                if (inv != null)
+                {
+                    _catalogMap.TryGetValue("Item_BattleAxe", out var w);
+                    _catalogMap.TryGetValue("Item_EclipseAegis", out var a);
+                    _catalogMap.TryGetValue("Item_BloodchaliceRing", out var acc);
                     _catalogMap.TryGetValue("Item_EclipseElixir", out var pot);
                     var list = new List<InventorySlot>();
                     if (w != null) list.Add(new InventorySlot { item = w, count = 1 });

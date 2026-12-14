@@ -145,6 +145,7 @@ namespace GothicRunner.EditorTools
             FillGroundSurface(ground, colRoot, mat, tBridge, 117, 131, 8, 9); // top 10
             CreateWallDartTrap(worldRoot, new Vector3(130.5f, 11.2f, 0f), Vector2.left, 2.0f, 0.8f, 24f, bSprites.GetValueOrDefault("Prop_Pillar"), dartProj, litMat);
             FillGroundSurface(ground, colRoot, mat, tBridge, 135, 152, 5, 6); // top 7
+            CreateChest(worldRoot, "Ch3_Chest_ArchipelagoDagger", new Vector3(124f, 10.0f, 0f), bSprites.GetValueOrDefault("Prop_Chest"), items["VoidDagger"], false, litMat, true, 18f);
             CreateZoneTrigger(worldRoot, "Zone_Ch3_Bridge", new Vector2(93f, 8f), new Vector2(116f, 22f), ZoneType.Courtyard, "碎裂星穹浮岛群", BgmTrack.Exploration);
 
             // === ZONE 3: INVERTED VOID TWIN-TOWERS (153..256, EVERY STEP STRICTLY +2.0u!) ===
@@ -162,7 +163,8 @@ namespace GothicRunner.EditorTools
             CreateCrusherPillar(worldRoot, new Vector3(189f, 25.4f, 0f), 3.3f, 32, 0f, sSprites.GetValueOrDefault("Wall_Stone"), litMat);
             CreateCrusherPillar(worldRoot, new Vector3(201f, 25.4f, 0f), 3.3f, 32, 0.8f, sSprites.GetValueOrDefault("Wall_Stone"), litMat);
             CreatePendulumBlade(worldRoot, new Vector3(212f, 26.6f, 0f), 32, 0.4f, sSprites.GetValueOrDefault("Prop_Spike"), litMat);
-            CreateChest(worldRoot, "Ch3_Chest_Spire", new Vector3(222f, 21.0f, 0f), sSprites.GetValueOrDefault("Prop_Chest"), items["EclipseAegis"], true, litMat);
+            CreateChest(worldRoot, "Ch3_Chest_Spire", new Vector3(222f, 21.0f, 0f), sSprites.GetValueOrDefault("Prop_Chest"), items["EclipseAegis"], true, litMat, true, 20f);
+            CreateChest(worldRoot, "Ch3_Chest_SpireKatana", new Vector3(204f, 21.0f, 0f), sSprites.GetValueOrDefault("Prop_Chest"), items["AstralKatana"], false, litMat, true, 18f);
             // East Tower Descent & Return Climb (every step <= 2.0u!)
             FillOneWay(plat, colRoot, tSpire["Platform_Stone"], 227, 237, 18);
             FillOneWay(plat, colRoot, tSpire["Platform_Wood"], 229, 239, 16);
@@ -219,8 +221,8 @@ namespace GothicRunner.EditorTools
             pLight.color = new Color(1f, 0.85f, 0.35f, 1f);
             pLight.pointLightOuterRadius = 6f;
             var portal = portalGo.AddComponent<ChapterTransitionPortal>();
-            portal.targetSceneName = "";
-            portal.portalTitle = "三部曲荣耀纪念碑";
+            portal.targetSceneName = "Chapter4Scene";
+            portal.portalTitle = "第四章：寒渊古墓与双岔冰窟";
 
             foreach (float tx in new[] { 12f, 44f, 62f, 82f, 102f, 124f, 144f, 165f, 190f, 215f, 245f, 268f, 286f, 310f, 340f, 368f, 386f, 405f, 428f, 452f, 476f })
             {
@@ -325,8 +327,8 @@ namespace GothicRunner.EditorTools
             var elite = BuildElite(ch3, "Bosses/Elite_EclipseTribunal.png", true, items["AbyssalStaff"], eEntCol, eExtCol, litMat, rimMat);
             Object.Instantiate(elite, new Vector3(346f, 9.2f, 0f), Quaternion.identity);
 
-            // Final Trilogy Boss + Gate (Elevated Y=13 Eclipse Throne!)
-            var boss = BuildBoss(ch3, items["EclipseGreatsword"], litMat, rimMat);
+            // Final Trilogy Boss + Gate (T3 ExecutionerAxe — pushes T5 EclipseGreatsword to Chapter 5!)
+            var boss = BuildBoss(ch3, items["ExecutionerAxe"], litMat, rimMat);
             boss.transform.position = new Vector3(468f, 13.2f, 0f);
 
             var lockGo = new GameObject("Ch3BossLockWall");
@@ -341,6 +343,8 @@ namespace GothicRunner.EditorTools
             gate.boss = boss.GetComponent<EnemyBase>();
             gate.leftLockWall = lwCol;
             gate.arenaCameraCenter = new Vector2(464f, 16.5f);
+            var ch3BossSr = boss.GetComponent<SpriteRenderer>();
+            StoryDialogueWiring.WirePreBossDialogue(gate, "Ch3", ch3BossSr != null ? ch3BossSr.sprite : null);
 
             Object.DestroyImmediate(wraith); Object.DestroyImmediate(seraph); Object.DestroyImmediate(templar); Object.DestroyImmediate(assn);
             Object.DestroyImmediate(alch); Object.DestroyImmediate(zealot); Object.DestroyImmediate(elite);
@@ -634,13 +638,14 @@ namespace GothicRunner.EditorTools
             go.AddComponent<BloodAltarInteractable>().altarName = altarName;
         }
 
-        private static void CreateChest(Transform parent, string name, Vector3 pos, Sprite sprite, EquipmentItemSO reward, bool isBelfry, Material litMat)
+        private static void CreateChest(Transform parent, string name, Vector3 pos, Sprite sprite, EquipmentItemSO reward, bool isBelfry, Material litMat, bool requireGuardians = false, float guardRadius = 15f)
         {
             var go = new GameObject(name); go.transform.SetParent(parent, false); go.transform.position = pos;
             var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = sprite; sr.sortingLayerName = "World"; sr.sortingOrder = 4;
             if (litMat != null) sr.sharedMaterial = litMat;
             var col = go.AddComponent<BoxCollider2D>(); col.isTrigger = true; col.size = new Vector2(1.2f, 1.2f); col.offset = new Vector2(0f, 0.6f);
             var chest = go.AddComponent<LootChestInteractable>(); chest.persistentId = name; chest.rewardItem = reward; chest.isHiddenBelfryChest = isBelfry;
+            chest.requireClearGuardians = requireGuardians; chest.guardianCheckRadius = guardRadius;
         }
 
         private static void CreateCheckpoint(Transform parent, string name, Vector3 pos, Sprite sprite, Material litMat)
@@ -691,6 +696,7 @@ namespace GothicRunner.EditorTools
             canvasGo.AddComponent<GraphicRaycaster>();
             canvasGo.AddComponent<GameHudUI>(); canvasGo.AddComponent<InventoryWindowUI>();
             canvasGo.AddComponent<MobileTouchControlsUI>(); canvasGo.AddComponent<StartAndSaveMenuUI>();
+            StoryDialogueWiring.AttachDialogueUi(canvasGo.transform, "Ch3");
         }
     }
 }

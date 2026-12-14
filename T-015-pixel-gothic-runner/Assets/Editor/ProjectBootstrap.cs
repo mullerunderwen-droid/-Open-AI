@@ -17,11 +17,15 @@ namespace GothicRunner.EditorTools
             Chapter1SceneBuilder.BuildChapter1Scene();
             Chapter2SceneBuilder.BuildChapter2Scene();
             Chapter3SceneBuilder.BuildChapter3Scene();
+            Chapter4SceneBuilder.BuildChapter4Scene();
+            Chapter5SceneBuilder.BuildChapter5Scene();
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene(Chapter1SceneBuilder.ScenePath, true),
                 new EditorBuildSettingsScene(Chapter2SceneBuilder.ScenePath, true),
                 new EditorBuildSettingsScene(Chapter3SceneBuilder.ScenePath, true),
+                new EditorBuildSettingsScene(Chapter4SceneBuilder.ScenePath, true),
+                new EditorBuildSettingsScene(Chapter5SceneBuilder.ScenePath, true),
                 new EditorBuildSettingsScene(DemoSceneBuilder.ScenePath, true)
             };
             AssetDatabase.SaveAssets();

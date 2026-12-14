@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Item_EclipseGreatsword
   m_EditorClassIdentifier: 
   itemId: Item_EclipseGreatsword
-  itemName: "\u8680\u65E5\u88C1\u51B3\u5DE8\u5251"
+  itemName: "\u8680\u65E5\u88C1\u51B3\u5DE8\u5251 [T5]"
   slot: 0
   rarity: 3
   icon: {fileID: -1211748142, guid: 7427b35443c193b4d9470918451391fd, type: 3}
@@ -25,4 +25,4 @@ MonoBehaviour:
   heavyDamageBonus: 0.22
   lifestealOnHit: 1
   healAmount: 0
-  description: "\u3010\u62DB\u67B6\u6D41\u3011\u5815\u5929\u5723\u4E3B\u4F69\u5251\uFF0C\u8D85\u957F\u5F39\u53CD\u7A97\u53E3+\u9AD8\u989D\u5F39\u53CD\u5251\u6CE2\uFF0C\u4E09\u90E8\u66F2\u81F3\u9AD8\u795E\u5175\u3002"
+  description: "\u3010T5 \u5251 \xB7 \u738B\u5EAD\u4E0A\u8DEF\u7194\u5CA9\u58C1\u5792\u79D8\u5B9D\u3011\u653B\u5B88\u5DC5\u5CF0\u5723\u5251\uFF0C\u8D85\u957F\u5F39\u53CD\u7A97+\u9AD8\u4F24\u53CD\u51FB\u5251\u6CE2\u3002"

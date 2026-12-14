@@ -73,7 +73,7 @@ namespace GothicRunner.World
                 other.GetComponent<PlayerHealth>()?.Heal(999);
                 other.GetComponent<PlayerProgression>()?.AddExp(500);
                 GameEvents.RaiseSfxRequested(SfxId.LevelUp);
-                GameEvents.RaiseBannerMessage("★ 恭喜通关《哥特像素跑酷》全部三章史诗试炼！可在菜单随时自由选章挑战 ★");
+                GameEvents.RaiseBannerMessage("★ 恭喜通关《哥特像素跑酷》全部五章史诗试炼！可在菜单随时自由选章挑战 ★");
             }
         }
     }

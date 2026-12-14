@@ -60,6 +60,10 @@ namespace GothicRunner.Core
             public bool ch2AndCh3ClimbingReachableCheck;
             public bool decorTerrainPresentAcrossChaptersCheck;
             public bool potionCapAt3Check;
+            public bool openingAndPreBossOpusDialogueCheck;
+            public bool guardedWeaponChestsSealedCheck;
+            public bool chapter4BranchingAndBossCheck;
+            public bool chapter5BranchingAndFinalBossCheck;
             public float singleJumpPeakY;
             public float doubleJumpPeakY;
             public float enemyHpFillAfterHit;
@@ -92,6 +96,26 @@ namespace GothicRunner.Core
             {
                 sceneName = SceneManager.GetActiveScene().name
             };
+
+            // Let Opening Story Dialogue trigger on start (unscaled time!), verify Opus frame & capture screenshot!
+            yield return new WaitForSecondsRealtime(0.45f);
+            var ch1Dlg = FindFirstObjectByType<StoryDialogueUI>();
+            bool ch1OpeningOk = ch1Dlg != null && ch1Dlg.HasOpusFrameSprite && ch1Dlg.IsOpen;
+            string preShotDir = Path.Combine(Path.GetFullPath(Path.Combine(Application.dataPath, "../..")), "Screenshots");
+            Directory.CreateDirectory(preShotDir);
+            if (ch1Dlg != null && ch1Dlg.IsOpen)
+            {
+                yield return new WaitForSecondsRealtime(0.40f);
+                yield return new WaitForEndOfFrame();
+                ScreenCapture.CaptureScreenshot(Path.Combine(preShotDir, "TrialRun_Ch1_OpeningDialogue.png"));
+                yield return new WaitForSecondsRealtime(0.18f);
+                ch1Dlg.SkipDialogue();
+            }
+
+            // Check Guarded Trial Weapon Chests in Chapter 1
+            bool ch1GuardedChestOk = false;
+            foreach (var c in FindObjectsByType<LootChestInteractable>(FindObjectsSortMode.None))
+                if (c.requireClearGuardians && c.IsSealedByGuardians) { ch1GuardedChestOk = true; break; }
 
             yield return new WaitForSeconds(0.9f);
 
@@ -465,9 +489,11 @@ namespace GothicRunner.Core
             float waitCh2 = 0f;
             while (SceneManager.GetActiveScene().name != "Chapter2Scene" && waitCh2 < 6f)
             {
-                waitCh2 += Time.deltaTime;
+                waitCh2 += Time.unscaledDeltaTime;
                 yield return null;
             }
+            yield return new WaitForSecondsRealtime(0.35f);
+            FindFirstObjectByType<StoryDialogueUI>()?.SkipDialogue();
             yield return new WaitForSeconds(0.65f);
 
             var ch2Player = GameObject.FindGameObjectWithTag("Player");
@@ -543,9 +569,11 @@ namespace GothicRunner.Core
             float waitCh3 = 0f;
             while (SceneManager.GetActiveScene().name != "Chapter3Scene" && waitCh3 < 6f)
             {
-                waitCh3 += Time.deltaTime;
+                waitCh3 += Time.unscaledDeltaTime;
                 yield return null;
             }
+            yield return new WaitForSecondsRealtime(0.35f);
+            FindFirstObjectByType<StoryDialogueUI>()?.SkipDialogue();
             yield return new WaitForSeconds(0.65f);
 
             var ch3Player = GameObject.FindGameObjectWithTag("Player");
@@ -620,6 +648,127 @@ namespace GothicRunner.Core
 
             res.ch2AndCh3ClimbingReachableCheck = ch2ClimbOk && ch3ClimbOk;
 
+            // 27. Chapter 4 (Frost Dual-Branch Ossuary + Guarded Relic Chest + Pre-Boss Dialogue + Archlich Boss)
+            var ch3SaveMgr = FindFirstObjectByType<SaveLoadManager>();
+            if (ch3SaveMgr != null)
+                ch3SaveMgr.TransitionToChapterWithCarryOver("Chapter4Scene");
+            float waitCh4 = 0f;
+            while (SceneManager.GetActiveScene().name != "Chapter4Scene" && waitCh4 < 6f)
+            {
+                waitCh4 += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            yield return new WaitForSecondsRealtime(0.35f);
+            var ch4Dlg = FindFirstObjectByType<StoryDialogueUI>();
+            bool ch4OpenOk = ch4Dlg != null && ch4Dlg.HasOpusFrameSprite && ch4Dlg.IsOpen;
+            ch4Dlg?.SkipDialogue();
+            yield return new WaitForSeconds(0.65f);
+
+            var ch4Player = GameObject.FindGameObjectWithTag("Player");
+            var ch4Prog = ch4Player != null ? ch4Player.GetComponent<PlayerProgression>() : null;
+            var ch4Rb = ch4Player != null ? ch4Player.GetComponent<Rigidbody2D>() : null;
+            bool ch4Grounded = true;
+            foreach (var e in FindObjectsByType<EnemyBase>(FindObjectsSortMode.None))
+            {
+                var erb = e.GetComponent<Rigidbody2D>();
+                if (erb != null && Mathf.Abs(erb.linearVelocity.y) > 0.6f) { ch4Grounded = false; break; }
+            }
+            bool ch4GuardedOk = false;
+            foreach (var c in FindObjectsByType<LootChestInteractable>(FindObjectsSortMode.None))
+                if (c.requireClearGuardians && c.IsSealedByGuardians) { ch4GuardedOk = true; break; }
+            var ch4Boss = FindFirstObjectByType<OssuaryArchlichBossAI>();
+            var ch4Gate = FindFirstObjectByType<BossArenaGate>();
+            var ch4Lore = FindFirstObjectByType<StoryDialogueTrigger>();
+            var ch4Portal = FindFirstObjectByType<ChapterTransitionPortal>();
+
+            bool ch4PreBossTriggered = false;
+            if (ch4Player != null)
+            {
+                ch4Player.GetComponent<PlayerHealth>()?.Heal(999);
+                ch4Player.GetComponent<PlayerMotor2D>()?.GrantInvulnerability(6f);
+                // Screenshot Upper Branch Frost Viaduct
+                ch4Player.transform.position = new Vector3(74f, 15.2f, 0f);
+                if (ch4Rb != null) ch4Rb.linearVelocity = Vector2.zero;
+                yield return new WaitForSeconds(0.45f);
+                yield return new WaitForEndOfFrame();
+                ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, "TrialRun_Ch4_FrostBranch.png"));
+                yield return new WaitForSeconds(0.18f);
+
+                // Cross BossArenaGate to verify Pre-Boss Dialogue triggers before Boss fight!
+                ch4Player.transform.position = new Vector3(406f, 4.2f, 0f);
+                if (ch4Rb != null) ch4Rb.linearVelocity = Vector2.zero;
+                yield return new WaitForSecondsRealtime(0.45f);
+                ch4PreBossTriggered = ch4Dlg != null && ch4Dlg.IsOpen && ch4Dlg.LastPlayedDialogueId == "PreBoss_Ch4";
+                if (ch4Dlg != null && ch4Dlg.IsOpen)
+                {
+                    yield return new WaitForSecondsRealtime(0.35f);
+                    yield return new WaitForEndOfFrame();
+                    ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, "TrialRun_Ch4_PreBossDialogue.png"));
+                    yield return new WaitForSecondsRealtime(0.18f);
+                    ch4Dlg.SkipDialogue();
+                }
+            }
+
+            res.chapter4BranchingAndBossCheck =
+                SceneManager.GetActiveScene().name == "Chapter4Scene" &&
+                ch4Prog != null && ch4Prog.Level >= 2 && ch4Grounded &&
+                ch4Boss != null && ch4Lore != null && ch4Portal != null && ch4Portal.targetSceneName == "Chapter5Scene" &&
+                ch4Gate != null && ch4Gate.preBossDialogue != null && ch4Gate.preBossDialogue.Count >= 2;
+
+            // 28. Chapter 5 (Ashen Siege Citadel Dual-Route + Guarded Armory Vault + True Final Boss)
+            var ch4SaveMgr = FindFirstObjectByType<SaveLoadManager>();
+            if (ch4SaveMgr != null)
+                ch4SaveMgr.TransitionToChapterWithCarryOver("Chapter5Scene");
+            float waitCh5 = 0f;
+            while (SceneManager.GetActiveScene().name != "Chapter5Scene" && waitCh5 < 6f)
+            {
+                waitCh5 += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            yield return new WaitForSecondsRealtime(0.35f);
+            var ch5Dlg = FindFirstObjectByType<StoryDialogueUI>();
+            bool ch5OpenOk = ch5Dlg != null && ch5Dlg.HasOpusFrameSprite && ch5Dlg.IsOpen;
+            ch5Dlg?.SkipDialogue();
+            yield return new WaitForSeconds(0.65f);
+
+            var ch5Player = GameObject.FindGameObjectWithTag("Player");
+            var ch5Prog = ch5Player != null ? ch5Player.GetComponent<PlayerProgression>() : null;
+            var ch5Rb = ch5Player != null ? ch5Player.GetComponent<Rigidbody2D>() : null;
+            bool ch5Grounded = true;
+            foreach (var e in FindObjectsByType<EnemyBase>(FindObjectsSortMode.None))
+            {
+                var erb = e.GetComponent<Rigidbody2D>();
+                if (erb != null && Mathf.Abs(erb.linearVelocity.y) > 0.6f) { ch5Grounded = false; break; }
+            }
+            bool ch5GuardedOk = false;
+            foreach (var c in FindObjectsByType<LootChestInteractable>(FindObjectsSortMode.None))
+                if (c.requireClearGuardians && c.IsSealedByGuardians) { ch5GuardedOk = true; break; }
+            var ch5Boss = FindFirstObjectByType<AshenSovereignBossAI>();
+            var ch5Gate = FindFirstObjectByType<BossArenaGate>();
+            var ch5Lore = FindFirstObjectByType<StoryDialogueTrigger>();
+
+            if (ch5Player != null)
+            {
+                ch5Player.GetComponent<PlayerHealth>()?.Heal(999);
+                ch5Player.GetComponent<PlayerMotor2D>()?.GrantInvulnerability(5f);
+                ch5Player.transform.position = new Vector3(78f, 16.2f, 0f);
+                if (ch5Rb != null) ch5Rb.linearVelocity = Vector2.zero;
+                yield return new WaitForSeconds(0.45f);
+                yield return new WaitForEndOfFrame();
+                ScreenCapture.CaptureScreenshot(Path.Combine(shotDir, "TrialRun_Ch5_Citadel.png"));
+                yield return new WaitForSeconds(0.18f);
+            }
+
+            res.chapter5BranchingAndFinalBossCheck =
+                SceneManager.GetActiveScene().name == "Chapter5Scene" &&
+                ch5Prog != null && ch5Prog.Level >= 2 && ch5Grounded &&
+                ch5Boss != null && ch5Lore != null &&
+                ch5Gate != null && ch5Gate.preBossDialogue != null && ch5Gate.preBossDialogue.Count >= 2 &&
+                ch5Gate.postBossDialogue != null && ch5Gate.postBossDialogue.Count >= 2;
+
+            res.openingAndPreBossOpusDialogueCheck = ch1OpeningOk && ch4OpenOk && ch5OpenOk && ch4PreBossTriggered;
+            res.guardedWeaponChestsSealedCheck = ch1GuardedChestOk && ch4GuardedOk && ch5GuardedOk;
+
             res.passed = res.groundedCheck && res.allEnemiesGrounded && res.oneWayStandAndDrop &&
                          res.doubleJumpReachesUpperPlatform && res.singleJumpCalibratedNotTooHigh &&
                          res.observedDash && res.observedEnemyDamage && res.enemyHpBarFillShrinksOnHitCheck &&
@@ -635,7 +784,9 @@ namespace GothicRunner.Core
                          res.newTrapsAcrossChaptersCheck &&
                          res.scrollableInventoryOver12Check && res.heroWeaponVisualAnd6ClassesCheck &&
                          res.ch2AndCh3ClimbingReachableCheck && res.decorTerrainPresentAcrossChaptersCheck &&
-                         res.potionCapAt3Check &&
+                         res.potionCapAt3Check && res.openingAndPreBossOpusDialogueCheck &&
+                         res.guardedWeaponChestsSealedCheck && res.chapter4BranchingAndBossCheck &&
+                         res.chapter5BranchingAndFinalBossCheck &&
                          res.playerLevel >= 2;
 
             WriteAndQuit(res, res.passed ? "" : "One or more smoke checks failed");

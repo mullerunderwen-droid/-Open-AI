@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: Item_CrimsonKatana
   m_EditorClassIdentifier: 
   itemId: Item_CrimsonKatana
-  itemName: "\u7EEF\u7EA2\u53CC\u5203\xB7\u592A\u5200"
+  itemName: "\u7EEF\u7EA2\u6253\u5200 [T2]"
   slot: 0
   rarity: 2
   icon: {fileID: -1084780871, guid: 7427b35443c193b4d9470918451391fd, type: 3}
-  bonusAttack: 12
-  bonusMaxHp: 6
+  bonusAttack: 6
+  bonusMaxHp: 4
   bonusDefense: 0
-  bonusCritChance: 0.18
-  bonusMoveSpeed: 1
-  heavyDamageBonus: 0.08
+  bonusCritChance: 0.14
+  bonusMoveSpeed: 0.75
+  heavyDamageBonus: 0.06
   lifestealOnHit: 0
   healAmount: 0
-  description: "\u3010\u5C45\u5408\u5370\u8BB0\u6D41\u3011\u7194\u7089\u5B66\u8005\u5996\u5200\uFF0C\u9AD8\u66B4\u51FB\u53E0\u5370\u8BB0\uFF0C5\u6BB5\u77AC\u6B65\u7A7F\u8EAB\u5F15\u7206\u65A9\u6740\u3002"
+  description: "\u3010T2 \u592A\u5200 \xB7 \u653B\u901F\u9AD8/\u4F24\u5BB3\u4F4E/\u8303\u56F4\u5927\u3011\u8840\u72F1\u5996\u5200\uFF0C\u5E7F\u57DF\u5FEB\u65A9\u6781\u901F\u53E0\u5370\uFF0C5\u6BB5\u77AC\u6B65\u5F15\u7206\u65A9\u6740\u3002"

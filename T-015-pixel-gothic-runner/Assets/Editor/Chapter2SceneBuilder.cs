@@ -122,7 +122,8 @@ namespace GothicRunner.EditorTools
             FillGroundSurface(ground, colRoot, mat, tSewers, 0, 34, 8, 9);
             FillOneWay(plat, colRoot, tSewers["Platform_Wood"], 18, 22, 11);
             FillOneWay(plat, colRoot, tSewers["Platform_Stone"], 24, 29, 12);
-            CreateChest(worldRoot, "Ch2_Chest_CampRoof", new Vector3(26.5f, 13.0f, 0f), sSprites.GetValueOrDefault("Prop_Chest"), items["ShadowDagger"], false, litMat);
+            CreateChest(worldRoot, "Ch2_Chest_CampRoof", new Vector3(26.5f, 13.0f, 0f), sSprites.GetValueOrDefault("Prop_Chest"), items["HealthPotion"], false, litMat);
+            CreateChest(worldRoot, "Ch2_Chest_AqueductSword", new Vector3(96f, 10.0f, 0f), sSprites.GetValueOrDefault("Prop_Chest"), items["TemplarSword"], false, litMat, true, 18f);
             CreateNpc(worldRoot, "Ch2_NPC_Guide", new Vector3(10f, 10.0f, 0f), sSprites.GetValueOrDefault("Prop_Banner"), "高架水道斥候", false, null, litMat);
             CreateNpc(worldRoot, "Ch2_NPC_Blacksmith", new Vector3(15f, 10.0f, 0f), sSprites.GetValueOrDefault("Prop_Shrine"), "熔炉铁匠", false, items["IronHelmet"], litMat, true, items["HealthPotion"]);
             CreateCheckpoint(worldRoot, "Ch2_Shrine_Camp", new Vector3(6f, 10.0f, 0f), sSprites.GetValueOrDefault("Prop_Shrine"), litMat);
@@ -160,7 +161,7 @@ namespace GothicRunner.EditorTools
             FillOneWay(plat, colRoot, tFoundry["Platform_Wood"], 164, 186, 5);  // top Y=6.0 (+2.0)
             FillOneWay(plat, colRoot, tFoundry["Platform_Stone"], 168, 182, 7); // top Y=8.0 (+2.0)
             FillOneWay(plat, colRoot, tFoundry["Platform_Stone"], 148, 166, 9); // top Y=10.0 (+2.0)
-            CreateNpc(worldRoot, "Ch2_NPC_Scholar", new Vector3(154f, 10.0f, 0f), fSprites.GetValueOrDefault("Prop_Banner"), "炼金学者", true, items["CrimsonKatana"], litMat);
+            CreateNpc(worldRoot, "Ch2_NPC_Scholar", new Vector3(154f, 10.0f, 0f), fSprites.GetValueOrDefault("Prop_Banner"), "炼金学者", true, items["RubyRing"], litMat);
             FillOneWay(plat, colRoot, tFoundry["Platform_Wood"], 152, 166, 11);  // top Y=12.0 (+2.0)
             FillOneWay(plat, colRoot, tFoundry["Platform_Stone"], 158, 169, 13); // top Y=14.0 (+2.0, clear sky to hop right onto X=170!)
             // High Forge Deck (170..234, Y=14..15 -> top Y=16.0, +2.0u from 158..169!)
@@ -172,7 +173,7 @@ namespace GothicRunner.EditorTools
             CreateFlameGeyser(worldRoot, new Vector3(206f, 16.0f, 0f), 24, 0.9f, fSprites.GetValueOrDefault("Prop_Spike"), new Color(1f, 0.45f, 0.14f, 0.9f), litMat);
             CreateCrusherPillar(worldRoot, new Vector3(212f, 20.4f, 0f), 3.3f, 28, 1.65f, fSprites.GetValueOrDefault("Wall_Stone"), litMat);
             CreatePendulumBlade(worldRoot, new Vector3(220f, 22.0f, 0f), 26, 0.4f, fSprites.GetValueOrDefault("Prop_Spike"), litMat);
-            CreateChest(worldRoot, "Ch2_Chest_Belfry", new Vector3(229f, 16.0f, 0f), fSprites.GetValueOrDefault("Prop_Chest"), items["PlagueCleaver"], true, litMat);
+            CreateChest(worldRoot, "Ch2_Chest_Belfry", new Vector3(229f, 16.0f, 0f), fSprites.GetValueOrDefault("Prop_Chest"), items["PlagueCleaver"], true, litMat, true, 18f);
             CreateCheckpoint(worldRoot, "Ch2_Shrine_Foundry", new Vector3(240f, 2.0f, 0f), fSprites.GetValueOrDefault("Prop_Shrine"), litMat);
             CreateZoneTrigger(worldRoot, "Zone_Ch2_Foundry", new Vector2(193f, 12f), new Vector2(100f, 28f), ZoneType.BelltowerBranch, "熔炉之腹 · Z字折返锻造台", BgmTrack.Exploration);
 
@@ -181,7 +182,8 @@ namespace GothicRunner.EditorTools
             // Upper torture catwalk with +2.0u entry step (Y=2 -> Y=4 -> Y=6) + High-Road WardenPlate Chest!
             FillOneWay(plat, colRoot, tPrison["Platform_Wood"], 248, 255, 3);
             FillOneWay(plat, colRoot, tPrison["Platform_Wood"], 256, 302, 5);
-            CreateChest(worldRoot, "Ch2_Chest_PrisonCatwalk", new Vector3(278f, 6.0f, 0f), pSprites.GetValueOrDefault("Prop_Chest"), items["WardenPlate"], false, litMat);
+            CreateChest(worldRoot, "Ch2_Chest_PrisonCatwalk", new Vector3(278f, 6.0f, 0f), pSprites.GetValueOrDefault("Prop_Chest"), items["CrimsonKatana"], false, litMat, true, 18f);
+            CreateChest(worldRoot, "Ch2_Chest_PrisonArmor", new Vector3(316f, 2.0f, 0f), pSprites.GetValueOrDefault("Prop_Chest"), items["WardenPlate"], false, litMat, true, 16f);
             CreatePendulumBlade(worldRoot, new Vector3(268f, 11.2f, 0f), 26, 0.2f, pSprites.GetValueOrDefault("Prop_Spike"), litMat);
             CreatePendulumBlade(worldRoot, new Vector3(288f, 11.2f, 0f), 26, 1.3f, pSprites.GetValueOrDefault("Prop_Spike"), litMat);
             CreateCrusherPillar(worldRoot, new Vector3(262f, 5.2f, 0f), 2.3f, 28, 0.2f, pSprites.GetValueOrDefault("Wall_Stone"), litMat);
@@ -312,8 +314,8 @@ namespace GothicRunner.EditorTools
             var elite = BuildElite(ch2, "Bosses/Elite_BloodInquisitor.png", false, items["CurseStaff"], eEntCol, eExtCol, litMat, rimMat);
             Object.Instantiate(elite, new Vector3(332f, 2.2f, 0f), Quaternion.identity);
 
-            // Final Boss + Gate
-            var boss = BuildBoss(ch2, items["AbyssalStaff"], litMat, rimMat);
+            // Final Boss + Gate (T2 SteelCrossbow — pushes Legendary AbyssalStaff to Chapter 3!)
+            var boss = BuildBoss(ch2, items["SteelCrossbow"], litMat, rimMat);
             boss.transform.position = new Vector3(452f, 2.2f, 0f);
 
             var lockGo = new GameObject("Ch2BossLockWall");
@@ -328,6 +330,8 @@ namespace GothicRunner.EditorTools
             gate.boss = boss.GetComponent<EnemyBase>();
             gate.leftLockWall = lwCol;
             gate.arenaCameraCenter = new Vector2(448f, 5.8f);
+            var ch2BossSr = boss.GetComponent<SpriteRenderer>();
+            StoryDialogueWiring.WirePreBossDialogue(gate, "Ch2", ch2BossSr != null ? ch2BossSr.sprite : null);
 
             Object.DestroyImmediate(alch); Object.DestroyImmediate(assn); Object.DestroyImmediate(garg);
             Object.DestroyImmediate(shield); Object.DestroyImmediate(automaton); Object.DestroyImmediate(hound); Object.DestroyImmediate(elite);
@@ -629,13 +633,14 @@ namespace GothicRunner.EditorTools
             go.AddComponent<BloodAltarInteractable>().altarName = altarName;
         }
 
-        private static void CreateChest(Transform parent, string name, Vector3 pos, Sprite sprite, EquipmentItemSO reward, bool isBelfry, Material litMat)
+        private static void CreateChest(Transform parent, string name, Vector3 pos, Sprite sprite, EquipmentItemSO reward, bool isBelfry, Material litMat, bool requireGuardians = false, float guardRadius = 15f)
         {
             var go = new GameObject(name); go.transform.SetParent(parent, false); go.transform.position = pos;
             var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = sprite; sr.sortingLayerName = "World"; sr.sortingOrder = 4;
             if (litMat != null) sr.sharedMaterial = litMat;
             var col = go.AddComponent<BoxCollider2D>(); col.isTrigger = true; col.size = new Vector2(1.2f, 1.2f); col.offset = new Vector2(0f, 0.6f);
             var chest = go.AddComponent<LootChestInteractable>(); chest.persistentId = name; chest.rewardItem = reward; chest.isHiddenBelfryChest = isBelfry;
+            chest.requireClearGuardians = requireGuardians; chest.guardianCheckRadius = guardRadius;
         }
 
         private static void CreateCheckpoint(Transform parent, string name, Vector3 pos, Sprite sprite, Material litMat)
@@ -686,6 +691,7 @@ namespace GothicRunner.EditorTools
             canvasGo.AddComponent<GraphicRaycaster>();
             canvasGo.AddComponent<GameHudUI>(); canvasGo.AddComponent<InventoryWindowUI>();
             canvasGo.AddComponent<MobileTouchControlsUI>(); canvasGo.AddComponent<StartAndSaveMenuUI>();
+            StoryDialogueWiring.AttachDialogueUi(canvasGo.transform, "Ch2");
         }
     }
 }

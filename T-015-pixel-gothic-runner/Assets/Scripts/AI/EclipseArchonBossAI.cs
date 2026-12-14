@@ -31,8 +31,8 @@ namespace GothicRunner.AI
         protected override void Awake()
         {
             isChapterFinalBoss = true;
-            maxHp = 1680;
-            expReward = 950;
+            maxHp = 2250;
+            expReward = 1100;
             enemyTitle = "蚀月堕天圣主 · 阿斯托利亚";
             aggroRange = 22f;
             base.Awake();
@@ -121,7 +121,7 @@ namespace GothicRunner.AI
                     {
                         int pick = _patternIndex % 3;
                         _patternIndex++;
-                        float speedScale = _phase == 3 ? 0.72f : (_phase == 2 ? 0.85f : 1.0f);
+                        float speedScale = _phase == 3 ? 0.66f : (_phase == 2 ? 0.80f : 0.94f);
                         if (pick == 0)
                         {
                             _state = State.WindupTeleportSlash;
@@ -174,9 +174,14 @@ namespace GothicRunner.AI
                         if (attackAFrames != null && attackAFrames.Length >= 4)
                             Anim.Play(new[] { attackAFrames[2], attackAFrames[3] }, 11f, false, null, null, true);
                         GameEvents.RaiseSfxRequested(SfxId.SlashHeavy);
-                        TryMeleeHit(34f * damageMultiplier, attackRange + 0.7f, true);
+                        TryMeleeHit(38f * damageMultiplier, attackRange + 0.8f, true);
+                        if (_phase >= 3)
+                        {
+                            SpawnWave(Vector2.left, 11.5f, 24f * damageMultiplier, true, new Color(0.85f, 0.35f, 1f, 1f));
+                            SpawnWave(Vector2.right, 11.5f, 24f * damageMultiplier, true, new Color(0.85f, 0.35f, 1f, 1f));
+                        }
                         _state = State.Recover;
-                        _timer = _phase == 3 ? 0.55f : 0.85f;
+                        _timer = _phase == 3 ? 0.48f : 0.74f;
                     }
                     break;
 
@@ -192,7 +197,7 @@ namespace GothicRunner.AI
                         foreach (float ang in angles)
                             SpawnWave(Quaternion.Euler(0f, 0f, ang) * baseDir, 11.5f, 22f * damageMultiplier, _phase < 3, new Color(0.75f, 0.42f, 1f, 1f));
                         _state = State.Recover;
-                        _timer = _phase == 3 ? 0.62f : 0.92f;
+                        _timer = _phase == 3 ? 0.54f : 0.80f;
                     }
                     break;
 
@@ -209,7 +214,7 @@ namespace GothicRunner.AI
                         SpawnWave(Vector2.left, 12.2f, 28f * damageMultiplier, false, new Color(1f, 0.22f, 0.48f, 1f));
                         SpawnWave(Vector2.right, 12.2f, 28f * damageMultiplier, false, new Color(1f, 0.22f, 0.48f, 1f));
                         _state = State.Recover;
-                        _timer = _phase == 3 ? 0.68f : 0.98f;
+                        _timer = _phase == 3 ? 0.58f : 0.86f;
                     }
                     break;
 

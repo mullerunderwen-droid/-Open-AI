@@ -143,7 +143,7 @@ namespace GothicRunner.UI
             panel.transform.SetParent(backdrop.transform, false);
             var pRt = panel.AddComponent<RectTransform>();
             pRt.anchorMin = new Vector2(0.5f, 0.5f); pRt.anchorMax = new Vector2(0.5f, 0.5f);
-            pRt.sizeDelta = new Vector2(880f, 590f);
+            pRt.sizeDelta = new Vector2(920f, 640f);
             var pImg = panel.AddComponent<Image>();
             pImg.sprite = GothicUiTheme.GetPanelSprite();
             pImg.type = Image.Type.Sliced;
@@ -155,6 +155,8 @@ namespace GothicRunner.UI
             {
                 "Chapter2Scene" => "《哥特像素跑酷 · 第二章：猩红钟渊》",
                 "Chapter3Scene" => "《哥特像素跑酷 · 第三章：蚀月深渊》",
+                "Chapter4Scene" => "《哥特像素跑酷 · 第四章：寒渊古墓》",
+                "Chapter5Scene" => "《哥特像素跑酷 · 第五章：灰烬王庭》",
                 "DemoScene" => "《哥特像素跑酷 · 经典 Demo》",
                 _ => "《哥特像素跑酷 · 第一章：灰烬大教堂》"
             };
@@ -199,25 +201,27 @@ namespace GothicRunner.UI
                     new Color(0.22f, 0.36f, 0.58f, 1f), 16, () => _saveMgr?.LoadFromSlot(slotIdx), new Vector2(0.5f, 0.5f));
             }
 
-            _resumeBtn = CreateBtn(panel.transform, "ResumeBtn", "▶ 返回游戏", new Vector2(0.5f, 0f), new Vector2(-140f, 92f), new Vector2(210f, 42f),
+            _resumeBtn = CreateBtn(panel.transform, "ResumeBtn", "▶ 返回游戏", new Vector2(0.5f, 0f), new Vector2(-140f, 134f), new Vector2(210f, 40f),
                 new Color(0.20f, 0.45f, 0.32f, 1f), 17, () => SetOpen(false), new Vector2(0.5f, 0.5f)).gameObject;
 
-            CreateBtn(panel.transform, "QuitBtn", "✕ 退出游戏", new Vector2(0.5f, 0f), new Vector2(140f, 92f), new Vector2(210f, 42f),
+            CreateBtn(panel.transform, "QuitBtn", "✕ 退出游戏", new Vector2(0.5f, 0f), new Vector2(140f, 134f), new Vector2(210f, 40f),
                 new Color(0.38f, 0.14f, 0.18f, 1f), 17, () => Application.Quit(), new Vector2(0.5f, 0.5f));
 
-            var chBtns = new (string scene, string label, float x)[]
+            var chBtns = new (string scene, string label, float x, float y)[]
             {
-                ("Chapter1Scene", "第一章", -300f),
-                ("Chapter2Scene", "第二章", -100f),
-                ("Chapter3Scene", "第三章", 100f),
-                ("DemoScene", "经典 Demo", 300f)
+                ("Chapter1Scene", "第一章 · 大教堂", -280f, 82f),
+                ("Chapter2Scene", "第二章 · 钟渊", 0f, 82f),
+                ("Chapter3Scene", "第三章 · 蚀月", 280f, 82f),
+                ("Chapter4Scene", "第四章 · 寒渊(双分支)", -280f, 34f),
+                ("Chapter5Scene", "第五章 · 王庭(终局)", 0f, 34f),
+                ("DemoScene", "经典 Demo", 280f, 34f)
             };
             foreach (var cb in chBtns)
             {
                 bool current = activeScene == cb.scene;
                 var b = CreateBtn(panel.transform, $"Switch_{cb.scene}", current ? $"★ {cb.label}" : cb.label,
-                    new Vector2(0.5f, 0f), new Vector2(cb.x, 40f), new Vector2(180f, 40f),
-                    current ? new Color(0.32f, 0.28f, 0.52f, 1f) : new Color(0.18f, 0.20f, 0.34f, 1f),
+                    new Vector2(0.5f, 0f), new Vector2(cb.x, cb.y), new Vector2(256f, 38f),
+                    current ? new Color(0.34f, 0.28f, 0.56f, 1f) : new Color(0.18f, 0.20f, 0.34f, 1f),
                     15, () => _saveMgr?.SwitchModeScene(cb.scene), new Vector2(0.5f, 0.5f));
                 b.interactable = !current;
             }

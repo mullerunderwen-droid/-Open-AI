@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Item_Longsword
   m_EditorClassIdentifier: 
   itemId: Item_Longsword
-  itemName: "\u94C1\u9508\u957F\u5251"
+  itemName: "\u94C1\u9508\u957F\u5251 [T1]"
   slot: 0
   rarity: 0
   icon: {fileID: -1211748142, guid: 7427b35443c193b4d9470918451391fd, type: 3}
-  bonusAttack: 3
+  bonusAttack: 2
   bonusMaxHp: 0
   bonusDefense: 0
   bonusCritChance: 0.02
@@ -25,4 +25,4 @@ MonoBehaviour:
   heavyDamageBonus: 0
   lifestealOnHit: 0
   healAmount: 0
-  description: "\u3010\u62DB\u67B6\u6D41\u3011\u5F39\u53CD\u7A97\u53E3+45%\uFF0C\u5F39\u53CD\u53CD\u51FB\u6CE2+40%\u4F24\uFF0C\u968F\u65F6\u53EF\u5F39\u53CD/\u95EA\u907F\u53D6\u6D88\u540E\u6447\u3002"
+  description: "\u3010T1 \u5251 \xB7 \u653B\u901F\u4E2D/\u4F24\u5BB3\u4E2D\u3011\u5F39\u53CD\u7A97\u53E3+45%\uFF0C\u53CD\u51FB\u5251\u6CE2+40%\uFF0C\u6325\u780D\u53EF\u968F\u65F6\u5F39\u53CD\u53D6\u6D88\u3002"

@@ -74,9 +74,33 @@ namespace GothicRunner.World
                     mainCompleted = _mainCompleted,
                     scholarRescued = _scholarRescued,
                     hiddenChestOpened = _hiddenChestOpened,
-                    mainObjectiveText = _mainCompleted ? "[✓] 击败蚀月堕天圣主 · 三部曲终局" : "[ ] 登临蚀月王座击败堕天圣主",
+                    mainObjectiveText = _mainCompleted ? "[✓] 击败蚀月堕天圣主（前往第四章）" : "[ ] 登临蚀月王座击败堕天圣主",
                     branch1Text = _scholarRescued ? "[✓] 支线：跨越虚空双塔解救星象先知" : "[ ] 支线：跨越虚空双塔解救先知",
                     branch2Text = _hiddenChestOpened ? "[✓] 支线：讨伐蚀月审判长" : "[ ] 支线：讨伐蚀月审判长（精英）"
+                };
+            }
+            if (s == "Chapter4Scene")
+            {
+                return new QuestStateSnapshot
+                {
+                    mainCompleted = _mainCompleted,
+                    scholarRescued = _scholarRescued,
+                    hiddenChestOpened = _hiddenChestOpened,
+                    mainObjectiveText = _mainCompleted ? "[✓] 击败霜骸教皇 · 维尔加（前往第五章）" : "[ ] 穿越双岔寒渊击败霜骸教皇",
+                    branch1Text = "[分支] 上路：天穹冰桥（封印T4·霜牙影匕）",
+                    branch2Text = _hiddenChestOpened ? "[✓] 已解封上路高台传奇秘宝" : "[分支] 下路：沉渊寒窟（封印T4·永冻冰霜杖）"
+                };
+            }
+            if (s == "Chapter5Scene")
+            {
+                return new QuestStateSnapshot
+                {
+                    mainCompleted = _mainCompleted,
+                    scholarRescued = _scholarRescued,
+                    hiddenChestOpened = _hiddenChestOpened,
+                    mainObjectiveText = _mainCompleted ? "[✓] 击败初火余烬君王 · 五章史诗通关！" : "[ ] 攻破王庭击败初火余烬君王",
+                    branch1Text = "[分支] 上路：外城熔岩壁垒（封印T5·蚀日巨剑）",
+                    branch2Text = _hiddenChestOpened ? "[✓] 已解封王庭封印传奇秘宝" : "[分支] 下路：内殿暗影回廊（封印T5·断世重斧）"
                 };
             }
             bool isCh1 = s == "Chapter1Scene";

@@ -141,10 +141,21 @@ namespace GothicRunner.Player
             // Subtle rarity glaze only for tier-2/3 variants that share an Opus base icon
             _weaponBaseTint = _currentWeaponId switch
             {
+                "Item_IronWoodAxe" => new Color(0.84f, 0.78f, 0.72f, 1f),
+                "Item_ApprenticeStaff" => new Color(0.76f, 0.80f, 0.92f, 1f),
+                "Item_TemplarSword" => new Color(0.88f, 0.92f, 1f, 1f),
+                "Item_SteelCrossbow" => new Color(0.82f, 0.88f, 0.96f, 1f),
+                "Item_VoidDagger" => new Color(0.78f, 0.58f, 1f, 1f),
+                "Item_AstralKatana" => new Color(0.66f, 0.86f, 1f, 1f),
+                "Item_FrostArchStaff" => new Color(0.56f, 0.90f, 1f, 1f),
                 "Item_CrimsonKatana" => new Color(1f, 0.72f, 0.72f, 1f),
                 "Item_PlagueCleaver" => new Color(0.76f, 1f, 0.80f, 1f),
                 "Item_AbyssalStaff" => new Color(0.86f, 0.72f, 1f, 1f),
                 "Item_EclipseGreatsword" => new Color(1f, 0.88f, 0.68f, 1f),
+                "Item_FrostfangDagger" => new Color(0.68f, 0.94f, 1f, 1f),
+                "Item_OssuaryRepeater" => new Color(0.74f, 0.90f, 1f, 1f),
+                "Item_AshenHalberdAxe" => new Color(1f, 0.66f, 0.50f, 1f),
+                "Item_SovereignFlameBlade" => new Color(1f, 0.84f, 0.45f, 1f),
                 _ => Color.white
             };
 
@@ -189,7 +200,7 @@ namespace GothicRunner.Player
                 WeaponClass.Dagger => 0.62f,
                 WeaponClass.Crossbow => 0.74f,
                 WeaponClass.Katana => 0.84f,
-                _ => _currentWeaponId == "Item_EclipseGreatsword" ? 0.92f : 0.78f
+                _ => (_currentWeaponId == "Item_EclipseGreatsword" || _currentWeaponId == "Item_SovereignFlameBlade") ? 0.92f : 0.78f
             };
 
             float charge = VirtualInput.AttackChargeProgress;

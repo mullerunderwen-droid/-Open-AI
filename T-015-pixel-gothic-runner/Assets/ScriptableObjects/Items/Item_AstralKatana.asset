@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e399a06476ab8dc4dbea4438f5ec290e, type: 3}
+  m_Name: Item_AstralKatana
+  m_EditorClassIdentifier: 
+  itemId: Item_AstralKatana
+  itemName: "\u661F\u7A79\u957F\u592A\u5200 [T3]"
+  slot: 0
+  rarity: 2
+  icon: {fileID: -1084780871, guid: 7427b35443c193b4d9470918451391fd, type: 3}
+  bonusAttack: 10
+  bonusMaxHp: 6
+  bonusDefense: 0
+  bonusCritChance: 0.18
+  bonusMoveSpeed: 0.95
+  heavyDamageBonus: 0.1
+  lifestealOnHit: 0
+  healAmount: 0
+  description: "\u3010T3 \u592A\u5200 \xB7 \u653B\u901F\u9AD8/\u4F24\u5BB3\u4F4E/\u8303\u56F4\u5927\u3011\u865A\u7A7A\u53CC\u5854\u795E\u5200\uFF0C\u8D85\u5927\u8303\u56F4\u9AD8\u901F\u8FDE\u65A9\u5F15\u7206\u5C45\u5408\u5370\u8BB0\u3002"

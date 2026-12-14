@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: Item_MagicStaff
   m_EditorClassIdentifier: 
   itemId: Item_MagicStaff
-  itemName: "\u7F1A\u7075\u6CD5\u6756"
+  itemName: "\u7F1A\u7075\u7D2B\u6756 [T2]"
   slot: 0
   rarity: 2
   icon: {fileID: 1012172098, guid: 7427b35443c193b4d9470918451391fd, type: 3}
-  bonusAttack: 6
+  bonusAttack: 7
   bonusMaxHp: 0
   bonusDefense: 0
-  bonusCritChance: 0.06
-  bonusMoveSpeed: 0.1
-  heavyDamageBonus: 0.05
+  bonusCritChance: 0.08
+  bonusMoveSpeed: 0.05
+  heavyDamageBonus: 0.1
   lifestealOnHit: 0
   healAmount: 0
-  description: "\u3010\u5965\u672F\u63A7\u573A\u3011\u8FDC\u7A0B\u6CD5\u7403\u4E0D\u53EF\u53CD\u5F39\u5B50\u5F39\uFF0C\u65BD\u6CD5\u8F83\u6162\uFF0C4\u8FDE\u65BD\u6CD5\u97000.9s\u7075\u80FD\u56DE\u6C14(\u6781\u9650\u95EA\u907F\u77AC\u6E05)\u3002"
+  description: "\u3010T2 \u6CD5\u6756 \xB7 \u653B\u901F\u4F4E/\u9AD8\u7206\u53D1\u3011\u8840\u72F1\u5178\u72F1\u5B98\u79D8\u85CF\uFF0C\u6162\u901F\u9AD8\u4F24\u6CD5\u7403\u4E0E\u9668\u77F3\uFF0C\u4E0D\u53EF\u53CD\u5F39\u5B50\u5F39\u3002"

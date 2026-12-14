@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: Item_Dagger
   m_EditorClassIdentifier: 
   itemId: Item_Dagger
-  itemName: "\u6697\u5F71\u77ED\u5315"
+  itemName: "\u9508\u5F71\u77ED\u5315 [T1]"
   slot: 0
-  rarity: 1
+  rarity: 0
   icon: {fileID: -1330700031, guid: 7427b35443c193b4d9470918451391fd, type: 3}
-  bonusAttack: 5
+  bonusAttack: 2
   bonusMaxHp: 0
   bonusDefense: 0
-  bonusCritChance: 0.16
-  bonusMoveSpeed: 0.95
+  bonusCritChance: 0.12
+  bonusMoveSpeed: 0.7
   heavyDamageBonus: 0
   lifestealOnHit: 0
   healAmount: 0
-  description: "\u3010\u80CC\u523A\u53E0\u6BD2\u6D41\u3011\u8D85\u77ED\u8DDD\u8D34\u8EAB\uFF0C\u7ED5\u80CC\u653B\u51FB100%\u5FC5\u66B4(1.7x)\uFF0C\u53E0\u52A0\u5267\u6BD2\u6D41\u8840\u5E76\u7F29\u77ED\u51B2\u523ACD\u3002"
+  description: "\u3010T1 \u5315\u9996 \xB7 \u6781\u901F\u77ED\u8DDD\u3011\u7ED5\u80CC\u653B\u51FB100%\u5FC5\u66B4(1.7x)\uFF0C\u53E0\u52A0\u6D41\u8840\u5E76\u7F29\u77ED\u51B2\u523ACD\u3002"

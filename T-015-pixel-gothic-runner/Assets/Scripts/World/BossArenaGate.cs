@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using UnityEngine;
 using GothicRunner.Core;
 using GothicRunner.AI;
+using GothicRunner.UI;
 
 namespace GothicRunner.World
 {
@@ -9,7 +11,16 @@ namespace GothicRunner.World
         public EnemyBase boss;
         public Collider2D leftLockWall;
         public Vector2 arenaCameraCenter = new Vector2(138f, 5.8f);
+
+        [Header("Pre-Boss & Post-Boss Story Dialogues")]
+        public string preBossDialogueId;
+        public List<StoryDialogueLine> preBossDialogue = new List<StoryDialogueLine>();
+        public string postBossDialogueId;
+        public List<StoryDialogueLine> postBossDialogue = new List<StoryDialogueLine>();
+
         private bool _triggered;
+        private bool _preDialoguePlayed;
+        private bool _postDialoguePlayed;
 
         private void OnEnable()
         {
@@ -33,7 +44,20 @@ namespace GothicRunner.World
                 leftLockWall.enabled = true;
 
             Camera.main?.GetComponent<CameraController2D>()?.LockToBossArena(arenaCameraCenter);
-            boss?.BeginEncounter();
+
+            var dlgUi = FindFirstObjectByType<StoryDialogueUI>();
+            if (!_preDialoguePlayed && dlgUi != null && preBossDialogue != null && preBossDialogue.Count > 0)
+            {
+                _preDialoguePlayed = true;
+                dlgUi.PlayDialogue(preBossDialogueId, preBossDialogue, true, () =>
+                {
+                    boss?.BeginEncounter();
+                });
+            }
+            else
+            {
+                boss?.BeginEncounter();
+            }
         }
 
         private void HandleBossDefeated()
@@ -41,6 +65,13 @@ namespace GothicRunner.World
             if (leftLockWall != null)
                 leftLockWall.enabled = false;
             Camera.main?.GetComponent<CameraController2D>()?.UnlockBossArena();
+
+            var dlgUi = FindFirstObjectByType<StoryDialogueUI>();
+            if (!_postDialoguePlayed && dlgUi != null && postBossDialogue != null && postBossDialogue.Count > 0)
+            {
+                _postDialoguePlayed = true;
+                dlgUi.PlayDialogue(postBossDialogueId, postBossDialogue, false, null);
+            }
         }
 
         private void HandlePlayerRespawned()

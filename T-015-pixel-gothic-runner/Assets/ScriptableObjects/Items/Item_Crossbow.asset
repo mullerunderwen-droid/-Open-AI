@@ -13,16 +13,16 @@ MonoBehaviour:
   m_Name: Item_Crossbow
   m_EditorClassIdentifier: 
   itemId: Item_Crossbow
-  itemName: "\u730E\u9B54\u624B\u5F29"
+  itemName: "\u8F7B\u578B\u6728\u5F29 [T1]"
   slot: 0
   rarity: 1
   icon: {fileID: -299846264, guid: 7427b35443c193b4d9470918451391fd, type: 3}
-  bonusAttack: 6
+  bonusAttack: 3
   bonusMaxHp: 0
   bonusDefense: 0
-  bonusCritChance: 0.1
-  bonusMoveSpeed: 0.35
-  heavyDamageBonus: 0.08
+  bonusCritChance: 0.08
+  bonusMoveSpeed: 0.3
+  heavyDamageBonus: 0.04
   lifestealOnHit: 0
   healAmount: 0
-  description: "\u30104\u53D1\u5F39\u5323\u72D9\u51FB\u3011\u9AD8\u901F\u5F29\u7BAD\u4E0D\u53EF\u53CD\u5F39\u5B50\u5F39\uFF0C4\u53D1\u540E0.85s\u5FEB\u88C5(\u95EA\u907F/\u5F39\u53CD\u77AC\u6EE1)\uFF0C\u91CD\u51FB\u7A7F\u7532\u7834\u76FE\u3002"
+  description: "\u3010T1 \u5F29 \xB7 \u653B\u901F\u9AD8/\u4F24\u5BB3\u4E2D\u4F4E\u30116\u53D1\u5FEB\u88C5\u901F\u5C04\uFF0C\u4E0D\u53EF\u53CD\u5F39\u5B50\u5F39\uFF0C\u95EA\u907F/\u5F39\u53CD\u77AC\u95F4\u6EE1\u5F39\u3002"
